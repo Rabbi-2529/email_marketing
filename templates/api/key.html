@@ -1,0 +1,9 @@
+{% extends "layouts/panel.html" %}
+{% block title %}Your new key{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Your new key</h1></div>
+<div class="card narrow"><p>Copy <strong>{{ key }}</strong> now. For safety we do not keep it, so it cannot be shown again.</p>
+<pre class="code"><code>{{ text }}</code></pre>
+<div class="actions"><button class="btn btn-main" type="button" data-copy="{{ text }}">Copy</button><a class="btn" href="{% url back %}">Done</a></div>
+<p class="field-help">Whoever has it can act for you. Keep it on your server, never in a web page or an app.</p></div>
+{% endblock %}

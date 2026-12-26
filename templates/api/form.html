@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1></div>
+<form class="card narrow" method="post">{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">Save</button></div></form>
+{% endblock %}

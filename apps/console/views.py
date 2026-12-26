@@ -11,7 +11,6 @@ from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import User
-from apps.accounts.permissions import Role
 from apps.accounts.views import invite_email
 from apps.billing import services
 from apps.billing.access import TONES, State, access_for
@@ -30,6 +29,7 @@ from apps.sending.models import Hold
 
 from . import forms
 from .queries import companies_with_state, ending_soon
+from .services import create_company
 
 
 def state_badge(state):
@@ -122,24 +122,7 @@ class CompaniesView(TableView):
 def company_add(request):
     form = forms.CompanyForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        data = form.cleaned_data
-        with transaction.atomic():
-            company = form.save(commit=False)
-            company.slug = forms.free_slug(company.name)
-            company.save()
-            services.give_package(
-                company,
-                data["package"],
-                is_trial=data["is_trial"],
-                ends_on=data["ends_on"],
-                by=request.user,
-            )
-            owner = User.objects.create_user(
-                data["owner_email"],
-                company=company,
-                role=Role.OWNER,
-                full_name=data["owner_name"],
-            )
+        company, owner = create_company(form, request.user)
         invite_email(request, owner)
         return redirect("console:company", company.pk)
     return render(

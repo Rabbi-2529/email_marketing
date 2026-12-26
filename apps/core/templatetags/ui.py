@@ -31,6 +31,7 @@ ICONS = {
     "send": '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
     "megaphone": '<path d="M4 10v4h3l9 5V5l-9 5z"/><path d="M19 9.500a3.500 3.500 0 010 5"/>'
     '<path d="M7 14l1.500 5h2.500l-1-4"/>',
+    "key": '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
     "chart": '<path d="M4 20h16"/><path d="M7 20v-7M12 20V5M17 20v-10"/>',
     "block": '<circle cx="12" cy="12" r="9"/><path d="M5.700 5.700l12.600 12.600"/>',
     "card": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',

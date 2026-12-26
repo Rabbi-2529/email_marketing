@@ -15,11 +15,10 @@ from django.core import signing
 from apps.core.tenancy import company_context
 from apps.sending.models import SendingServer
 
-from .events import check_health, is_gone, record_bounce, record_complaint
-from .links import read_code
-from .models import Recipient
+from .events import check_health, check_messages, is_gone, record_bounce, record_complaint
+from .links import find
 
-REF = re.compile(r"\br\.(\d+-\d+\.[A-Za-z0-9_-]{43})@")
+REF = re.compile(r"\br\.(\d+-m?[0-9a-f]+\.[A-Za-z0-9_-]{43})@")
 READ_SIZE = 200_000  # the start of a message is enough
 AT_ONCE = 500
 FIRST_TIME = 1000
@@ -93,22 +92,19 @@ def apply(reports):
     done, touched = 0, {}
     for report in reports:
         try:
-            company, recipient_id = read_code(report.code)
+            company, person = find(report.code)
         except signing.BadSignature:
             continue
         with company_context(company):
-            person = Recipient.objects.filter(pk=recipient_id).first()
-            if person is None:
-                continue
             if report.kind == "complaint":
                 record_complaint(person)
             else:
                 record_bounce(person, report.text, report.gone)
         done += 1
-        touched[person.campaign_id] = company
-    for campaign_id, company in touched.items():
+        touched[company.pk, getattr(person, "campaign_id", None)] = company
+    for (_, campaign_id), company in touched.items():
         with company_context(company):
-            check_health(campaign_id)
+            check_health(campaign_id) if campaign_id else check_messages()
     return done
 
 

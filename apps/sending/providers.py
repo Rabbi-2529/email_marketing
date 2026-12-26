@@ -177,7 +177,7 @@ def _ses_labels(server, raw):
     """SES replaces our Message-ID, so what we put in it travels as a tag as well."""
     if not server.configuration_set:
         return {}
-    ref = re.search(rb"^Message-ID: <r\.(\d+-\d+)\.([\w-]+)@", raw, re.MULTILINE)
+    ref = re.search(rb"^Message-ID: <r\.(\d+-m?[0-9a-f]+)\.([\w-]+)@", raw, re.MULTILINE)
     tags = [{"Name": "ref", "Value": f"{ref[1].decode()}_{ref[2].decode()}"}] if ref else []
     return {"ConfigurationSetName": server.configuration_set, "EmailTags": tags}
 

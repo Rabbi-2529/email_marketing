@@ -2,7 +2,7 @@
 {% load ui %}
 {% block title %}Reports{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Reports</h1><p class="muted">Everything here is about the emails sent in this period, whenever people reacted.</p></div><div class="page-actions"><a class="btn" href="{% url 'reports:excel' %}?{{ period.query }}">{% icon "download" %}Excel</a><a class="btn" href="{% url 'reports:pdf' %}?{{ period.query }}">{% icon "download" %}PDF</a></div></div>
+<div class="page-head"><div><h1>Reports</h1><p class="muted">About the campaign emails sent in this period, whenever people reacted.</p></div><div class="page-actions"><a class="btn" href="{% url 'reports:excel' %}?{{ period.query }}">{% icon "download" %}Excel</a><a class="btn" href="{% url 'reports:pdf' %}?{{ period.query }}">{% icon "download" %}PDF</a></div></div>
 {% include "ui/period.html" %}
 {% include "ui/tiles.html" with tiles=report.tiles %}
 <div class="charts">{% for chart in report.charts %}<div class="card">{% include "ui/chart.html" %}</div>{% endfor %}</div>

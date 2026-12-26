@@ -44,9 +44,10 @@ from apps.sending.providers import SendError, connect
 from apps.sending.warmup import count_today, give_back_today, left_today
 from apps.templates_lib.details import values_for
 from apps.templates_lib.services import Draft
+from apps.webhooks.outbox import listeners, notify
 
 from .audience import AudienceError, audience_of
-from .events import check_health, is_gone, record_bounce
+from .events import about, check_health, is_gone, record_bounce
 from .links import add_tracking, code_for, unsubscribe_headers, unsubscribe_url
 from .models import Campaign, Lane, Recipient
 
@@ -345,6 +346,7 @@ def _send(company, lane, batch):
         )
     )
     done, unsent, checked = None, 0, clock.monotonic()
+    hooks = listeners("delivered")
     try:
         writer = Writer(company, batch)
         with connect(sender.domain.server) as send:
@@ -371,7 +373,7 @@ def _send(company, lane, batch):
                 # One save for both, which halves the work: the last one left, this one leaves.
                 with transaction.atomic():
                     if done:
-                        _record(*done)
+                        _sent(done, hooks)
                         done = None
                     if not _record(row, Status.SENDING, before=Status.QUEUED):
                         continue  # another worker has it
@@ -390,7 +392,8 @@ def _send(company, lane, batch):
         return _stumble(campaign, SendError("busy", "Something went wrong on our side."))
     finally:
         if done:
-            _record(*done)
+            with transaction.atomic():
+                _sent(done, hooks)
         if unsent:
             _uncount(campaign, unsent)
             check_health(campaign.pk)
@@ -411,6 +414,11 @@ def _record(row, status, error="", provider_id="", before=None):
     if before:
         rows = rows.filter(lane__isnull=False)
     return rows.update(**values)
+
+
+def _sent(done, hooks):
+    if _record(*done) and hooks:
+        notify("delivered", about(done[0]), hooks)
 
 
 def _refused(row, error):

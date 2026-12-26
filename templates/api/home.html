@@ -1,0 +1,17 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+{% block title %}API{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>API</h1><p class="muted">Let your shop, app or website send emails and keep your contacts up to date.</p></div><div class="page-actions"><a class="btn" href="{% url 'api_pages:messages' %}">Emails sent</a><a class="btn" href="{% url 'api_pages:docs' %}" target="_blank">Documentation</a></div></div>
+{% if not has_api %}<div class="message message-warning">Your package does not include the API. Ask for a bigger package to use it.</div>{% endif %}
+<div class="stack">
+<div class="card"><div class="page-head"><h2>Keys</h2>{% if has_api %}<a class="btn btn-small" href="{% url 'api_pages:key_add' %}">{% icon "plus" %}New key</a>{% endif %}</div>
+<div class="table-wrap"><table class="table keys"><thead><tr><th>Key</th><th>May</th><th>Last used</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+{% for key in keys %}<tr><td>{{ key }}<span class="sub"><code>{{ key.start }}…</code></span></td><td class="long">{{ key.scope_names|join:", " }}</td><td>{{ key.used_at|date:"j M Y, g:i a"|default:"Never" }}</td><td class="number"><form method="post" action="{% url 'api_pages:key_revoke' key.pk %}" data-confirm="Stop {{ key }}? Programs that use it can no longer reach us.">{% csrf_token %}<button class="btn btn-small">Revoke</button></form></td></tr>
+{% empty %}<tr><td colspan="4" class="muted">No keys yet. Make one for each program that uses the API.</td></tr>{% endfor %}</tbody></table></div><p class="field-help">The API is at <code>{{ base }}</code></p></div>
+<div class="card"><div class="page-head"><h2>Webhooks</h2>{% if has_api %}<a class="btn btn-small" href="{% url 'api_pages:hook_add' %}">{% icon "plus" %}New webhook</a>{% endif %}</div>
+<div class="table-wrap"><table class="table"><thead><tr><th>Address</th><th>Status</th></tr></thead><tbody>
+{% for hook in hooks %}<tr><td class="long"><a class="cell-link" href="{% url 'api_pages:hook' hook.pk %}">{{ hook }}</a><span class="sub">{{ hook.events|join:", " }}</span></td><td><span class="badge badge-{{ hook.state.1 }}">{{ hook.state.0 }}</span></td></tr>
+{% empty %}<tr><td colspan="2" class="muted">Give us an address and we tell it when an email arrives, bounces or is clicked.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

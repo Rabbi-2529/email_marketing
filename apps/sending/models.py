@@ -213,17 +213,20 @@ class Sender(CompanyOwnedModel):
 
 
 class Message(CompanyOwnedModel):
-    """One email sent by itself: tests now, order emails through the API later."""
+    """One email sent by itself: a test, or an order email through the API."""
 
     class Kind(models.TextChoices):
         TEST = "test", "Test"
+        API = "api", "API"
 
     class Status(models.TextChoices):
+        QUEUED = "queued", "Waiting"
         SENDING = "sending", "Sending"
         SENT = "sent", "Sent"
         FAILED = "failed", "Failed"
+        UNSURE = "unsure", "Not sure"  # may have arrived, so it is not sent again
 
-    TONES = {Status.SENDING: "info", Status.SENT: "ok", Status.FAILED: "bad"}
+    TONES = {Status.SENT: "ok", Status.FAILED: "bad", Status.UNSURE: "warn"}
 
     kind = models.CharField(max_length=10, choices=Kind)
     sender = models.ForeignKey(Sender, on_delete=models.SET_NULL, null=True, related_name="+")
@@ -237,15 +240,41 @@ class Message(CompanyOwnedModel):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
     )
 
+    # The rest is only for emails through the API.
+    uid = models.CharField(max_length=20, null=True, unique=True)  # noqa: DJ001 (tests have none)
+    reference = models.CharField(max_length=100, blank=True)  # the company's own number for it
+    reply_to = models.EmailField(blank=True)
+    html = models.TextField(blank=True)  # both are emptied once it is sent
+    text = models.TextField(blank=True)
+    tries = models.PositiveSmallIntegerField(default=0)
+    retry_at = models.DateTimeField(null=True)
+    sent_at = models.DateTimeField(null=True)
+    bounced_at = models.DateTimeField(null=True)
+    complained_at = models.DateTimeField(null=True)
+    unsubscribed_at = models.DateTimeField(null=True)
+
     class Meta:
         ordering = ["-pk"]
+        indexes = [
+            models.Index(fields=["company", "kind", "-id"]),
+            models.Index(
+                fields=["status", "retry_at"],
+                condition=Q(status__in=("queued", "sending")),
+                name="message_to_send",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.subject} to {self.to}"
 
     @property
+    def email(self):
+        """The person, by the same name as in a campaign."""
+        return self.to
+
+    @property
     def tone(self):
-        return self.TONES[self.status]
+        return self.TONES.get(self.status, "info")
 
 
 class MonthlyEmails(CompanyOwnedModel):

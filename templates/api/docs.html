@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}API documentation{% endblock %}
+{% block body %}
+<a class="skip" href="#content">Skip to content</a>
+<div class="panel"><nav class="sidebar" id="sidebar" aria-label="Contents"><a class="brand" href="{% url 'core:home' %}"><span class="brand-mark">{{ product_name|slice:":1" }}</span>{{ product_name }}</a>
+<p class="nav-title">Start here</p><a class="nav-link" href="#start">Your first email</a><a class="nav-link" href="#rules">How it works</a><a class="nav-link" href="#errors">Errors</a><a class="nav-link" href="#webhooks-guide">Receive events</a>
+<p class="nav-title">Reference</p>{% for section in sections %}<a class="nav-link" href="#{{ section.slug }}">{{ section.title }}</a>{% endfor %}</nav>
+<div class="nav-shade" data-nav-shade hidden></div>
+<div><header class="topbar"><button class="icon-button menu-button" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Menu">☰</button><span class="topbar-space"></span><a class="btn btn-small" href="{% url 'api_pages:openapi' %}">OpenAPI file</a></header>
+<main class="content docs" id="content"><h1>API documentation</h1><p class="muted">Send emails and manage your audience from your own programs.</p>
+<section class="doc-section" id="start"><h2>Your first email</h2><p>1. In the panel, open <strong>API</strong> and make a key that may send emails.<br>2. Put it in a variable named <code>EMAIL_KEY</code> on your server.<br>3. Run this Python program. It needs nothing installed.</p>
+<div class="code-head"><h3>Python</h3><button class="btn btn-small" type="button" data-copy="{{ first }}">Copy</button></div><pre class="code"><code>{{ first }}</code></pre></section>
+<section class="doc-section" id="rules"><h2>How it works</h2><ul class="doc-list">
+<li>Every address starts with <code>{{ base }}</code>. Send and receive JSON.</li>
+<li>Every request needs the header <code>Authorization: Bearer &lt;your key&gt;</code>. A key can only do what you allowed when you made it.</li>
+<li><strong>Nothing is sent twice.</strong> Add an <code>Idempotency-Key</code> header with a name of your own, such as an order number. If the connection breaks, send the same request again: you get the first answer back and no second email. We remember it for at least 24 hours.</li>
+<li>Lists come in pages: <code>{"data": [...], "next": 812}</code>. Ask for the next page with <code>?after=812</code>, until <code>next</code> is null. <code>?limit=200</code> is the most.</li>
+<li>Each key can make {{ per_minute }} requests a minute. After that you get status 429 and the header <code>Retry-After</code>.</li>
+<li>Use <code>{% templatetag openvariable %}unsubscribe_url{% templatetag closevariable %}</code> in your html for a personal unsubscribe link. Every marketing email needs one.</li></ul></section>
+<section class="doc-section" id="errors"><h2>Errors</h2><p>Anything that did not work has a status of 400 or higher and looks like this. Use <code>code</code> in your program. <code>message</code> is for people, and <code>fields</code> says which values were wrong.</p>
+<pre class="code"><code>{"error": {"code": "invalid", "message": "to: Enter a valid email address.", "fields": {"to": ["Enter a valid email address."]}}}</code></pre>
+<div class="table-wrap"><table class="table"><tbody><tr><td>400</td><td><code>invalid</code></td><td>Something in the request is wrong.</td></tr><tr><td>401</td><td><code>no_key</code></td><td>The key is missing, wrong or revoked.</td></tr><tr><td>403</td><td><code>missing_permission</code>, <code>limit_reached</code>, <code>package_ended</code></td><td>Your key or package does not allow it.</td></tr><tr><td>404</td><td><code>not_found</code></td><td>It does not exist, or is not yours.</td></tr><tr><td>409</td><td><code>not_possible</code></td><td>Not in its present state, such as sending a campaign twice.</td></tr><tr><td>422</td><td><code>blocked</code>, <code>cannot_send</code>, <code>key_used</code></td><td>We understood it, but it cannot be done.</td></tr><tr><td>429</td><td><code>throttled</code></td><td>Too many requests. Wait a little.</td></tr></tbody></table></div></section>
+<section class="doc-section" id="webhooks-guide"><h2>Receive events</h2><p>Add a webhook in the panel or through the API, and we post events to your address as they happen, up to 100 in one request:</p>
+<pre class="code"><code>{{ events }}</code></pre>
+<p>The types are {% for value, label in kinds %}<code>{{ value }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}. <code>delivered</code> means a mail server accepted the email. It can still bounce later. <code>opened</code> and <code>clicked</code> are only counted for campaigns.</p>
+<ul class="doc-list"><li>Answer with a status from 200 to 299 within 10 seconds. Do slow work afterwards.</li><li>If you do not, we try again for three days, waiting longer each time.</li><li>The same event can arrive twice. Remember its <code>id</code> and skip it the second time.</li></ul>
+<div class="code-head"><h3>Check that it is from us</h3><button class="btn btn-small" type="button" data-copy="{{ check }}">Copy</button></div><p>Each request has a <code>Webhook-Signature</code> header, made with the secret of your webhook.</p><pre class="code"><code>{{ check }}</code></pre></section>
+{% include "api/calls.html" %}
+</main></div></div>
+{% endblock %}

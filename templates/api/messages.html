@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% block title %}Emails through the API{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Emails through the API</h1><p class="muted">Order updates and other single emails your programs sent.</p></div><a class="btn" href="{% url 'api_pages:home' %}">Back</a></div>
+<div class="card"><form class="filters" data-filters><div class="field"><label for="f-status">Result</label><select id="f-status" name="status" data-select><option value="">All</option>{% for value, label in states %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div></form>
+{% include "ui/table.html" with empty="No emails yet." search="Email, subject or reference" %}</div>
+{% endblock %}

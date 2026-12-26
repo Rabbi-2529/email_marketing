@@ -110,6 +110,18 @@ Tests: `venv\Scripts\python manage.py test`
 - PDFs use fonts already on the computer. Windows has a Bangla one. On Ubuntu run
   `apt install fonts-noto-core`, or set `PDF_FONTS`. Without any font, only Latin letters show.
 
+## API and webhooks
+
+Companies whose package includes the API make keys under **API** in the panel. The documentation is at `/api/docs/`, made from the code, so describing a call where it is written is enough.
+
+- `apps/api/`: one file per subject, `urls.py` lists every address. Wrap each with `api(...)` and give it `scopes`. The tests open every documented address without a key, without permission and from another company, and run every example.
+- Single emails (`POST /api/v1/messages`) are taken in at once and sent by a worker. They keep to the server's pace and count for the package, but skip a new domain's daily warm-up limit. A blocked address is refused here too.
+- An email is never sent twice: if we cannot know whether the server took it, it becomes "Not sure" and stays that way. `Idempotency-Key` does the same for a repeated request.
+- `apps/webhooks/`: call `notify(kind, data, hooks)` inside the transaction that records the event. Webhooks may only go to public addresses.
+- Root has a separate API, with its own keys, for creating companies and giving packages.
+- `API_PER_MINUTE` (600) is how many requests one key may make.
+- In production give single emails and webhooks a worker of their own, so a big campaign never delays them: `celery -A config worker -Q quick` beside `celery -A config worker -Q celery`. Without `-Q`, a worker does both.
+
 ## Adding a page
 
 1. In `urls.py`, wrap the view in `company_page("permission")`, `root_only`, `signed_in` or

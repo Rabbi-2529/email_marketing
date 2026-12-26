@@ -319,11 +319,11 @@ class Pen:
         picture = self.image(b["picture"], b["alt"], WIDTH, b["link"], rounded=False)
         if b["picture"] and picture:
             rows = self.row(picture, "0") + rows
-        return rows, _join(b["title"], _plain(b["text"]), _action(b))
+        return rows, _join(b["title"], plain_text(b["text"]), _action(b))
 
     def text(self, b):
         content = self.words(self.rich(b["text"]), extra=f"text-align:{b['align']};")
-        return self.row(content, "14px 32px", b["align"]), _plain(b["text"])
+        return self.row(content, "14px 32px", b["align"]), plain_text(b["text"])
 
     def picture(self, b):
         width = 536 if b["size"] == "full" else 268
@@ -479,7 +479,7 @@ class Pen:
             muted,
         )
         text = _join(
-            _plain(b["text"]), self.look.name, b["address"], "Unsubscribe: {{unsubscribe_url}}"
+            plain_text(b["text"]), self.look.name, b["address"], "Unsubscribe: {{unsubscribe_url}}"
         )
         return self.row(content, "24px 32px", "center"), text
 
@@ -520,7 +520,7 @@ class _Plain(HTMLParser):
         self.out.append(data)
 
 
-def _plain(html):
+def plain_text(html):
     parser = _Plain()
     parser.feed(html)
     parser.close()

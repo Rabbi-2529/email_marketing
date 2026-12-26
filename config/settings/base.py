@@ -4,6 +4,7 @@ from pathlib import Path
 
 import environ
 from celery.schedules import crontab
+from kombu import Queue
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -27,6 +28,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "whitenoise.runserver_nostatic",
     "django.contrib.staticfiles",
+    "rest_framework",
+    "drf_spectacular",
     "apps.core",
     "apps.companies",
     "apps.accounts",
@@ -35,8 +38,10 @@ INSTALLED_APPS = [
     "apps.contacts",
     "apps.sending",
     "apps.templates_lib",
+    "apps.webhooks",
     "apps.campaigns",
     "apps.reports",
+    "apps.api",
     "apps.dashboard",
     "apps.console",
 ]
@@ -44,6 +49,7 @@ INSTALLED_APPS = [
 # Models in our own apps that do not belong to one company. A system check refuses to
 # start the project if a model is neither company-owned nor listed here.
 COMPANY_EXEMPT_MODELS = [
+    "api.RootKey",  # root's own keys
     "companies.Company",
     "accounts.User",  # root has no company, and login happens before one is known
     "accounts.LoginActivity",  # includes attempts on unknown emails
@@ -140,9 +146,21 @@ CELERY_TASK_IGNORE_RESULT = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_TIMEZONE = TIME_ZONE
+# Order emails and webhooks wait in their own queue, so a big campaign cannot hold them up. A
+# worker takes from both. To keep one free for them, start another with: -Q quick
+CELERY_TASK_DEFAULT_QUEUE = "celery"
+CELERY_TASK_QUEUES = [Queue(name, routing_key=name) for name in ("quick", "celery")]
+CELERY_TASK_ROUTES = {"apps.api.*": {"queue": "quick"}, "apps.webhooks.*": {"queue": "quick"}}
 CELERY_BEAT_SCHEDULE = {
     # Starts campaigns that are due, and picks up those a restart left behind.
     "campaigns": {"task": "apps.campaigns.tasks.wake_campaigns", "schedule": 60},
+    "single-emails": {"task": "apps.api.tasks.wake_messages", "schedule": 60},
+    "webhooks": {"task": "apps.webhooks.tasks.wake_webhooks", "schedule": 60},
+    "clean-up": {"task": "apps.webhooks.tasks.clean_webhooks", "schedule": crontab(hour=4)},
+    "clean-up-api": {
+        "task": "apps.api.tasks.clean_answers",
+        "schedule": crontab(hour=4, minute=10),
+    },
     "returned-emails": {
         "task": "apps.campaigns.tasks.read_returned_emails",
         "schedule": 300,
@@ -151,6 +169,28 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.sending.tasks.recheck_all_domains",
         "schedule": crontab(hour=3, minute=30),
     },
+}
+
+# --- The API -----------------------------------------------------------------
+API_PER_MINUTE = env.int("API_PER_MINUTE", default=600)  # requests with one key
+WEBHOOKS_TO_PRIVATE_ADDRESSES = False  # only for trying them out on this computer
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [],  # apps/api/base.py checks the key
+    "DEFAULT_PERMISSION_CLASSES": [],
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "EXCEPTION_HANDLER": "apps.api.base.on_error",
+    "UNAUTHENTICATED_USER": None,
+}
+SPECTACULAR_SETTINGS = {
+    "TITLE": f"{PRODUCT_NAME} API",
+    "VERSION": "1",
+    "SERVERS": [{"url": SITE_URL}],
+    "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_GENERATE_CHOICE_DESCRIPTION": False,
+    "APPEND_COMPONENTS": {"securitySchemes": {"key": {"type": "http", "scheme": "bearer"}}},
+    "SECURITY": [{"key": []}],
 }
 
 STATIC_URL = "/static/"

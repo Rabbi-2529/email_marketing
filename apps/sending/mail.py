@@ -35,10 +35,11 @@ class Email:
     text: str
     html: str = ""
     headers: dict = field(default_factory=dict)
+    reply_to: str = ""  # instead of the sender's own
     ref: str = ""  # goes into the Message-ID, so a returned email says whose it was
 
 
-def _line(text):
+def clean_line(text):
     """Header text on one line, so nothing can add headers of its own."""
     return " ".join("".join(c if c.isprintable() else " " for c in text).split())
 
@@ -46,9 +47,9 @@ def _line(text):
 def build(email, *, from_name, from_email, reply_to="", domain=None):
     """The raw bytes. With `domain`, signed with that domain's key."""
     message = EmailMessage(policy=WIRE)
-    message["From"] = Address(_line(from_name), addr_spec=from_email)
+    message["From"] = Address(clean_line(from_name), addr_spec=from_email)
     message["To"] = Address(addr_spec=email.to)
-    message["Subject"] = _line(email.subject)
+    message["Subject"] = clean_line(email.subject)
     message["Date"] = format_datetime(timezone.now())
     host = from_email.rpartition("@")[2]
     ident = f"<r.{email.ref}@{host}>" if email.ref else make_msgid(domain=host)
@@ -59,7 +60,7 @@ def build(email, *, from_name, from_email, reply_to="", domain=None):
         message.add_alternative(email.html, subtype="html")
     # Added by hand: Python would break up a long link, and then inboxes cannot read it.
     headers = {"Message-ID": ident, **email.headers}
-    extra = "".join(f"{name}: {_line(value)}\r\n" for name, value in headers.items())
+    extra = "".join(f"{name}: {clean_line(value)}\r\n" for name, value in headers.items())
     raw = extra.encode("ascii", "replace") + message.as_bytes()
     return sign(raw, domain) if domain else raw
 
@@ -72,7 +73,7 @@ def raw_for(email, sender):
         email,
         from_name=sender.name,
         from_email=sender.email,
-        reply_to=sender.reply_to,
+        reply_to=email.reply_to or sender.reply_to,
         domain=domain if sign else None,
     )
 
@@ -131,7 +132,7 @@ def send_message(company, sender, email, *, kind, by=None):
             sender=sender,
             from_email=sender.email,
             to=email.to,
-            subject=_line(email.subject)[:250],
+            subject=clean_line(email.subject)[:250],
             by=by,
         )
     try:

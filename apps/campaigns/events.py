@@ -4,13 +4,14 @@ import re
 from datetime import timedelta
 
 from django.db import IntegrityError, transaction
-from django.db.models import Count, F, Q
+from django.db.models import Count, F, Max, Q
 from django.utils import timezone
 
 from apps.billing.models import SubscriptionEvent
 from apps.contacts.models import Suppression
 from apps.contacts.services import block
-from apps.sending.models import Hold
+from apps.sending.models import Hold, Message
+from apps.webhooks.outbox import notify
 
 from .models import Campaign, Event, Recipient
 
@@ -58,6 +59,15 @@ def is_machine(request, person):
     return person.sent_at is None or timezone.now() - person.sent_at < TOO_FAST
 
 
+def about(person):
+    """What a webhook is told about this email."""
+    if isinstance(person, Message):
+        message = {"id": person.uid, "reference": person.reference}
+        return {"email": person.to, "message": message, "campaign": None}
+    campaign = {"id": person.campaign_id, "name": person.campaign.name}
+    return {"email": person.email, "message": None, "campaign": campaign}
+
+
 def _event(person, kind, **values):
     """Returns whether it is the first time."""
     event = Event(campaign_id=person.campaign_id, recipient=person, kind=kind, **values)
@@ -70,20 +80,37 @@ def _event(person, kind, **values):
 
 
 def _first(person, **times):
-    for name, moment in times.items():
-        Recipient.objects.filter(pk=person.pk, **{name: None}).update(**{name: moment})
+    """Save when it happened first. Returns whether any of them is new."""
+    rows = type(person).objects.filter(pk=person.pk)
+    return any(
+        [rows.filter(**{name: None}).update(**{name: moment}) for name, moment in times.items()]
+    )
+
+
+@transaction.atomic
+def _happened(person, kind, hook_kind, detail=""):
+    """Save it, and tell the company's webhooks the first time."""
+    is_new = _first(person, **{f"{hook_kind}_at": timezone.now()})
+    if isinstance(person, Recipient):  # single emails have no events of their own
+        is_new = _event(person, kind, detail=detail[:300])
+    if is_new:
+        notify(hook_kind, about(person) | ({"detail": detail[:300]} if detail else {}))
 
 
 def record_open(person, machine):
-    _event(person, Kind.OPEN, is_machine=machine)
+    is_new = _event(person, Kind.OPEN, is_machine=machine)
     if not machine:
+        if is_new:
+            notify("opened", about(person))
         Recipient.objects.filter(pk=person.pk).update(opens=F("opens") + 1)
         _first(person, opened_at=timezone.now())
 
 
 def record_click(person, number, machine):
-    _event(person, Kind.CLICK, link=number, is_machine=machine)
+    is_new = _event(person, Kind.CLICK, link=number, is_machine=machine)
     if not machine:
+        if is_new:
+            notify("clicked", about(person) | {"link": person.campaign.links[number - 1]})
         now = timezone.now()
         Recipient.objects.filter(pk=person.pk).update(clicks=F("clicks") + 1)
         # Whoever clicked has opened it, even when pictures were off.
@@ -91,32 +118,33 @@ def record_click(person, number, machine):
 
 
 def unsubscribe(person):
-    note = f"From campaign: {person.campaign.name}"[:200]
-    block([person.email], Suppression.Reason.UNSUBSCRIBED, note)
-    _event(person, Kind.UNSUBSCRIBE)
-    _first(person, unsubscribed_at=timezone.now())
+    if isinstance(person, Message):
+        note = f"From the email: {person.subject}"
+    else:
+        note = f"From campaign: {person.campaign.name}"
+    block([person.email], Suppression.Reason.UNSUBSCRIBED, note[:200])
+    _happened(person, Kind.UNSUBSCRIBE, "unsubscribed")
 
 
 def subscribe_again(person):
     """The person changed their mind. Other reasons for a block stay."""
     unsubscribed = Suppression.Reason.UNSUBSCRIBED
     Suppression.objects.filter(email=person.email, reason=unsubscribed).delete()
-    Event.objects.filter(recipient=person, kind=Kind.UNSUBSCRIBE).delete()
-    Recipient.objects.filter(pk=person.pk).update(unsubscribed_at=None)
+    if isinstance(person, Recipient):
+        Event.objects.filter(recipient=person, kind=Kind.UNSUBSCRIBE).delete()
+    type(person).objects.filter(pk=person.pk).update(unsubscribed_at=None)
 
 
 def record_bounce(person, text, gone):
     """It came back. Only an address that will never work is blocked: a full mailbox may be
     empty again next week."""
-    _event(person, Kind.BOUNCE, detail=text[:300])
-    _first(person, bounced_at=timezone.now())
+    _happened(person, Kind.BOUNCE, "bounced", text)
     if gone:
         block([person.email], Suppression.Reason.BOUNCED, text[:200])
 
 
 def record_complaint(person):
-    _event(person, Kind.COMPLAINT)
-    _first(person, complained_at=timezone.now())
+    _happened(person, Kind.COMPLAINT, "complained")
     # Stronger than an unsubscribe, which the person could undo from an old email.
     Suppression.objects.filter(
         email=person.email, reason__in=(Suppression.Reason.UNSUBSCRIBED, *Suppression.REMOVABLE)
@@ -137,11 +165,7 @@ def check_health(campaign_id):
     )
     if found["out"] < ENOUGH:
         return False
-    if found["bounced"] > MOST_BOUNCES * found["out"]:
-        share = f"{100 * found['bounced'] / found['out']:.1f}% of the emails bounced"
-    elif found["complained"] >= max(FEWEST_COMPLAINTS, MOST_COMPLAINTS * found["out"]):
-        share = f"{found['complained']} of {found['out']:,} people marked it as spam"
-    else:
+    if not (share := _harm(found)):
         return False
     reason = f"Sending was stopped: in “{campaign.name}”, {share}."
     with transaction.atomic():
@@ -152,7 +176,40 @@ def check_health(campaign_id):
         Campaign.objects.filter(
             pk=campaign.pk, status__in=(Campaign.Status.PREPARING, Campaign.Status.SENDING)
         ).update(status=Campaign.Status.PAUSED, note=f"{reason} Contact support.")
-        if not Hold.objects.filter(lifted_at=None).exists():
-            Hold.objects.create(reason=reason)
-            SubscriptionEvent.objects.create(text=reason)
+        _hold(reason)
+    return True
+
+
+def _harm(found):
+    """What is wrong, in words, or nothing."""
+    if found["bounced"] > MOST_BOUNCES * found["out"]:
+        return f"{100 * found['bounced'] / found['out']:.1f}% of the emails bounced"
+    if found["complained"] >= max(FEWEST_COMPLAINTS, MOST_COMPLAINTS * found["out"]):
+        return f"{found['complained']} of {found['out']:,} people marked it as spam"
+    return ""
+
+
+def _hold(reason):
+    if not Hold.objects.filter(lifted_at=None).exists():
+        Hold.objects.create(reason=reason)
+        SubscriptionEvent.objects.create(text=reason)
+
+
+def check_messages():
+    """The same for emails through the API, over the last week, or since root last lifted a
+    stop."""
+    since = timezone.now() - timedelta(days=7)
+    lifted = Hold.objects.exclude(lifted_at=None).aggregate(last=Max("lifted_at"))["last"]
+    out = Q(status=Message.Status.SENT) | Q(bounced_at__isnull=False)
+    found = Message.objects.filter(
+        kind=Message.Kind.API, created_at__gte=max(since, lifted or since)
+    ).aggregate(
+        out=Count("pk", filter=out),
+        bounced=Count("pk", filter=Q(bounced_at__isnull=False)),
+        complained=Count("pk", filter=Q(complained_at__isnull=False)),
+    )
+    if found["out"] < ENOUGH or not (share := _harm(found)):
+        return False
+    with transaction.atomic():
+        _hold(f"Sending was stopped: for emails sent through the API, {share}.")
     return True

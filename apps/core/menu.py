@@ -41,6 +41,7 @@ COMPANY_MENU = [
         [
             Entry("Team", "accounts:team", "team", "team.manage"),
             Entry("Sending", "sending:home", "send", "domains.manage"),
+            Entry("API", "api_pages:home", "key", "api.manage"),
             Entry("Branding", "branding:edit", "palette", "branding.manage"),
             Entry("Package", "billing:home", "card", "billing.manage"),
             Entry("Sign-in activity", "accounts:activity", "shield", "activity.view"),
@@ -59,6 +60,7 @@ ROOT_MENU = [
             Entry("Payments", "console:payments", "card"),
             Entry("Reports", "console:reports", "chart"),
             Entry("Renewals", "console:calendar", "calendar"),
+            Entry("API", "api_pages:root", "key"),
         ],
     ),
 ]

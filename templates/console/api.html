@@ -1,0 +1,10 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+{% block title %}API{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>API for root</h1><p class="muted">Create companies and give them packages from your own website, for example after a payment.</p></div><a class="btn btn-main" href="{% url 'api_pages:root_key_add' %}">{% icon "plus" %}New key</a></div>
+<div class="card"><h2>Keys</h2><div class="table-wrap"><table class="table"><thead><tr><th>Key</th><th>Last used</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+{% for key in keys %}<tr><td>{{ key }}<span class="sub"><code>{{ key.start }}…</code></span></td><td>{{ key.used_at|date:"j M Y, g:i a"|default:"Never" }}</td><td class="number"><form method="post" action="{% url 'api_pages:root_key_revoke' key.pk %}" data-confirm="Stop {{ key }}? Programs that use it can no longer reach us.">{% csrf_token %}<button class="btn btn-small">Revoke</button></form></td></tr>
+{% empty %}<tr><td colspan="3" class="muted">No keys yet. A root key can create and suspend any company, so guard it well.</td></tr>{% endfor %}</tbody></table></div><p class="field-help">It is at <code>{{ base }}</code>. Companies have their own API, with their own keys: see its <a href="{% url 'api_pages:docs' %}" target="_blank">documentation</a>.</p></div>
+<div class="docs">{% include "api/calls.html" %}</div>
+{% endblock %}

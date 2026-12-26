@@ -9,21 +9,34 @@ from django.core import signing
 from django.urls import reverse
 
 from apps.companies.models import Company
+from apps.core.tenancy import company_context
+from apps.sending.models import Message
+
+from .models import Recipient
 
 SIGNER = signing.Signer(salt="campaigns.links", sep=".")
 
 
-def code_for(recipient):
-    return SIGNER.sign(f"{recipient.company_id}-{recipient.pk}")
+def code_for(person):
+    """For a Recipient, or a Message sent through the API."""
+    ident = f"m{person.uid}" if isinstance(person, Message) else person.pk
+    return SIGNER.sign(f"{person.company_id}-{ident}")
 
 
-def read_code(code):
-    """(company, recipient id). Raises BadSignature."""
-    company_id, _, recipient_id = SIGNER.unsign(code).partition("-")
+def find(code):
+    """(company, Recipient or Message). Raises BadSignature, also when it is deleted."""
+    company_id, _, ident = SIGNER.unsign(code).partition("-")
     company = Company.objects.filter(pk=company_id).first()
-    if company is None:
-        raise signing.BadSignature("The company is gone.")
-    return company, int(recipient_id)
+    if company:
+        with company_context(company):
+            if ident.startswith("m"):
+                person = Message.objects.filter(uid=ident[1:]).first()
+            else:
+                rows = Recipient.objects.select_related("campaign", "contact")
+                person = rows.filter(pk=ident).first()
+        if person:
+            return company, person
+    raise signing.BadSignature("It is gone.")
 
 
 HREF = re.compile(r'(<a [^>]*?href=")(https?://[^"]+)"')

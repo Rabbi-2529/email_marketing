@@ -1,0 +1,15 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+{% block title %}Webhook{% endblock %}
+{% block content %}
+<div class="page-head"><div class="title-line"><h1>Webhook</h1><span class="badge badge-{{ hook.state.1 }}">{{ hook.state.0 }}</span></div><div class="page-actions"><form method="post" action="{% url 'api_pages:hook_test' hook.pk %}">{% csrf_token %}<button class="btn">Send a test</button></form><form method="post" action="{% url 'api_pages:hook_delete' hook.pk %}" data-confirm="Delete this webhook? Events still waiting for it are lost.">{% csrf_token %}<button class="btn">Delete</button></form></div></div>
+{% if hook.problem %}<div class="message message-error">{{ hook.problem }}{% if hook.is_active %} We keep trying for three days, and nothing is lost until then.{% else %} Repair it, then switch it on and save.{% endif %}</div>{% endif %}
+<div class="split"><div class="stack">
+<form class="card" method="post">{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">Save</button></div></form>
+<div class="card"><h2>Latest requests</h2><div class="table-wrap"><table class="table"><thead><tr><th>When</th><th>Answer</th><th class="number">Events</th><th class="number">Time</th></tr></thead><tbody>
+{% for call in calls %}<tr><td>{{ call.created_at|date:"j M, g:i:s a" }}</td><td><span class="badge {% if call.is_ok %}badge-ok{% else %}badge-bad{% endif %}">{{ call.status|default:"None" }}</span>{% if call.error %}<span class="sub">{{ call.error }}</span>{% endif %}</td><td class="number">{{ call.events }}</td><td class="number">{{ call.ms|limit }} ms</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Nothing sent yet.</td></tr>{% endfor %}</tbody></table></div>{% if waiting %}<p class="field-help">{{ waiting|limit }} event{{ waiting|pluralize }} waiting.</p>{% endif %}</div></div>
+<div class="card"><h2>Secret</h2><p>Your program uses it to check that a request really comes from us. See the <a href="{% url 'api_pages:docs' %}#webhooks-guide" target="_blank">documentation</a>.</p>
+<details class="numbers"><summary>Show it</summary><pre class="code"><code>{{ hook.secret }}</code></pre></details>
+<div class="actions"><button class="btn btn-small" type="button" data-copy="{{ hook.secret }}">Copy</button><form method="post" action="{% url 'api_pages:hook_secret' hook.pk %}" data-confirm="Make a new secret? The old one stops at once.">{% csrf_token %}<button class="btn btn-small">Make a new one</button></form></div></div></div>
+{% endblock %}

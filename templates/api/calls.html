@@ -1,0 +1,6 @@
+{% for section in sections %}<section class="doc-section" id="{{ section.slug }}"><h2>{{ section.title }}</h2>
+{% for call in section.calls %}<details class="card call" id="{{ call.slug }}"><summary><span class="method method-{{ call.method|lower }}">{{ call.method }}</span><span class="call-title">{{ call.title }}</span><code>{{ call.path }}</code></summary>
+{% if call.about %}<p>{{ call.about }}</p>{% endif %}
+{% if call.fields %}<h3>You send</h3><div class="table-wrap"><table class="table fields"><tbody>{% for field in call.fields %}<tr><td><code>{{ field.name }}</code>{% if field.needed %}<span class="sub">needed</span>{% endif %}</td><td class="muted">{{ field.kind }}</td><td class="long">{{ field.about }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<div class="code-head"><h3>Example</h3><button class="btn btn-small" type="button" data-copy="{{ call.curl }}">Copy</button></div><pre class="code"><code>{{ call.curl }}</code></pre>
+{% if call.answer %}<h3>You get{% if call.is_list %} a list, with for each{% endif %}</h3><p class="answer">{% for field in call.answer %}<code title="{{ field.kind }}{% if field.about %}. {{ field.about|striptags }}{% endif %}">{{ field.name }}</code> {% endfor %}</p>{% else %}<p class="muted">The answer is empty.</p>{% endif %}</details>{% endfor %}</section>{% endfor %}

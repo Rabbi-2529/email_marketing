@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.accounts.models import LoginActivity
 from apps.accounts.permissions import Role
+from apps.api.models import ApiKey
 from apps.billing.services import record_payment, set_end_date
 from apps.branding.models import Branding
 from apps.campaigns.models import Campaign
@@ -18,6 +19,7 @@ from apps.contacts.services import add_field
 from apps.core.tenancy import company_context
 from apps.templates_lib.blocks import new_block
 from apps.templates_lib.models import EmailTemplate
+from apps.webhooks.models import Webhook
 from tests.helpers import make_company, make_sending
 
 User = get_user_model()
@@ -77,6 +79,8 @@ class AccessTests(PanelCase):
             return [self.campaign.pk]
         if name.startswith("sending:"):
             return [self.sending_things[name.removeprefix("sending:").split("_")[0]].pk]
+        if name.startswith("api_pages:"):
+            return [self.api_things[name.removeprefix("api_pages:").split("_")[0]].pk]
         if name.startswith("console:server"):
             return ["smtp"] if name.endswith("add") else [self.sending_things["server"].pk]
         return [self.a.pk if name.startswith("console:") else viewer]
@@ -104,12 +108,17 @@ class AccessTests(PanelCase):
             design = {"blocks": [new_block("text")]}
             self.email = EmailTemplate.objects.create(name="E", kind="offer", design=design)
             self.sending_things = make_sending(self.a)
+            key, hook = (
+                ApiKey.objects.create(name="K"),
+                Webhook.objects.create(url="https://x.test"),
+            )
+            self.api_things = {"key": key, "hook": hook, "root": key}
             self.campaign = Campaign.objects.create(name="C", email=self.email)
         people = {"visitor": None, "root": self.root, **self.users}
         checked = 0
         for name, pattern in named_views():
             access = pattern.callback.access
-            if access == "public":
+            if access in ("public", "api"):  # test_api.py opens those
                 continue
             url = reverse(name, args=self.args_for(name, str(pattern.pattern)))
             for label, user in people.items():

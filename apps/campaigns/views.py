@@ -25,7 +25,7 @@ from apps.core.tenancy import company_context
 from apps.reports.build import REACTIONS, people
 from apps.reports.figures import LABELS
 from apps.reports.pdf import Paper
-from apps.sending.models import Sender, SendingServer
+from apps.sending.models import Message, Sender, SendingServer
 from apps.templates_lib.details import fill_text, sample_values, values_for
 from apps.templates_lib.models import EmailTemplate
 from apps.templates_lib.services import Draft
@@ -34,7 +34,7 @@ from apps.templates_lib.views import email_page
 from . import amazon, events, returns, services
 from .audience import names
 from .forms import CampaignForm, ScheduleForm
-from .links import read_code
+from .links import find
 from .models import Campaign, Event, Recipient
 
 State = Campaign.Status
@@ -353,15 +353,15 @@ def delete(request, pk):
 # --- For the people who got the email ---------------------------------------
 
 
-def _person(code):
+def _person(code, kinds=Recipient):
     """(company, their Recipient), or 404."""
     try:
-        company, recipient_id = read_code(code)
+        company, person = find(code)
     except signing.BadSignature:
         raise Http404 from None
-    with company_context(company):
-        rows = Recipient.objects.select_related("campaign", "contact")
-        return company, get_object_or_404(rows, pk=recipient_id)
+    if not isinstance(person, kinds):
+        raise Http404
+    return company, person
 
 
 PIXEL = bytes.fromhex(
@@ -411,7 +411,7 @@ def amazon_notice(request, pk):
 @csrf_exempt  # inboxes press the button for the reader; the signed code is the proof
 def unsubscribe(request, code):
     """GET asks first, because virus scanners open every link in an email."""
-    company, person = _person(code)
+    company, person = _person(code, (Recipient, Message))
     with company_context(company):
         request.company = company  # the page wears the company's colours
         blocked = Suppression.objects.filter(email=person.email)

@@ -13,6 +13,8 @@ urlpatterns = [
     path("app/", include("apps.contacts.urls")),
     path("app/sending/", include("apps.sending.urls")),
     path("app/package/", include("apps.billing.urls")),
+    path("api/v1/", include("apps.api.urls")),
+    path("", include("apps.api.page_urls")),
     path("console/", include("apps.console.urls")),
 ]
 
