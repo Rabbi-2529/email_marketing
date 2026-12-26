@@ -17,6 +17,7 @@ from apps.billing.usage import used
 from apps.contacts.services import block
 from apps.core.tenancy import company_context
 from apps.sending import dnscheck, domains, mail, providers
+from apps.sending.mail import return_path
 from apps.sending.models import Domain, Message, Sender, SendingServer
 from apps.sending.tasks import recheck_all_domains
 from tests.helpers import make_company, make_sending, make_server
@@ -144,6 +145,22 @@ class DomainTests(SendingCase):
             [] if h == dmarc else ["v=DMARC1;p=none"] if h == "_dmarc.shop.com" else good(h, k)
         )
         self.assertEqual(dnscheck.check(domain, parent)["dmarc"]["state"], "ok")
+
+    def test_spf_without_a_bounce_server(self):
+        """Emails then return to the From address, so SPF belongs on the domain itself."""
+        self.as_company()
+        make_server(spf="ip4:203.0.113.5 include:spf.host.test")
+        domain = domains.add_domain(self.a, "shop.com")
+        self.assertEqual(return_path(domain), "")
+        record = next(r for r in dnscheck.records_for(domain) if r.key == "spf")
+        self.assertEqual(record.host, "shop.com")
+        self.assertIn("do not add a second", record.why)
+        for text, state in (
+            ("v=spf1 mx include:spf.host.test ip4:203.0.113.5 -all", "ok"),
+            ("v=spf1 mx ip4:203.0.113.5 -all", "wrong"),
+        ):
+            found = dnscheck.check(domain, lambda h, k, t=text: [t] if h == "shop.com" else [])
+            self.assertEqual(found["spf"]["state"], state)
 
     def test_a_missing_record_gets_three_days(self):
         self.as_company()

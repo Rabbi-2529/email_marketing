@@ -36,13 +36,20 @@ def records_for(domain):
     ]
     server = domain.server
     if server.spf_part:
+        why = "Allows our server to send for you."
+        if not server.return_host:
+            why += (
+                " If this name already has a record that starts with v=spf1, do not add a second. "
+                f"Put {server.spf_part} into yours, just before the last part."
+            )
         records.append(
             Record(
                 "spf",
                 "Permission (SPF)",
-                "Allows our server to send for you.",
+                why,
                 "TXT",
-                domain.return_domain,
+                # SPF is checked where returned emails go. See mail.return_path().
+                domain.return_domain if server.return_host else domain.name,
                 f"v=spf1 {server.spf_part} ~all",
             )
         )
@@ -117,7 +124,8 @@ def _spf(record, domain, lookup):
     found = [text for text in lookup(record.host, "TXT") if text.lower().startswith("v=spf1")]
     if len(found) > 1:  # mail servers then ignore all of them
         return WRONG, "There is more than one SPF record. Keep only one."
-    if found and domain.server.spf_part.lower() in found[0].lower().split():
+    needed = set(domain.server.spf_part.lower().split())
+    if found and needed <= set(found[0].lower().split()):
         return OK, ""
     return (WRONG, found[0]) if found else (MISSING, "")
 
