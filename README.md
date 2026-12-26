@@ -100,6 +100,16 @@ Tests: `venv\Scripts\python manage.py test`
   emails. Only root can lift it, on the company's page.
 - All of this needs the worker, the timer and a public `SITE_URL`.
 
+## Reports
+
+- Every figure is about the emails *sent in the chosen period*, whenever people reacted
+  (`apps/reports/figures.py`). The page, the Excel file and the PDF start from the same
+  `company_report()`, so they cannot disagree.
+- Charts are plain columns worked out in `apps/reports/charts.py` and drawn with the company's
+  main colour. One chart shows one measure.
+- PDFs use fonts already on the computer. Windows has a Bangla one. On Ubuntu run
+  `apt install fonts-noto-core`, or set `PDF_FONTS`. Without any font, only Latin letters show.
+
 ## Adding a page
 
 1. In `urls.py`, wrap the view in `company_page("permission")`, `root_only`, `signed_in` or

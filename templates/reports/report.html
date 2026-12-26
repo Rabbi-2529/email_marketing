@@ -1,0 +1,13 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Reports</h1><p class="muted">Everything here is about the emails sent in this period, whenever people reacted.</p></div><div class="page-actions"><a class="btn" href="{% url 'reports:excel' %}?{{ period.query }}">{% icon "download" %}Excel</a><a class="btn" href="{% url 'reports:pdf' %}?{{ period.query }}">{% icon "download" %}PDF</a></div></div>
+{% include "ui/period.html" %}
+{% include "ui/tiles.html" with tiles=report.tiles %}
+<div class="charts">{% for chart in report.charts %}<div class="card">{% include "ui/chart.html" %}</div>{% endfor %}</div>
+{% if report.hours %}<div class="card"><h2>When people click</h2><div class="table-wrap"><table class="heat"><thead><tr><td></td>{% for hour, n, strength in report.hours.0.1 %}<th scope="col">{% if hour|divisibleby:3 %}{{ hour }}:00{% endif %}</th>{% endfor %}</tr></thead><tbody>{% for day, hours in report.hours %}<tr><th scope="row">{{ day }}</th>{% for hour, n, strength in hours %}<td{% if n %} style="--strength:{{ strength }}%"{% endif %} title="{{ day }} {{ hour }}:00, {{ n|limit }} click{{ n|pluralize }}"><span class="sr-only">{{ n }}</span></td>{% endfor %}</tr>{% endfor %}</tbody></table></div><p class="field-help">Darker means more clicks. A little before the darkest hour is a good time to send.</p></div>{% endif %}
+<div class="card"><h2>Campaigns</h2><div class="table-wrap"><table class="table"><thead><tr><th>Campaign</th>{% for head in heads %}<th class="number">{{ head }}</th>{% endfor %}</tr></thead><tbody>{% for campaign, values in campaigns %}<tr><td><a class="cell-link" href="{% url 'campaigns:campaign' campaign.pk %}">{{ campaign }}</a><span class="sub">{{ campaign.started_at|date:"j M Y" }}</span></td>{% for value in values %}<td class="number">{{ value }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="7" class="muted">No emails went out in this period.</td></tr>{% endfor %}</tbody></table></div>{% if more %}<p class="field-help">These are the newest. The Excel file has all of them.</p>{% endif %}</div>
+<details class="card numbers"><summary>The numbers behind the charts</summary><div class="table-wrap"><table class="table"><thead><tr><th>From</th>{% for head in heads %}<th class="number">{{ head }}</th>{% endfor %}</tr></thead><tbody>{% for label, values in numbers %}<tr><td>{{ label }}</td>{% for value in values %}<td class="number">{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></details>
+<p class="field-help">Some mail apps hide opens, so clicks are the figure to trust.</p>
+{% endblock %}

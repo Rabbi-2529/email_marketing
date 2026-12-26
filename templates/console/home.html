@@ -3,7 +3,8 @@
 {% block title %}Overview{% endblock %}
 {% block content %}
 <div class="page-head"><h1>Overview</h1><div class="page-actions"><a class="btn btn-main" href="{% if has_packages %}{% url 'console:company_add' %}{% else %}{% url 'console:package_add' %}{% endif %}">{% icon "plus" %}{% if has_packages %}Add company{% else %}Add your first package{% endif %}</a></div></div>
-<div class="split">
+<div class="card">{% include "ui/chart.html" with chart=report.charts.0 %}<p class="field-help">All companies, the last 30 days. <a href="{% url 'console:reports' %}">All reports</a></p></div>
+<div class="split spaced">
   <div class="card"><h2>Ending in the next 14 days</h2>
     <div class="table-wrap"><table class="table"><tbody>
     {% for company in ending %}<tr><td><a class="cell-link" href="{% url 'console:company' company.pk %}">{{ company }}</a><span class="sub">{{ company.package_name }}{% if company.is_trial %} trial{% endif %}</span></td><td>{{ company.ends_on|date:"j M Y" }}</td><td class="number"><a class="btn btn-small" href="{% url 'console:add_payment' company.pk %}">Record payment</a></td></tr>

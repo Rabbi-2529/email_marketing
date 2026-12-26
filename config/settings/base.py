@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "apps.sending",
     "apps.templates_lib",
     "apps.campaigns",
+    "apps.reports",
     "apps.dashboard",
     "apps.console",
 ]
@@ -120,6 +121,7 @@ LOGIN_MAX_FAILS_PER_IP = 30
 
 # Protects stored passwords and keys. The first encrypts; older ones can still decrypt.
 ENCRYPTION_KEYS = env.list("ENCRYPTION_KEYS", default=[])
+PDF_FONTS = []  # [(regular.ttf, bold.ttf)] to use before the ones reports/pdf.py finds by itself
 MAIL_HOSTNAME = env("MAIL_HOSTNAME", default="localhost")  # how we greet SMTP servers
 DNS_SERVERS = env.list("DNS_SERVERS", default=[])  # empty uses the computer's own
 

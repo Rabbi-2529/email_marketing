@@ -1,0 +1,8 @@
+<figure class="chart"><figcaption>{{ chart.title }}</figcaption>
+{% if chart.is_empty %}<p class="muted chart-empty">Nothing in this period.</p>{% else %}
+<div class="plot" role="img" aria-label="{{ chart.summary }}">
+  {% for at, text in chart.ticks %}<span class="tick" style="bottom:{{ at }}%">{{ text }}</span>{% endfor %}
+  <div class="bars">{% for bar in chart.bars %}<div class="slot{% if bar.late %} late{% endif %}" data-note="{{ bar.label }}: {{ bar.text }}"><span class="bar" style="height:{{ bar.height|stringformat:".2f" }}%"></span></div>{% endfor %}</div>
+</div>
+<div class="axis" aria-hidden="true">{% for bar in chart.bars %}<span>{% if bar.named %}<i>{{ bar.label }}</i>{% endif %}</span>{% endfor %}</div>{% endif %}
+</figure>

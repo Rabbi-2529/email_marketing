@@ -4,7 +4,10 @@
 {% block content %}
 <div class="page-head"><h1>Hello, {{ request.user }}</h1></div>
 {% can "team.manage" as manages_team %}
-<div class="{% if manages_team %}split{% endif %}">
+{% if latest %}{% include "ui/tiles.html" with tiles=report.tiles|slice:":3" %}
+<div class="split spaced"><div class="card">{% include "ui/chart.html" with chart=report.charts.0 %}<p class="field-help">The last 30 days. <a href="{% url 'reports:report' %}">All reports</a></p></div>
+<div class="card"><h2>{% if coming %}Coming up{% else %}Latest campaigns{% endif %}</h2><ul class="facts">{% for campaign in coming %}<li><span><a href="{% url 'campaigns:campaign' campaign.pk %}">{{ campaign }}</a></span><span>{{ campaign.send_at|date:"j M, g:i a" }}</span></li>{% empty %}{% for campaign in latest %}<li><span><a href="{% url 'campaigns:campaign' campaign.pk %}">{{ campaign }}</a></span><span class="badge badge-{{ campaign.tone }}">{{ campaign.get_status_display }}</span></li>{% endfor %}{% endfor %}</ul></div></div>{% endif %}
+<div class="spaced {% if manages_team %}split{% endif %}">
   {% if manages_team %}
   <div class="card">
     <h2>Latest sign-ins</h2>

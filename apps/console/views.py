@@ -17,12 +17,15 @@ from apps.billing import services
 from apps.billing.access import TONES, State, access_for
 from apps.billing.models import FEATURES, Package, Payment, Subscription, SubscriptionEvent
 from apps.billing.usage import usage_table
+from apps.campaigns.models import Recipient
 from apps.companies.models import Company
 from apps.core.cells import badge, day, link
 from apps.core.dates import parse_day
 from apps.core.tables import Column, TableView
 from apps.core.templatetags.ui import money
 from apps.core.tenancy import company_context
+from apps.reports.build import report_on
+from apps.reports.figures import Period
 from apps.sending.models import Hold
 
 from . import forms
@@ -49,6 +52,7 @@ def home(request):
             "month": month,
             "ending": ending_soon()[:8],
             "has_packages": Package.objects.exists(),
+            "report": report_on(Recipient.all_objects.all(), Period.of({})),
         },
     )
 

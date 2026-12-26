@@ -1,0 +1,3 @@
+{% load ui %}
+<form class="period" method="get"><div class="presets" role="group" aria-label="Period">{% for days, label in presets.items %}<a class="preset{% if period.preset == days %} active{% endif %}" href="?days={{ days }}"{% if period.preset == days %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</div>
+<div class="field"><label for="p-from">From</label><input type="date" id="p-from" name="from" value="{{ period.first|date:'Y-m-d' }}"></div><div class="field"><label for="p-to">To</label><input type="date" id="p-to" name="to" value="{{ period.last|date:'Y-m-d' }}"></div><button class="btn">Show</button></form>

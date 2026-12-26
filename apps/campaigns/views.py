@@ -14,12 +14,17 @@ from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.branding.services import get_branding
 from apps.contacts.models import Suppression
 from apps.contacts.services import active_fields
 from apps.core.cells import badge, link, when, when_text
 from apps.core.dates import parse_day
+from apps.core.sheets import download, workbook
 from apps.core.tables import Column, TableView
 from apps.core.tenancy import company_context
+from apps.reports.build import REACTIONS, people
+from apps.reports.figures import LABELS
+from apps.reports.pdf import Paper
 from apps.sending.models import Sender, SendingServer
 from apps.templates_lib.details import fill_text, sample_values, values_for
 from apps.templates_lib.models import EmailTemplate
@@ -136,6 +141,42 @@ def campaign_detail(request, pk):
         if campaign.per_hour and context["review"]["people"] > campaign.per_hour:
             context["hours"] = -(-context["review"]["people"] // campaign.per_hour)
     return render(request, "campaigns/detail.html", context)
+
+
+@require_GET
+def campaign_pdf(request, pk):
+    campaign = get_object_or_404(Campaign, pk=pk)
+    if campaign.started_at is None:
+        messages.info(request, "There is nothing to report before it is sent.")
+        return redirect("campaigns:campaign", pk)
+    found, look = services.report(campaign), get_branding(request.company)
+    paper = Paper(look, look.display_name or request.company.name, campaign.name,
+                  f"sent {when_text(campaign.started_at)}")  # fmt: skip
+    paper.tiles(
+        [("Emails sent", f"{found['sent']:,}", f"{found['arrived']:,} did not come back")]
+        + [(LABELS[n], found[f"{n}_share"], people(found[n])) for n in REACTIONS
+           if campaign.track or n not in ("clicked", "opened")]
+    )  # fmt: skip
+    if found["links"]:
+        paper.section("Links", 40)
+        rows = [[one["url"], f"{one['people']:,}"] for one in found["links"]]
+        paper.table(["Address", "People"], rows, [150, 30])
+    return download(paper.done(), "application/pdf", f"campaign-{pk}.pdf")
+
+
+@require_GET
+def people_excel(request, pk):
+    campaign = get_object_or_404(Campaign, pk=pk)
+    moments = ("sent_at", *(f"{name}_at" for name in services.AFTERWARDS))
+    people = campaign.recipients.order_by("pk").iterator(chunk_size=2000)
+    rows = (
+        [p.email, p.get_status_display(), *(getattr(p, name) for name in moments),
+         p.opens, p.clicks, p.error]
+        for p in people
+    )  # fmt: skip
+    heads = ["Email", "Result", "Sent", "Opened", "Clicked", "Bounced", "Marked as spam",
+             "Unsubscribed", "Times opened", "Times clicked", "Details"]  # fmt: skip
+    return workbook(f"campaign-{pk}.xlsx", [("People", heads, rows)])
 
 
 @require_GET

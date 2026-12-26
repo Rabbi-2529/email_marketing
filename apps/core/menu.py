@@ -21,6 +21,7 @@ COMPANY_MENU = [
             Entry("Campaigns", "campaigns:campaigns", "megaphone", "reports.view"),
             Entry("Calendar", "campaigns:calendar", "calendar", "reports.view"),
             Entry("Designs", "emails:emails", "mail", "templates.edit"),
+            Entry("Reports", "reports:report", "chart", "reports.view"),
         ],
     ),
     (
@@ -56,6 +57,7 @@ ROOT_MENU = [
             Entry("Packages", "console:packages", "box"),
             Entry("Sending servers", "console:servers", "send"),
             Entry("Payments", "console:payments", "card"),
+            Entry("Reports", "console:reports", "chart"),
             Entry("Renewals", "console:calendar", "calendar"),
         ],
     ),

@@ -9,6 +9,7 @@ urlpatterns = [
     path("app/branding/", include("apps.branding.urls")),
     path("", include("apps.templates_lib.urls")),
     path("", include("apps.campaigns.urls")),
+    path("app/reports/", include("apps.reports.urls")),
     path("app/", include("apps.contacts.urls")),
     path("app/sending/", include("apps.sending.urls")),
     path("app/package/", include("apps.billing.urls")),

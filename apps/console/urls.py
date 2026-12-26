@@ -2,7 +2,7 @@ from django.urls import path
 
 from apps.core.access import root_only
 
-from . import servers, views
+from . import reports, servers, views
 
 app_name = "console"
 
@@ -29,6 +29,8 @@ urlpatterns = [
     page("companies/<int:pk>/release/", views.release, "release"),
     page("companies/<int:pk>/reactivate/", views.reactivate, "reactivate"),
     page("companies/<int:pk>/invite/<int:user_pk>/", views.invite_again, "invite_again"),
+    page("reports/", reports.reports, "reports"),
+    page("reports/excel/", reports.reports_excel, "reports_excel"),
     page("servers/", servers.servers, "servers"),
     path("servers/add/<slug:kind>/", root_only(servers.server_edit), name="server_add"),
     page("servers/<int:pk>/", servers.server_edit, "server_edit"),

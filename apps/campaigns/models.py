@@ -136,7 +136,11 @@ class Recipient(CompanyOwnedModel):
         constraints = [
             models.UniqueConstraint(fields=["campaign", "email"], name="once_per_campaign")
         ]
-        indexes = [models.Index(fields=["campaign", "status", "id"])]
+        indexes = [
+            models.Index(fields=["campaign", "status", "id"]),
+            models.Index(fields=["company", "sent_at"]),
+            models.Index(fields=["company", "bounced_at"]),
+        ]
 
     def __str__(self):
         return f"{self.email} in {self.campaign_id}"
@@ -189,7 +193,10 @@ class Event(CompanyOwnedModel):
                 fields=["recipient", "kind", "link", "is_machine"], name="first_time_only"
             )
         ]
-        indexes = [models.Index(fields=["campaign", "kind", "created_at"])]
+        indexes = [
+            models.Index(fields=["campaign", "kind", "created_at"]),
+            models.Index(fields=["company", "kind", "created_at"]),
+        ]
 
     def __str__(self):
         return f"{self.kind} by {self.recipient_id}"

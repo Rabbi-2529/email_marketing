@@ -12,6 +12,7 @@
     {% if campaign.status == "paused" %}<form method="post" action="{% url 'campaigns:resume' campaign.pk %}">{% csrf_token %}<button class="btn btn-main">Resume</button></form>{% endif %}
     {% if campaign.is_busy or campaign.status == "paused" %}<form method="post" action="{% url 'campaigns:stop' campaign.pk %}" data-confirm="Stop for good? Those still waiting will never get it.">{% csrf_token %}<button class="btn btn-bad">Stop</button></form>{% endif %}
     {% if campaign.status == "scheduled" %}<form method="post" action="{% url 'campaigns:unschedule' campaign.pk %}">{% csrf_token %}<button class="btn">Back to draft</button></form>{% endif %}{% endif %}
+    {% if campaign.started_at %}<a class="btn" href="{% url 'campaigns:pdf' campaign.pk %}">{% icon "download" %}PDF</a>{% endif %}
     {% if ended and edits %}<form method="post" action="{% url 'campaigns:copy' campaign.pk %}">{% csrf_token %}<button class="btn">Copy</button></form>{% endif %}
   </div>
 </div>

@@ -1,0 +1,11 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Reports</h1><p class="muted">All companies together.</p></div><a class="btn" href="{% url 'console:reports_excel' %}?{{ period.query }}">{% icon "download" %}Excel</a></div>
+{% for hold in holds %}<div class="message message-error notice"><span><strong>{{ hold.company }}</strong>: {{ hold.reason }}</span><a href="{% url 'console:company' hold.company_id %}">Look at it</a></div>{% endfor %}
+{% include "ui/period.html" %}
+{% include "ui/tiles.html" with tiles=report.tiles %}
+<div class="charts">{% for chart in charts %}<div class="card">{% include "ui/chart.html" %}</div>{% endfor %}</div>
+<div class="card"><h2>Companies</h2><div class="table-wrap"><table class="table"><thead><tr><th>Company</th>{% for head in heads %}<th class="number">{{ head }}</th>{% endfor %}</tr></thead><tbody>{% for company, values in companies %}<tr><td><a class="cell-link" href="{% url 'console:company' company.pk %}">{{ company }}</a></td>{% for value in values %}<td class="number">{{ value }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="7" class="muted">No emails went out in this period.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
