@@ -19,7 +19,7 @@ from apps.accounts.models import User
 from apps.billing import checkouts, tasks
 from apps.billing.access import State, access_for, forget_access
 from apps.billing.models import Checkout, Package, Payment, PaymentSetup, Subscription
-from apps.billing.services import give_package, quote
+from apps.billing.services import credit_left, give_package, quote, record_payment
 from apps.branding.models import Branding
 from apps.companies.models import Company
 from apps.core.tenancy import company_context
@@ -92,6 +92,29 @@ class SignupTests(TestCase):
         ]
         self.assertEqual(*shown)
         self.assertIn("have one already", mail.outbox[-2].body)
+
+    def test_the_email_carries_nothing_a_stranger_typed(self):
+        for name in ("Win: https://evil.test", "Hello\nYour account is locked", "www.evil.test"):
+            self.client.post("/signup/", {**self.form, "name": name})
+            self.client.post("/signup/", {**self.form, "company": name})
+        self.assertEqual(len(mail.outbox), 0)
+        self.client.post("/signup/", self.form)
+        self.assertNotIn("Mita Sen", mail.outbox[0].body)
+
+    def test_an_unused_invitation_keeps_nobody_out(self):
+        other = Company.objects.create(name="Other", slug="other")
+        User.objects.create_user("boss@o.test", "x", company=other, role="owner")
+        User.objects.create_user("mita@rong.test", company=other, role="viewer")
+        self.client.post("/signup/", self.form)
+        self.client.post(self.link(), {"password": "Sundar-bon-77"})
+        self.assertEqual(User.objects.get(email="mita@rong.test").company.name, "Rongdhonu")
+
+    def test_an_owner_root_made_gets_the_link_to_their_own_company(self):
+        other = Company.objects.create(name="Other", slug="other")
+        User.objects.create_user("mita@rong.test", company=other, role="owner")
+        self.client.post("/signup/", self.form)
+        link = re.search(r"https?://[^/]+(/password/set/\S+)", mail.outbox[-1].body)[1]
+        self.assertContains(self.client.get(link, follow=True), "Choose a password")
 
     def test_floods_and_robots_are_held_back(self):
         self.client.post("/signup/", {**self.form, "website": "spam"})
@@ -267,6 +290,23 @@ class PaymentTests(TestCase):
         self.assertEqual(access.subscription.package, self.business)
         self.assertEqual((access.limit("emails"), access.subscription.ends_on), (50000, until))
         self.assertEqual(month.amount, Decimal(1000))
+
+    def test_credit_is_used_once(self):
+        """Going back and forth between packages must not make days out of nothing."""
+        year = package("Yearly", 1200)
+        Package.objects.filter(pk=year.pk).update(months=12)
+        year.refresh_from_db()
+        paid = 0
+        for number, chosen in enumerate((year, self.starter, self.business) * 3):
+            record_payment(
+                self.company, package=chosen, amount=chosen.price, method="cash",
+                paid_on=self.today, months=chosen.months, reference=str(number),
+            )  # fmt: skip
+            paid += chosen.price
+        with company_context(self.company):
+            left = credit_left()
+        self.assertLessEqual(left, paid)
+        self.assertGreater(left, paid * Decimal("0.7"))  # only each first day is gone
 
     def test_pay_by_hand(self):
         pay = reverse("billing:pay", args=[self.starter.pk])

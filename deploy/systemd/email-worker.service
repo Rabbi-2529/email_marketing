@@ -1,0 +1,23 @@
+[Unit]
+Description=Email marketing: sends campaigns
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+
+[Service]
+User=emailapp
+Group=emailapp
+WorkingDirectory=/srv/email-marketing/app
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+ExecStart=/srv/email-marketing/venv/bin/celery -A config worker -n big@%%h -c 4 --loglevel INFO
+Restart=always
+RestartSec=3
+KillMode=mixed
+TimeoutStopSec=120
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/email-marketing
+
+[Install]
+WantedBy=multi-user.target

@@ -64,6 +64,28 @@ def sample_values(company, columns=()):
     )
 
 
+MOST_FILLED = 1_000_000  # letters that details may add to one email
+
+
+class TooLong(ValueError):
+    pass
+
+
+def _measured(replace):
+    """A few letters of a text can stand for a long detail, thousands of times."""
+    added = 0
+
+    def one(match):
+        nonlocal added
+        text = replace(match)
+        added += len(text)
+        if added > MOST_FILLED:
+            raise TooLong("The email gets too long with these details.")
+        return text
+
+    return one
+
+
 def fill_html(html, values):
     def replace(match):
         in_link, key, fallback = match.groups()
@@ -72,7 +94,7 @@ def fill_html(html, values):
             return quote(value or unescape(fallback), safe="")
         return escape(value) or fallback  # the fallback was escaped with the text around it
 
-    return TAG.sub(replace, html)
+    return TAG.sub(_measured(replace), html)
 
 
 def fill_text(text, values):
@@ -81,7 +103,17 @@ def fill_text(text, values):
         value = str(values.get(key) or "") or (fallback or "").strip()
         return quote(value, safe="") if in_link else value
 
-    return TAG.sub(replace, text)
+    return TAG.sub(_measured(replace), text)
+
+
+SECRET = r"\{\{\s*@?unsubscribe_url\s*(?:\|[^{}|]*)?\}\}"
+ALONE = re.compile(rf"""\bhref\s?=\s?(["']){SECRET}\1|(?<!\S){SECRET}(?!\S)""")
+
+
+def leaks_unsubscribe(text):
+    """Is the unsubscribe address inside another one, such as a picture's? Then the picture's
+    server would learn it. It may only be a link of its own, or stand alone in plain text."""
+    return bool(re.search(SECRET, ALONE.sub("", text)))
 
 
 def in_links(url):

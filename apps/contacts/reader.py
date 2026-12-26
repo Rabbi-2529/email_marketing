@@ -10,7 +10,8 @@ from openpyxl import load_workbook
 from .values import as_text
 
 MAX_BYTES = 30 * 1024 * 1024
-MAX_UNPACKED = 400 * 1024 * 1024
+MAX_UNPACKED = 150 * 1024 * 1024
+MAX_TEXTS = 25 * 1024 * 1024  # Excel keeps all texts in one part, which is read as a whole
 MAX_ROWS = 300_000
 MAX_COLUMNS = 60
 
@@ -31,12 +32,17 @@ def check_file(upload):
             with zipfile.ZipFile(upload) as archive:
                 size = sum(item.file_size for item in archive.infolist())
                 names = archive.namelist()
+                texts = sum(
+                    i.file_size for i in archive.infolist() if "sharedStrings" in i.filename
+                )
         except zipfile.BadZipFile:
             raise FileProblem("This Excel file is damaged. Save it again and retry.") from None
         finally:
             upload.seek(0)
-        if size > MAX_UNPACKED or "xl/workbook.xml" not in names:
+        if "xl/workbook.xml" not in names:
             raise FileProblem("Use a CSV or Excel (.xlsx) file.")
+        if size > MAX_UNPACKED or texts > MAX_TEXTS:
+            raise FileProblem("This Excel file is too large. Save it as CSV, or split it up.")
         return "xlsx"
     if start.startswith(b"\xd0\xcf\x11\xe0"):
         raise FileProblem("This is an old Excel file. Save it as .xlsx or CSV first.")

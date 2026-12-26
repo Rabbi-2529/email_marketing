@@ -3,12 +3,16 @@ from django.contrib.auth import password_validation
 
 from apps.accounts.models import User
 from apps.billing.checkouts import on_sale
+from apps.core.limits import plain_name
 
 
 class SignupForm(forms.Form):
-    company = forms.CharField(label="Company name", max_length=150)
+    company = forms.CharField(label="Company name", max_length=150, validators=[plain_name])
     name = forms.CharField(
-        label="Your name", max_length=150, widget=forms.TextInput(attrs={"autocomplete": "name"})
+        label="Your name",
+        max_length=150,
+        validators=[plain_name],
+        widget=forms.TextInput(attrs={"autocomplete": "name"}),
     )
     email = forms.EmailField(
         label="Your email",

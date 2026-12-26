@@ -11,7 +11,6 @@ replacement. That keeps 50,000 emails fast.
 import re
 from dataclasses import dataclass
 from html import unescape
-from html.parser import HTMLParser
 
 from django.conf import settings
 from django.core import signing
@@ -497,31 +496,42 @@ def _action(item):
     )
 
 
-class _Plain(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.out, self.href = [], ""
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "a":
-            self.href = dict(attrs).get("href", "")
-        elif tag == "li":
-            self.out.append("- ")
-        elif tag == "br":
-            self.out.append("\n")
-
-    def handle_endtag(self, tag):
-        if tag == "a" and self.href:
-            self.out.append(f" ({in_links(self.href)})")
-        elif tag in ("p", "li", "ul", "ol"):
-            self.out.append("\n")
-
-    def handle_data(self, data):
-        self.out.append(data)
+HREF = re.compile(r"""\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
+NAME = re.compile(r"/?[a-zA-Z][a-zA-Z0-9]*")
+UNSEEN = ("style", "script", "title")
 
 
 def plain_text(html):
-    parser = _Plain()
-    parser.feed(html)
-    parser.close()
-    return unescape("".join(parser.out)).strip()
+    """What a person would read. Goes over the text once, so no input can make it slow."""
+    out, href, unseen, at = [], "", "", 0
+    while at < len(html):
+        start = html.find("<", at)
+        if start < 0:
+            start = len(html)
+        if start > at and not unseen:
+            out.append(unescape(html[at:start]))
+        if html.startswith("<!--", start):
+            end = html.find("-->", start)
+            at = end + 3 if end >= 0 else len(html)
+            continue
+        end = html.find(">", start)
+        if end < 0:
+            break
+        tag, at = html[start + 1 : end], end + 1
+        name = NAME.match(tag)
+        name = name[0].lower() if name else ""
+        if unseen:
+            unseen = "" if name == f"/{unseen}" else unseen
+        elif name in UNSEEN:
+            unseen = name
+        elif name == "a":
+            link = HREF.search(tag)
+            href = unescape(link[1] or link[2] or "") if link else ""
+        elif name == "/a" and href:
+            out.append(f" ({in_links(href)})")
+            href = ""
+        elif name == "li":
+            out.append("- ")
+        elif name in ("br", "/p", "/li", "/ul", "/ol", "/div", "/tr", "/h1", "/h2", "/h3"):
+            out.append("\n")
+    return "".join(out).strip()

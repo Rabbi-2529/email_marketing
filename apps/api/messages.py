@@ -38,6 +38,7 @@ from apps.webhooks.outbox import notify
 logger = logging.getLogger(__name__)
 Status = Message.Status
 
+MOST_AT_ONCE = 20_000_000  # letters of all emails in one request
 BATCH = 100
 GIVE_UP = timedelta(hours=24)
 STUCK = timedelta(minutes=10)
@@ -57,6 +58,7 @@ def accept(company, items):
     known = {contact.email: contact for contact in Contact.objects.filter(email__in=people)}
     fields, designs = list(active_fields()), {}
     rows = []
+    size = 0
     for item in items:
         if item["to"] in blocked:
             rows.append(None)
@@ -88,6 +90,9 @@ def accept(company, items):
             text = item.get("text") or plain_text(item["html"])
             message.text = fill_text(text, values)
         message.subject = clean_line(subject)[:250]
+        size += len(message.html) + len(message.text)
+        if size > MOST_AT_ONCE:
+            raise CannotSend("These emails are too large together. Send fewer in one request.")
         rows.append(message)
     going = [row for row in rows if row]
     if going:

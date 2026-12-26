@@ -1,0 +1,8 @@
+[Unit]
+Description=Email marketing: the nightly backup
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=emailapp
+ExecStart=/usr/bin/bash /srv/email-marketing/app/deploy/backup.sh

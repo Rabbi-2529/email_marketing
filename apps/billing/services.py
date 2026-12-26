@@ -3,6 +3,7 @@
 import calendar
 from contextlib import contextmanager
 from datetime import date, timedelta
+from decimal import ROUND_DOWN, Decimal
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -117,15 +118,14 @@ def next_period(company, months):
     return start, add_months(start, months) - timedelta(days=1)
 
 
-def credit_days(package, months):
-    """What is left of paid periods, as days of another package. Needs the company's context."""
-    today, left = timezone.localdate(), 0
-    for payment in Payment.objects.filter(voided_at=None, covers_to__gte=today):
+def credit_left():
+    """What the unused part of paid periods is worth. Needs the company's context."""
+    today, left = timezone.localdate(), Decimal(0)
+    for payment in Payment.objects.filter(voided_at=None, is_used_up=False, covers_to__gte=today):
         whole = (payment.covers_to - payment.covers_from).days + 1
         unused = (payment.covers_to - max(payment.covers_from, today)).days
-        left += payment.amount * unused / whole
-    days = (add_months(today, months) - today).days
-    return int(left * days / package.price) if package.price else 0
+        left += (payment.amount + payment.credit) * unused / whole
+    return left.quantize(Decimal("0.01"), ROUND_DOWN)
 
 
 def quote(company, package):
@@ -135,9 +135,11 @@ def quote(company, package):
     if subscription is None or subscription.package_id == package.pk or subscription.is_trial:
         return next_period(company, package.months)
     with company_context(company):
-        extra = credit_days(package, package.months)
+        left = credit_left()
     start = timezone.localdate()
-    return start, add_months(start, package.months) + timedelta(days=extra - 1)
+    end = add_months(start, package.months)
+    extra = int(left * (end - start).days / package.price) if package.price else 0
+    return start, end + timedelta(days=extra - 1)
 
 
 def record_payment(
@@ -150,14 +152,18 @@ def record_payment(
         if subscription.ends_on is None and not subscription.is_trial and not moves:
             raise BillingError("This package has no end date, so there is nothing to extend.")
         start, end = quote(company, package) if moves else next_period(company, months)
+        credit = 0
         if moves:
             _log(f"Package changed from {subscription.package} to {package}", by)
+            credit = credit_left()
+            Payment.objects.filter(is_used_up=False).update(is_used_up=True)
             subscription.package = package
         try:
             with transaction.atomic():
                 payment = Payment.objects.create(
                     package=subscription.package,
                     amount=amount,
+                    credit=credit,
                     method=method,
                     reference=reference.strip(),
                     paid_on=paid_on,

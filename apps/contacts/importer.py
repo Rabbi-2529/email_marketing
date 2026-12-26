@@ -6,11 +6,14 @@ is added or counted twice. Two workers on the same job cannot do the same batch 
 """
 
 import logging
+from contextlib import contextmanager
+from datetime import timedelta
 from itertools import islice
 
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
+from django.utils import timezone
 
 from apps.billing.access import access_for, forget_access
 from apps.billing.usage import room
@@ -259,3 +262,23 @@ def clean_mapping(mapping):
 def start(job):
     """Hand the job to a worker once the database has it."""
     transaction.on_commit(lambda: run_import.delay(job.company_id, job.pk))
+
+
+@contextmanager
+def keep_file_only_if_saved(job):
+    """The database forgets a job that went wrong. The disk would not."""
+    try:
+        yield
+    except Exception:
+        if job.file and job.file._committed:
+            job.file.delete(save=False)
+        raise
+
+
+def drop_drafts(keep=None):
+    """Files uploaded but never imported: those of yesterday, and all but the newest `keep`."""
+    drafts = ImportJob.objects.filter(status=ImportJob.Status.DRAFT)
+    old = drafts.filter(created_at__lt=timezone.now() - timedelta(days=1))
+    for job in {*old, *(drafts[keep:] if keep is not None else ())}:
+        job.file.delete(save=False)
+        job.delete()

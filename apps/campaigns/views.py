@@ -428,12 +428,20 @@ def unsubscribe(request, code):
     with company_context(company):
         request.company = company  # the page wears the company's colours
         blocked = Suppression.objects.filter(email=person.email)
-        if request.method == "POST":
-            (events.subscribe_again if request.POST.get("again") else events.unsubscribe)(person)
+        again = request.method == "POST" and bool(request.POST.get("again"))
+        # Only right away: later the click may be somebody else's, such as the company's own.
+        just_now = timezone.now() - timedelta(minutes=10)
+        if again:
+            again = not blocked.exists() or blocked.filter(created_at__gte=just_now).exists()
+            if again:
+                events.subscribe_again(person)
+        elif request.method == "POST":
+            events.unsubscribe(person)
         context = {
             "person": person,
             "out": blocked.exists(),
-            "back": request.method == "POST" and bool(request.POST.get("again")),
+            "just_now": blocked.filter(created_at__gte=just_now).exists(),
+            "back": again,
             "product_name": settings.PRODUCT_NAME,
         }
         return render(request, "campaigns/unsubscribe.html", context)

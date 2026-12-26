@@ -215,6 +215,8 @@ def clean_text(text, limit=20_000):
 def clean_link(text):
     """Returns a usable link, or an empty string."""
     text = str(text).strip()[:2000]
+    if "unsubscribe_url" in text and text != "{{unsubscribe_url}}":
+        return ""  # inside another address, that address would learn it
     if text and re.match(r"\A[\w-]+(\.[\w-]+)+([/?#]|\Z)", text):
         text = f"https://{text}"
     return text if LINK.match(text) else ""

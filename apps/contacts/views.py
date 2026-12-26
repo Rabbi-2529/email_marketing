@@ -417,14 +417,6 @@ def imports(request):
     return render(request, "contacts/imports.html", {"jobs": jobs})
 
 
-def _drop_old_drafts():
-    """Files uploaded but never imported hold personal data, so do not keep them."""
-    old = timezone.now() - timedelta(days=1)
-    for job in ImportJob.objects.filter(status=ImportJob.Status.DRAFT, created_at__lt=old):
-        job.file.delete(save=False)
-        job.delete()
-
-
 def import_upload(request):
     form = forms.ImportForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
@@ -432,8 +424,8 @@ def import_upload(request):
         job = form.save(commit=False)
         try:
             job.kind = check_file(upload)
-            _drop_old_drafts()
-            with transaction.atomic():
+            importer.drop_drafts(keep=4)
+            with importer.keep_file_only_if_saved(job), transaction.atomic():
                 job.file = upload
                 job.file_name = upload.name[:200]
                 job.by = request.user

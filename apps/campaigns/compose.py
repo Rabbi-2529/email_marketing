@@ -23,7 +23,7 @@ from .models import Recipient
 MOST_TYPED = 10_000
 MOST_IN_FILE = 50_000
 BATCH = 2000
-NAMED = re.compile(r'^"?([^"<]*?)"?\s*<([^<>]+)>$')
+LONGEST = 400  # letters of a name and its address
 TAKEN = {"email", "company", "unsubscribe_url"}
 
 
@@ -71,9 +71,11 @@ def typed(text):
         part = part.strip()
         if not part:
             continue
-        match = NAMED.match(part)
-        name, email = match.groups() if match else ("", part)
-        people.add(email, {"first_name": name.strip()[:100]} if name.strip() else {})
+        name, email = "", part
+        if len(part) <= LONGEST and part.endswith(">") and "<" in part:
+            name, _, email = part[:-1].rpartition("<")
+            name = name.strip().strip('"').strip()
+        people.add(email[:LONGEST], {"first_name": name[:100]} if name else {})
         if len(people.found) > MOST_TYPED:
             raise FileProblem(f"That is more than {MOST_TYPED:,} addresses. Use a file instead.")
     return people

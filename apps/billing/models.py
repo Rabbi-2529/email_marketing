@@ -124,6 +124,10 @@ class Payment(CompanyOwnedModel):
     paid_on = models.DateField()
     covers_from = models.DateField()
     covers_to = models.DateField()
+    # Moving to another package turns what is left of earlier payments into days of the new one.
+    # That worth is carried here, and the earlier payments are used up.
+    credit = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    is_used_up = models.BooleanField(default=False)
     note = models.CharField(max_length=200, blank=True)
     recorded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"

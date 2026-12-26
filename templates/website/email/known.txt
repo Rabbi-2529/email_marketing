@@ -1,4 +1,4 @@
-{% load i18n %}{% autoescape off %}{% blocktranslate %}Hello {{ name }},
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Hello,
 
 somebody, probably you, wanted to open an account with this email address. You have one already. Sign in here:{% endblocktranslate %}
 

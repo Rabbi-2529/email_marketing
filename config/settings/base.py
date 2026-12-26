@@ -68,6 +68,7 @@ COMPANY_EXEMPT_MODELS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "apps.core.middleware.SafetyHeadersMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -133,6 +134,8 @@ PASSWORD_RESET_TIMEOUT = 60 * 60 * 24 * 3
 LOGIN_WINDOW_MINUTES = 15
 LOGIN_MAX_FAILS_PER_EMAIL = 5
 LOGIN_MAX_FAILS_PER_IP = 30
+RESETS_PER_EMAIL, RESETS_PER_IP = 3, 20  # password emails in an hour
+INVITES_A_DAY = 30  # that one company may send
 
 # Protects stored passwords and keys. The first encrypts; older ones can still decrypt.
 ENCRYPTION_KEYS = env.list("ENCRYPTION_KEYS", default=[])
@@ -172,6 +175,10 @@ CELERY_BEAT_SCHEDULE = {
     "single-emails": {"task": "apps.api.tasks.wake_messages", "schedule": 60},
     "webhooks": {"task": "apps.webhooks.tasks.wake_webhooks", "schedule": 60},
     "clean-up": {"task": "apps.webhooks.tasks.clean_webhooks", "schedule": crontab(hour=4)},
+    "clean-up-imports": {
+        "task": "apps.contacts.tasks.clean_imports",
+        "schedule": crontab(hour=4, minute=20),
+    },
     "clean-up-api": {
         "task": "apps.api.tasks.clean_answers",
         "schedule": crontab(hour=4, minute=10),

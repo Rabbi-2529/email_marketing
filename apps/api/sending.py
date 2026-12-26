@@ -7,6 +7,7 @@ from rest_framework.response import Response
 
 from apps.contacts.models import clean_email
 from apps.sending.models import Message, Sender
+from apps.templates_lib.details import leaks_unsubscribe
 from apps.templates_lib.models import EmailTemplate
 
 from .base import CompanyEndpoint, Own, Refused, once
@@ -86,6 +87,10 @@ class NewMessage(serializers.Serializer):
             raise serializers.ValidationError({"subject": ["Write a subject."]})
         elif not data.get("html") and not data.get("text"):
             raise serializers.ValidationError({"html": ["Send html, text or a template."]})
+        for name in ("html", "text"):
+            if leaks_unsubscribe(data.get(name, "")):
+                problem = 'It must be a link of its own: href="{{unsubscribe_url}}"'
+                raise serializers.ValidationError({name: [problem]})
         try:
             data["from"] = sender_for(data.get("from"))
         except serializers.ValidationError as error:

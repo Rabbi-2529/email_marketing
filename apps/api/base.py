@@ -21,6 +21,7 @@ from apps.campaigns.services import CampaignError
 from apps.contacts.reader import MAX_BYTES, FileProblem
 from apps.core.tenancy import company_context
 from apps.sending.mail import CannotSend
+from apps.templates_lib.details import TooLong
 
 from . import keys
 from .models import ApiKey, RootKey, SavedAnswer
@@ -40,6 +41,7 @@ class Refused(APIException):
 
 OURS = {
     CannotSend: (422, "cannot_send"),
+    TooLong: (422, "cannot_send"),
     LimitReached: (403, "limit_reached"),
     CampaignError: (409, "not_possible"),
     BillingError: (409, "not_possible"),
@@ -208,6 +210,8 @@ def once(method):
                 answer = method(self, request, *args, **kwargs)
                 saved.status = answer.status_code
                 saved.answer = json.loads(json.dumps(answer.data, cls=DjangoJSONEncoder))
+                if isinstance(saved.answer, dict):
+                    saved.answer.pop("secret", None)  # shown once, and never kept readable
                 saved.save()
                 return answer
         except IntegrityError:

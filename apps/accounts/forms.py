@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 
+from apps.core.limits import plain_name
+
 from .models import User
 from .permissions import Role
 from .services import login_is_blocked, record_login
@@ -44,7 +46,13 @@ class LoginForm(AuthenticationForm):
             )
 
 
-class InviteForm(forms.ModelForm):
+class NamedForm(forms.ModelForm):
+    def clean_full_name(self):
+        plain_name(self.cleaned_data["full_name"])
+        return self.cleaned_data["full_name"]
+
+
+class InviteForm(NamedForm):
     role = forms.ChoiceField(
         choices=Role.choices, initial=Role.EDITOR, widget=forms.Select(attrs={"data-select": ""})
     )
@@ -64,7 +72,7 @@ class InviteForm(forms.ModelForm):
         return email
 
 
-class MemberForm(forms.ModelForm):
+class MemberForm(NamedForm):
     role = forms.ChoiceField(choices=Role.choices, widget=forms.Select(attrs={"data-select": ""}))
 
     class Meta:
@@ -73,7 +81,7 @@ class MemberForm(forms.ModelForm):
         labels = {"is_active": "Can sign in"}
 
 
-class ProfileForm(forms.ModelForm):
+class ProfileForm(NamedForm):
     class Meta:
         model = User
         fields = ["full_name", "theme"]

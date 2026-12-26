@@ -1,0 +1,9 @@
+[Unit]
+Description=Email marketing: tries the last backup
+
+[Timer]
+OnCalendar=Sun *-*-* 04:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

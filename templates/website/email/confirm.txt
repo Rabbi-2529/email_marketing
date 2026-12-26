@@ -1,4 +1,4 @@
-{% load i18n %}{% autoescape off %}{% blocktranslate %}Hello {{ name }},
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Hello,
 
 press this link to choose your password and open your account:{% endblocktranslate %}
 

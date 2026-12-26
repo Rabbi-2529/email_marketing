@@ -8,9 +8,10 @@
       {% include "ui/form.html" %}
       <div class="actions"><button class="btn btn-main">{% if member %}Save{% else %}Send invitation{% endif %}</button><a class="btn" href="{% url 'accounts:team' %}">Cancel</a></div>
     </form>
-    {% if member.is_invited and member.is_active %}
-    <form method="post" action="{% url 'accounts:member_invite' member.pk %}" class="actions">{% csrf_token %}<button class="btn">Send the invitation again</button></form>
-    {% endif %}
+    {% if member.is_invited %}<div class="actions">
+    {% if member.is_active %}<form method="post" action="{% url 'accounts:member_invite' member.pk %}">{% csrf_token %}<button class="btn">Send the invitation again</button></form>{% endif %}
+    <form method="post" action="{% url 'accounts:member_withdraw' member.pk %}" data-confirm="Withdraw this invitation?">{% csrf_token %}<button class="btn">Withdraw the invitation</button></form>
+    </div>{% endif %}
   </div>
   <div class="card"><h2>What each role can do</h2>
     <dl class="role-list">{% for label, help in roles %}<div><dt>{{ label }}</dt><dd>{{ help }}</dd></div>{% endfor %}</dl>

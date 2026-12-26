@@ -272,7 +272,7 @@ class Imports(CompanyEndpoint):
         else:
             job.kind, job.file_name = "csv", "API"
             file, mapping = self.as_file(data["contacts"])
-        with transaction.atomic():
+        with importer.keep_file_only_if_saved(job), transaction.atomic():
             job.file = file
             job.save()
             columns, job.rows_total = importer.inspect(job)

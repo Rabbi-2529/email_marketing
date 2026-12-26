@@ -1109,24 +1109,22 @@ msgid "Nothing in this period."
 msgstr "এই সময়ে কিছু নেই।"
 
 #: templates/website/email/confirm.txt
-#, python-format
 msgid ""
-"Hello %(name)s,\n"
+"Hello,\n"
 "\n"
 "press this link to choose your password and open your account:"
 msgstr ""
-"%(name)s,\n"
+"স্বাগতম,\n"
 "\n"
 "পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলতে এই লিংকে চাপুন:"
 
 #: templates/website/email/known.txt
-#, python-format
 msgid ""
-"Hello %(name)s,\n"
+"Hello,\n"
 "\n"
 "somebody, probably you, wanted to open an account with this email address. You have one already. Sign in here:"
 msgstr ""
-"%(name)s,\n"
+"স্বাগতম,\n"
 "\n"
 "কেউ, সম্ভবত আপনি নিজেই, এই ইমেইল দিয়ে অ্যাকাউন্ট খুলতে চেয়েছেন। আপনার অ্যাকাউন্ট আগে থেকেই আছে। এখানে সাইন ইন করুন:"
 
@@ -1622,3 +1620,6 @@ msgstr "ডাইনামিক ইমেইল ব্যবহার করু
 #: templates/ui/package_facts.html
 msgid "1 person"
 msgstr "১ জন"
+
+msgid "Use a plain name, without links or line breaks."
+msgstr "সাধারণ নাম লিখুন, লিংক বা নতুন লাইন ছাড়া।"

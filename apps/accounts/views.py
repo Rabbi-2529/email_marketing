@@ -1,5 +1,6 @@
 import logging
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.core.exceptions import PermissionDenied
@@ -14,12 +15,14 @@ from apps.billing.access import LimitReached
 from apps.billing.usage import require_room
 from apps.companies.models import Company
 from apps.core.cells import badge, when
+from apps.core.limits import too_often
+from apps.core.net import client_ip
 from apps.core.tables import Column, TableView
 
 from .forms import InviteForm, LoginForm, MemberForm, ProfileForm
 from .models import LoginActivity, User
 from .permissions import ROLE_HELP, Role
-from .services import send_invitation
+from .services import TooManyInvitations, send_invitation
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +38,13 @@ class PasswordResetView(auth_views.PasswordResetView):
     email_template_name = "accounts/email/password_reset.txt"
     subject_template_name = "accounts/email/password_reset_subject.txt"
     success_url = reverse_lazy("accounts:password_reset_done")
+
+    def form_valid(self, form):
+        email = User.clean_email(form.cleaned_data["email"])
+        busy = too_often(f"reset-ip:{client_ip(self.request)}", settings.RESETS_PER_IP)
+        if too_often(f"reset-to:{email}", settings.RESETS_PER_EMAIL) or busy:
+            return redirect(self.success_url)  # the same page, so it tells nothing
+        return super().form_valid(form)
 
 
 class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
@@ -115,6 +125,8 @@ class TeamView(TableView):
 def invite_email(request, user):
     try:
         send_invitation(request, user)
+    except TooManyInvitations:
+        messages.error(request, f"Too many invitations today. Invite {user.email} again tomorrow.")
     except OSError:
         logger.exception("Invitation email failed for user %s", user.pk)
         messages.error(
@@ -179,6 +191,16 @@ def member_invite_again(request, pk):
     member = get_object_or_404(User.members, pk=pk, is_active=True)
     if member.is_invited:
         invite_email(request, member)
+    return redirect("accounts:team")
+
+
+@require_POST
+def member_withdraw(request, pk):
+    """Take back an invitation nobody used."""
+    member = get_object_or_404(User.members, pk=pk)
+    if member.is_invited and member != request.user:
+        member.delete()
+        messages.success(request, f"The invitation of {member.email} is withdrawn.")
     return redirect("accounts:team")
 
 

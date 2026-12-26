@@ -32,6 +32,7 @@ urlpatterns = [
     path("app/team/add/", team(views.member_add), name="member_add"),
     path("app/team/<int:pk>/", team(views.member_edit), name="member_edit"),
     path("app/team/<int:pk>/invite/", team(views.member_invite_again), name="member_invite"),
+    path("app/team/<int:pk>/withdraw/", team(views.member_withdraw), name="member_withdraw"),
     path(
         "app/activity/",
         company_page("activity.view")(views.ActivityView.as_view()),

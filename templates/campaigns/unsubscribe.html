@@ -4,7 +4,7 @@
 <main class="gate"><div class="gate-box"><div class="airmail"></div><div class="gate-inner">
   <span class="brand">{% if branding.logo %}<span class="brand-logo"><img src="{{ branding.logo.url }}" alt="{{ brand_name }}"></span>{% else %}<span class="brand-mark">{{ brand_name|slice:":1" }}</span>{{ brand_name }}{% endif %}</span>
   {% if out %}<h1>You are unsubscribed</h1><p class="muted">{{ person.email }} will not get marketing emails from {{ brand_name }} again.</p>
-  <form method="post"><input type="hidden" name="again" value="1"><button class="btn">That was a mistake, keep me</button></form>
+  {% if just_now %}<form method="post"><input type="hidden" name="again" value="1"><button class="btn">That was a mistake, keep me</button></form>{% endif %}
   {% elif back %}<h1>Welcome back</h1><p class="muted">{{ person.email }} stays on the list of {{ brand_name }}.</p>
   {% else %}<h1>Stop these emails?</h1><p class="muted">{{ person.email }} will not get marketing emails from {{ brand_name }} again.</p>
   <form method="post"><button class="btn btn-main">Unsubscribe</button></form>{% endif %}

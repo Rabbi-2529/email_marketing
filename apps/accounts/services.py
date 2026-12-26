@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
+from apps.core.limits import too_often
 from apps.core.net import client_ip
 
 from .models import LoginActivity, User
@@ -52,17 +53,25 @@ def login_is_blocked(request, email):
     return mine.count() >= settings.LOGIN_MAX_FAILS_PER_EMAIL
 
 
+def password_link(user):
+    """The path of the page where they choose their password."""
+    code = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    return reverse("accounts:password_reset_confirm", args=[code, token])
+
+
+class TooManyInvitations(Exception):
+    pass
+
+
 def send_invitation(request, user):
     """Email a link for choosing the first password."""
-    link = request.build_absolute_uri(
-        reverse(
-            "accounts:password_reset_confirm",
-            args=[
-                urlsafe_base64_encode(force_bytes(user.pk)),
-                default_token_generator.make_token(user),
-            ],
-        )
-    )
+    if not request.user.is_root:
+        day = 24 * 3600
+        busy = too_often(f"invites:{user.company_id}", settings.INVITES_A_DAY, day)
+        if too_often(f"invite-to:{user.email}", 3, day) or busy:
+            raise TooManyInvitations
+    link = request.build_absolute_uri(password_link(user))
     context = {
         "user": user,
         "company": user.company,

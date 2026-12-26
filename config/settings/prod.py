@@ -3,6 +3,8 @@ from django.core.exceptions import ImproperlyConfigured
 from .base import *
 
 DATABASES = {"default": env.db("DATABASE_URL")}
+DATABASES["default"]["CONN_MAX_AGE"] = 60  # keep connections, opening one takes longer than a page
+DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 if "postgresql" not in DATABASES["default"]["ENGINE"]:
     raise ImproperlyConfigured("Production requires a PostgreSQL DATABASE_URL.")
 
@@ -32,11 +34,37 @@ BEHIND_PROXY = env.bool("BEHIND_PROXY", default=True)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
 SECURE_REDIRECT_EXEMPT = [r"^healthz$"]
-SECURE_HSTS_SECONDS = 3600  # raise once HTTPS has proven stable
+# How long browsers insist on HTTPS. Raise it to 31536000 (a year) once HTTPS has proven stable.
+SECURE_HSTS_SECONDS = env.int("HSTS_SECONDS", default=3600)
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+
+# Problems go to the system log, and by email to ADMIN_EMAILS.
+ADMINS = [(address, address) for address in env.list("ADMIN_EMAILS", default=[])]
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"line": {"format": "{levelname} {name}: {message}", "style": "{"}},
+    "filters": {"new": {"()": "apps.core.logs.OncePerHour"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "line"},
+        "mail": {
+            "class": "django.utils.log.AdminEmailHandler",
+            "level": "ERROR",
+            "filters": ["new"],
+        },
+    },
+    "root": {"handlers": ["console"], "level": "INFO"},
+    "loggers": {
+        "django": {"handlers": ["console", "mail"], "level": "INFO", "propagate": False},
+        "apps": {"handlers": ["console", "mail"], "level": "INFO", "propagate": False},
+        # Somebody asking for another host name is noise, not a problem of ours.
+        "django.security.DisallowedHost": {"handlers": [], "propagate": False},
+    },
 }

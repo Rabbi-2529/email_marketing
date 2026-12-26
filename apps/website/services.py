@@ -8,7 +8,6 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core import signing
-from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.template.loader import render_to_string
@@ -18,11 +17,13 @@ from django.utils.translation import gettext
 
 from apps.accounts.models import User
 from apps.accounts.permissions import Role
+from apps.accounts.services import password_link
 from apps.billing.checkouts import on_sale
 from apps.billing.models import Subscription
 from apps.billing.services import give_package
 from apps.companies.models import Company
 from apps.console.forms import free_slug
+from apps.core.limits import too_often
 from apps.core.tenancy import company_context
 
 SALT = "website.signup"
@@ -35,30 +36,43 @@ class LinkUsed(Exception):
 
 
 def too_many(ip, email):
-    """Counts this try too. Keeps us from being used to flood somebody's inbox."""
-    full = False
-    for key, most in ((f"signup-ip:{ip}", PER_ADDRESS), (f"signup-to:{email}", PER_EMAIL)):
-        cache.add(key, 0, 3600)
-        full = cache.incr(key) > most or full
-    return full
+    """Keeps us from being used to flood somebody's inbox."""
+    busy = too_often(f"signup-ip:{ip}", PER_ADDRESS)
+    return too_often(f"signup-to:{email}", PER_EMAIL) or busy
+
+
+def _holder(email):
+    """Who has this address for good. Somebody who was only invited, and never came, does not:
+    else anyone could keep a stranger out by inviting them. A company's only owner does."""
+    user = User.objects.filter(email=email).first()
+    if user is None or not user.is_invited:
+        return user
+    if user.role == Role.OWNER:
+        others = User.objects.filter(company=user.company, role=Role.OWNER).exclude(pk=user.pk)
+        if not others.exists():
+            return user
+    return None
 
 
 def send_link(data):
     """The page says the same either way, so nobody learns who has an account."""
-    if User.objects.filter(email=data["email"]).exists():
+    if holder := _holder(data["email"]):
         template = "website/email/known.txt"
         subject = gettext("You already have an account")
         link = settings.SITE_URL + reverse("accounts:login")
+        if holder.is_invited:
+            link = settings.SITE_URL + password_link(holder)
     else:
         token = signing.dumps(
             {**{n: data[n] for n in ("company", "name", "email")}, "package": data["package"].pk},
-            salt=SALT, compress=True,
-        )  # fmt: skip
+            salt=SALT,
+            compress=True,
+        )
         template = "website/email/confirm.txt"
         subject = gettext("Finish your account")
         link = settings.SITE_URL + reverse("website:confirm", args=[token])
-    context = {"name": data["name"], "link": link, "product_name": settings.PRODUCT_NAME}
-    text = render_to_string(template, context)
+    # What was typed stays out of the email: the address may be somebody else's.
+    text = render_to_string(template, {"link": link, "product_name": settings.PRODUCT_NAME})
     send_mail(f"{subject} | {settings.PRODUCT_NAME}", text, None, [data["email"]])
 
 
@@ -69,7 +83,7 @@ def read(token):
 
 def open_account(data, password):
     """The company, its owner and its trial, all or nothing."""
-    if User.objects.filter(email=data["email"]).exists():
+    if _holder(data["email"]):
         raise LinkUsed
     package = on_sale().filter(pk=data["package"]).first() or on_sale().first()
     if package is None:
@@ -78,6 +92,7 @@ def open_account(data, password):
     today = timezone.localdate()
     try:
         with transaction.atomic():
+            User.objects.filter(email=data["email"]).delete()  # only an unused invitation
             company = Company.objects.create(name=data["company"], slug=free_slug(data["company"]))
             give_package(
                 company, package, is_trial=is_trial,
