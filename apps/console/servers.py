@@ -1,0 +1,64 @@
+"""Root's mail services."""
+
+from django.conf import settings
+from django.contrib import messages
+from django.db import transaction
+from django.db.models import Count
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+
+from apps.core.text import plain_email
+from apps.sending.forms import ServerForm, ServerTestForm
+from apps.sending.mail import Email, build
+from apps.sending.models import Domain, SendingServer
+from apps.sending.providers import SendError, connect
+
+
+def servers(request):
+    counts = dict(Domain.all_objects.order_by().values_list("server").annotate(n=Count("pk")))
+    rows = list(SendingServer.objects.all())
+    for server in rows:
+        server.domain_count = counts.get(server.pk, 0)
+    return render(request, "console/servers.html", {"servers": rows})
+
+
+def server_edit(request, pk=None, kind=None):
+    server = get_object_or_404(SendingServer, pk=pk) if pk else None
+    kind = server.kind if server else kind
+    if kind not in SendingServer.Kind:
+        raise Http404
+    in_use = bool(server and Domain.all_objects.filter(server=server).exists())
+    first = {} if server else {"is_default": not SendingServer.objects.exists()}
+    form = ServerForm(
+        request.POST or None, instance=server, kind=kind, in_use=in_use, initial=first
+    )
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            if form.instance.is_default:
+                SendingServer.objects.exclude(pk=form.instance.pk).update(is_default=False)
+            form.save()
+        messages.success(request, f"{form.instance} saved. Send a test to make sure it works.")
+        return redirect("console:server_test", form.instance.pk)
+    label = SendingServer.Kind(kind).label
+    return render(
+        request, "console/server_form.html", {"form": form, "server": server, "label": label}
+    )
+
+
+def server_test(request, pk):
+    server = get_object_or_404(SendingServer, pk=pk)
+    form = ServerTestForm(request.POST or None, initial={"to": request.user.email})
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        subject, text = "Sending server test", f"{server} can send emails."
+        email = Email(data["to"], subject, text, plain_email(subject, text))
+        raw = build(email, from_name=settings.PRODUCT_NAME, from_email=data["from_email"])
+        try:
+            with connect(server) as send:
+                send(raw, data["from_email"], data["to"], "")
+        except SendError as error:
+            form.add_error(None, str(error))
+        else:
+            messages.success(request, f"Sent to {data['to']}. Check the spam folder too.")
+            return redirect("console:servers")
+    return render(request, "console/server_test.html", {"form": form, "server": server})

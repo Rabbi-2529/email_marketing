@@ -1,0 +1,197 @@
+from datetime import timedelta
+
+from django.conf import settings
+from django.core.validators import RegexValidator
+from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+
+from apps.core.fields import EncryptedTextField
+from apps.core.models import CompanyOwnedModel, TimeStampedModel
+
+one_line = RegexValidator(r"\A[^\x00-\x1f\x7f]*\Z", "Use one line of plain text.")
+
+
+class SendingServer(TimeStampedModel):
+    """A mail service that root has set up. Every company sends through one of these."""
+
+    class Kind(models.TextChoices):
+        SES = "ses", "Amazon SES"
+        SMTP = "smtp", "SMTP server"
+
+    class Security(models.TextChoices):
+        STARTTLS = "starttls", "STARTTLS (port 587)"
+        TLS = "tls", "TLS (port 465)"
+        NONE = "none", "None (only for a server on this computer)"
+
+    name = models.CharField(max_length=60, unique=True)
+    kind = models.CharField("Type", max_length=10, choices=Kind)
+    is_active = models.BooleanField("In use", default=True)
+    is_default = models.BooleanField("Use for new domains", default=False)
+
+    host = models.CharField(max_length=200, blank=True)
+    port = models.PositiveIntegerField(null=True, blank=True)
+    security = models.CharField(max_length=10, choices=Security, default=Security.STARTTLS)
+    username = models.CharField(max_length=200, blank=True)
+    password = EncryptedTextField(blank=True)
+    spf = models.CharField(
+        "SPF part",
+        max_length=150,
+        blank=True,
+        help_text="What companies add to their DNS to allow this server, for example "
+        "include:spf.example.com or ip4:203.0.113.5. Your mail service tells you this.",
+    )
+    bounce_host = models.CharField(
+        "Bounce mail server",
+        max_length=200,
+        blank=True,
+        help_text="The server that receives returned emails, for example mail.example.com.",
+    )
+
+    region = models.CharField(max_length=30, blank=True, help_text="For example ap-south-1.")
+    access_key = models.CharField(max_length=128, blank=True)
+    secret_key = EncryptedTextField(blank=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["is_default"], condition=Q(is_default=True), name="one_default_server"
+            )
+        ]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def spf_part(self):
+        return "include:amazonses.com" if self.kind == self.Kind.SES else self.spf
+
+    @property
+    def return_host(self):
+        if self.kind == self.Kind.SES:
+            return f"feedback-smtp.{self.region}.amazonses.com"
+        return self.bounce_host
+
+
+class Domain(CompanyOwnedModel):
+    """A domain the company sends from. Each has its own signing key, so publishing that
+    key in DNS also proves the company controls the domain."""
+
+    GRACE = timedelta(days=3)  # sending goes on this long after a record disappears
+
+    name = models.CharField(max_length=253)
+    server = models.ForeignKey(SendingServer, on_delete=models.PROTECT, related_name="+")
+    selector = models.CharField(max_length=40)
+    private_key = EncryptedTextField()
+    public_key = models.TextField()
+    # Set once our key is seen in its DNS. From then on no other company can claim it.
+    is_claimed = models.BooleanField(default=False)
+    checks = models.JSONField(default=dict)
+    checked_at = models.DateTimeField(null=True)
+    verified_at = models.DateTimeField(null=True)
+    failing_since = models.DateTimeField(null=True)
+    problem = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(fields=["company", "name"], name="domain_once_per_company"),
+            models.UniqueConstraint(
+                fields=["name"], condition=Q(is_claimed=True), name="domain_claimed_once"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def return_domain(self):
+        """Returned emails come here. It is also what SPF is checked against."""
+        return f"bounce.{self.name}"
+
+    @property
+    def is_ready(self):
+        if self.verified_at is None or not self.server.is_active:
+            return False
+        return self.failing_since is None or timezone.now() - self.failing_since < self.GRACE
+
+    @property
+    def state(self):
+        """(label, tone) for a badge."""
+        if self.is_ready:
+            return ("Needs attention", "warn") if self.failing_since else ("Ready", "ok")
+        return ("Not working", "bad") if self.verified_at else ("Waiting for DNS", "info")
+
+
+class Sender(CompanyOwnedModel):
+    """A From name and address."""
+
+    name = models.CharField(max_length=80, validators=[one_line])
+    email = models.EmailField()
+    domain = models.ForeignKey(Domain, on_delete=models.CASCADE, related_name="senders")
+    reply_to = models.EmailField("Replies go to", blank=True)
+
+    class Meta:
+        ordering = ["email"]
+        constraints = [
+            models.UniqueConstraint(fields=["company", "email"], name="sender_once_per_company")
+        ]
+
+    def __str__(self):
+        return f"{self.name} <{self.email}>"
+
+
+class Message(CompanyOwnedModel):
+    """One email sent by itself: tests now, order emails through the API later."""
+
+    class Kind(models.TextChoices):
+        TEST = "test", "Test"
+
+    class Status(models.TextChoices):
+        SENDING = "sending", "Sending"
+        SENT = "sent", "Sent"
+        FAILED = "failed", "Failed"
+
+    TONES = {Status.SENDING: "info", Status.SENT: "ok", Status.FAILED: "bad"}
+
+    kind = models.CharField(max_length=10, choices=Kind)
+    sender = models.ForeignKey(Sender, on_delete=models.SET_NULL, null=True, related_name="+")
+    from_email = models.EmailField()
+    to = models.EmailField()
+    subject = models.CharField(max_length=250)
+    status = models.CharField(max_length=10, choices=Status, default=Status.SENDING)
+    provider_id = models.CharField(max_length=200, blank=True)
+    error = models.CharField(max_length=300, blank=True)
+    by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-pk"]
+
+    def __str__(self):
+        return f"{self.subject} to {self.to}"
+
+    @property
+    def tone(self):
+        return self.TONES[self.status]
+
+
+class MonthlyEmails(CompanyOwnedModel):
+    """How many emails a company sent in a calendar month."""
+
+    month = models.DateField()  # its first day
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["company", "month"], name="one_count_per_month")
+        ]
+
+    def __str__(self):
+        return f"{self.month:%b %Y}: {self.count}"
+
+    @staticmethod
+    def this_month():
+        return timezone.localdate().replace(day=1)

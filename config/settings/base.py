@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -30,6 +31,7 @@ INSTALLED_APPS = [
     "apps.billing",
     "apps.branding",
     "apps.contacts",
+    "apps.sending",
     "apps.dashboard",
     "apps.console",
 ]
@@ -40,6 +42,7 @@ COMPANY_EXEMPT_MODELS = [
     "companies.Company",
     "accounts.User",  # root has no company, and login happens before one is known
     "accounts.LoginActivity",  # includes attempts on unknown emails
+    "sending.SendingServer",  # root's mail services, shared by everyone
     "billing.Package",  # the price list, shared by everyone
 ]
 
@@ -111,6 +114,11 @@ LOGIN_WINDOW_MINUTES = 15
 LOGIN_MAX_FAILS_PER_EMAIL = 5
 LOGIN_MAX_FAILS_PER_IP = 30
 
+# Protects stored passwords and keys. The first encrypts; older ones can still decrypt.
+ENCRYPTION_KEYS = env.list("ENCRYPTION_KEYS", default=[])
+MAIL_HOSTNAME = env("MAIL_HOSTNAME", default="localhost")  # how we greet SMTP servers
+DNS_SERVERS = env.list("DNS_SERVERS", default=[])  # empty uses the computer's own
+
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="no-reply@localhost")
 
 LANGUAGE_CODE = "en"
@@ -124,6 +132,12 @@ CELERY_TASK_IGNORE_RESULT = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    "recheck-domains": {
+        "task": "apps.sending.tasks.recheck_all_domains",
+        "schedule": crontab(hour=3, minute=30),
+    },
+}
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"

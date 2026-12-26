@@ -4,6 +4,7 @@ from apps.accounts.models import User
 from apps.companies.models import Company
 from apps.contacts.models import Contact
 from apps.core.tenancy import company_context
+from apps.sending.models import Domain, MonthlyEmails
 
 from .access import LimitReached, access_for, forget_access
 from .models import LIMITS
@@ -12,6 +13,13 @@ from .models import LIMITS
 COUNTERS = {
     "users": lambda: User.members.filter(is_active=True).count(),
     "contacts": lambda: Contact.objects.count(),
+    "domains": lambda: Domain.objects.count(),
+    "emails": lambda: (
+        MonthlyEmails.objects.filter(month=MonthlyEmails.this_month())
+        .values_list("count", flat=True)
+        .first()
+        or 0
+    ),
 }
 
 
@@ -34,9 +42,9 @@ def require_room(company, key, adding=1):
     left = room(company, key)
     if left is not None and left < adding:
         limit = access_for(company).limit(key)
+        fix = "Ask" if key == "emails" else "Remove some, or ask"
         raise LimitReached(
-            f"Your package allows {limit:,} {LIMITS[key].lower()}. "
-            "Remove some, or ask for a bigger package."
+            f"Your package allows {limit:,} {LIMITS[key].lower()}. {fix} for a bigger package."
         )
 
 

@@ -79,6 +79,20 @@
   styleDates(document);
   window.Panel = { styleSelects, styleDates };
 
+  // <button data-copy="text"> copies that text.
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-copy]");
+    if (!button) return;
+    const label = button.textContent;
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy);
+      button.textContent = "Copied";
+    } catch (error) {
+      button.textContent = "Select and copy";
+    }
+    setTimeout(() => { button.textContent = label; }, 1500);
+  });
+
   // <form data-confirm="Question?"> asks before it is sent.
   document.addEventListener("submit", (event) => {
     const question = event.target.dataset.confirm;

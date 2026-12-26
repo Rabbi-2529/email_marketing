@@ -15,7 +15,7 @@ from apps.companies.models import Company
 from apps.contacts.models import Contact, ContactList, ImportJob, Segment, Suppression, Tag
 from apps.contacts.services import add_field
 from apps.core.tenancy import company_context
-from tests.helpers import make_company
+from tests.helpers import make_company, make_sending
 
 User = get_user_model()
 PASSWORD = "a-long-test-pass"
@@ -67,6 +67,10 @@ class AccessTests(PanelCase):
         if name.startswith("contacts:"):
             kind = name.removeprefix("contacts:").split("_")[0]
             return [self.contact_things[kind].pk]
+        if name.startswith("sending:"):
+            return [self.sending_things[name.removeprefix("sending:").split("_")[0]].pk]
+        if name.startswith("console:server"):
+            return ["smtp"] if name.endswith("add") else [self.sending_things["server"].pk]
         return [self.a.pk if name.startswith("console:") else viewer]
 
     def test_every_page_enforces_its_access(self):
@@ -89,6 +93,7 @@ class AccessTests(PanelCase):
                 "unblock": Suppression.objects.create(email="b@x.test"),
                 "import": job,
             }
+            self.sending_things = make_sending(self.a)
         people = {"visitor": None, "root": self.root, **self.users}
         checked = 0
         for name, pattern in named_views():

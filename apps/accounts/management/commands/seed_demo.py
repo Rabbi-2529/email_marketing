@@ -14,6 +14,7 @@ from apps.billing.services import give_package
 from apps.companies.models import Company
 from apps.contacts.demo import add_demo_contacts
 from apps.core.tenancy import company_context
+from apps.sending.demo import add_demo_domain, add_demo_server
 
 COMPANIES = [("Aarong Craft", "craft", "Business"), ("Dhaka Books", "books", "Starter")]
 
@@ -70,6 +71,7 @@ class Command(BaseCommand):
             Package.objects.get_or_create(
                 name=values["name"], defaults={**values, "position": position}
             )
+        add_demo_server()
         for name, slug, package in COMPANIES:
             company, _ = Company.objects.get_or_create(slug=slug, defaults={"name": name})
             if access_for(company).subscription is None:
@@ -81,6 +83,7 @@ class Command(BaseCommand):
                 )
             with company_context(company):
                 add_demo_contacts()
+                add_demo_domain(company)
             for role in Role:
                 email = f"{role}@{slug}.test"
                 if not User.objects.filter(email=email).exists():

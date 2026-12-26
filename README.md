@@ -25,6 +25,14 @@ venv\Scripts\python -m celery -A config worker -P solo -l INFO
 Without `REDIS_URL` the jobs wait as files in `.queue`, which is for local use only. Production
 needs Redis and PostgreSQL. On Linux, leave out `-P solo`.
 
+`seed_demo` also adds a local mail server. Start it to see test emails in the terminal:
+
+```powershell
+venv\Scripts\python -m aiosmtpd -n -l 127.0.0.1:2525
+```
+
+In production also run `celery -A config beat`, which rechecks every domain's DNS each night.
+
 Tests: `venv\Scripts\python manage.py test`
 
 ## Rules for company data
@@ -44,6 +52,13 @@ Tests: `venv\Scripts\python manage.py test`
 - Write background jobs with `@company_job` (`apps/core/jobs.py`). A job can run twice after a
   crash, so save its progress in the same transaction as its work, as `importer.py` does.
 - Uploaded contact files go to `private/`, never `media/`, and are deleted after the import.
+
+## Sending
+
+- Root adds mail services under Sending servers. Each domain keeps the one it was added with.
+- Every single email goes through `sending.mail.send_message()`, which checks the package, the
+  domain, the blocked list and the monthly allowance. Do not call a provider directly.
+- Passwords and signing keys use `EncryptedTextField`. Never put them in a page or a log.
 
 ## Adding a page
 

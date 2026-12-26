@@ -6,12 +6,15 @@ DATABASES = {"default": env.db("DATABASE_URL")}
 if "postgresql" not in DATABASES["default"]["ENGINE"]:
     raise ImproperlyConfigured("Production requires a PostgreSQL DATABASE_URL.")
 
+if not ENCRYPTION_KEYS:
+    raise ImproperlyConfigured("Production requires ENCRYPTION_KEYS. See .env.example.")
+
 CELERY_BROKER_URL = env("REDIS_URL")
 # A job not finished in this time is given to another worker.
 CELERY_BROKER_TRANSPORT_OPTIONS = {"visibility_timeout": 3600}
 
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
-# The panel's own mail: invitations and password resets. Campaigns get theirs in Phase 5.
+# The panel's own mail: invitations and password resets. Campaigns use the root console's servers.
 vars().update(env.email_url("EMAIL_URL"))
 
 BEHIND_PROXY = env.bool("BEHIND_PROXY", default=True)

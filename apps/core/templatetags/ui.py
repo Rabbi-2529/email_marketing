@@ -25,6 +25,7 @@ ICONS = {
     '<rect x="3" y="14" width="18" height="6" rx="1.500"/>',
     "upload": '<path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M4 15v5h16v-5"/>',
     "download": '<path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M4 15v5h16v-5"/>',
+    "send": '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
     "block": '<circle cx="12" cy="12" r="9"/><path d="M5.700 5.700l12.600 12.600"/>',
     "card": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
     "building": '<path d="M5 21V4h9v17"/><path d="M14 9h5v12"/><path d="M3 21h18"/>'
