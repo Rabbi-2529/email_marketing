@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
+from apps.branding.services import product_name
 from apps.core.limits import too_often
 from apps.core.net import client_ip
 
@@ -77,12 +78,12 @@ def send_invitation(request, user):
         "company": user.company,
         "invited_by": request.user,
         "link": link,
-        "product_name": settings.PRODUCT_NAME,
+        "product_name": product_name(),
         "days": settings.PASSWORD_RESET_TIMEOUT // 86400,
     }
     company = " ".join(user.company.name.split())  # a line break would break the header
     send_mail(
-        f"Join {company} on {settings.PRODUCT_NAME}",
+        f"Join {company} on {product_name()}",
         render_to_string("accounts/email/invitation.txt", context),
         None,
         [user.email],

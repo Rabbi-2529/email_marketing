@@ -2,7 +2,7 @@
 {% block title %}API documentation{% endblock %}
 {% block body %}
 <a class="skip" href="#content">Skip to content</a>
-<div class="panel"><nav class="sidebar" id="sidebar" aria-label="Contents"><a class="brand" href="{% url 'core:home' %}"><span class="brand-mark">{{ product_name|slice:":1" }}</span>{{ product_name }}</a>
+<div class="panel"><nav class="sidebar" id="sidebar" aria-label="Contents"><a class="brand" href="{% url 'core:home' %}">{% include "ui/product.html" %}</a>
 <p class="nav-title">Start here</p><a class="nav-link" href="#start">Your first email</a><a class="nav-link" href="#rules">How it works</a><a class="nav-link" href="#errors">Errors</a><a class="nav-link" href="#webhooks-guide">Receive events</a>
 <p class="nav-title">Reference</p>{% for section in sections %}<a class="nav-link" href="#{{ section.slug }}">{{ section.title }}</a>{% endfor %}</nav>
 <div class="nav-shade" data-nav-shade hidden></div>

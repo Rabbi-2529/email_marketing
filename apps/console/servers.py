@@ -8,6 +8,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
+from apps.branding.services import product_name
 from apps.campaigns.returns import InboxError, check_inbox
 from apps.core.text import plain_email
 from apps.sending.forms import ReturnsForm, ServerForm, ServerTestForm
@@ -76,7 +77,7 @@ def server_test(request, pk):
         data = form.cleaned_data
         subject, text = "Sending server test", f"{server} can send emails."
         email = Email(data["to"], subject, text, plain_email(subject, text))
-        raw = build(email, from_name=settings.PRODUCT_NAME, from_email=data["from_email"])
+        raw = build(email, from_name=product_name(), from_email=data["from_email"])
         try:
             with connect(server) as send:
                 send(raw, data["from_email"], data["to"], "")

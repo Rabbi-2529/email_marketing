@@ -1,7 +1,5 @@
-from django.conf import settings
-
 from apps.billing.access import access_for
-from apps.branding.services import get_branding
+from apps.branding.services import get_branding, product_name
 
 from .blocks import Cleaner, clean_subject
 from .models import EmailTemplate
@@ -35,7 +33,7 @@ class Draft:
             preheader=self.preheader,
             look=Look.of(self.company, get_branding(self.company), self.design["settings"]),
             pictures=self.pictures,
-            our_name="" if no_line else settings.PRODUCT_NAME,
+            our_name="" if no_line else product_name(),
             **options,
         )
 

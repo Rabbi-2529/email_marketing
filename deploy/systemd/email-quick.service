@@ -1,6 +1,6 @@
 [Unit]
 Description=Email marketing: order emails and webhooks
-After=network-online.target postgresql.service redis-server.service
+After=network-online.target postgresql.service email-redis.service
 Wants=network-online.target
 
 [Service]

@@ -24,6 +24,9 @@ from apps.billing.models import (
     SubscriptionEvent,
 )
 from apps.billing.usage import usage_table
+from apps.branding.forms import ApplicationForm
+from apps.branding.models import Application
+from apps.branding.services import save_logo_form
 from apps.campaigns.models import Recipient
 from apps.companies.models import Company
 from apps.core.cells import badge, day, link
@@ -465,3 +468,15 @@ def calendar(request):
         for payment in payments
     ]
     return JsonResponse(events, safe=False)
+
+
+def application(request):
+    """The name and logo of the whole service."""
+    current = Application.current()
+    old_logo = current.logo.name
+    form = ApplicationForm(request.POST or None, request.FILES or None, instance=current)
+    if request.method == "POST" and form.is_valid():
+        save_logo_form(form, old_logo)
+        messages.success(request, "Saved.")
+        return redirect("console:application")
+    return render(request, "console/application.html", {"form": form, "has_logo": bool(old_logo)})

@@ -1,6 +1,5 @@
 from datetime import timedelta
 
-from django.conf import settings
 from django.contrib import messages
 from django.core import signing
 from django.db.models import Count, OuterRef, Q, Subquery
@@ -442,6 +441,5 @@ def unsubscribe(request, code):
             "out": blocked.exists(),
             "just_now": blocked.filter(created_at__gte=just_now).exists(),
             "back": again,
-            "product_name": settings.PRODUCT_NAME,
         }
         return render(request, "campaigns/unsubscribe.html", context)

@@ -181,6 +181,8 @@ that the backup works, and `restore.sh` puts one back. `deploy/load_test.py` mea
 ## Safety
 
 - `tests/test_abuse.py` keeps what the review before launch found from coming back.
+- Root sets the name and logo of the whole service under Name and logo (`branding.Application`);
+  use `product_name()` or `{{ product_name }}`, never `settings.PRODUCT_NAME`.
 - Text of strangers is read in one pass (`plain_text`, `typed`), and details filled into an email
   may add 1 MB at most (`MOST_FILLED`).
 - `apps/core/limits.py`: `too_often()` for anything that sends email to an address somebody typed,

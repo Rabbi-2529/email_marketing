@@ -1623,3 +1623,6 @@ msgstr "১ জন"
 
 msgid "Use a plain name, without links or line breaks."
 msgstr "সাধারণ নাম লিখুন, লিংক বা নতুন লাইন ছাড়া।"
+
+msgid "Name and logo"
+msgstr "নাম ও লোগো"

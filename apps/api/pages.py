@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.billing.access import access_for
+from apps.branding.services import product_name
 from apps.core.cells import badge, when
 from apps.core.tables import Column, TableView
 from apps.sending.models import Message
@@ -173,14 +174,15 @@ def documentation(request):
         "events": docs.EVENTS,
         "kinds": Webhook.Kind.choices,
         "per_minute": settings.API_PER_MINUTE,
-        "product_name": settings.PRODUCT_NAME,
     }
     return render(request, "api/docs.html", context)
 
 
 @require_GET
 def openapi(request):
-    return JsonResponse(docs.schema(), json_dumps_params={"indent": 1})
+    schema = docs.schema()
+    schema = {**schema, "info": {**schema["info"], "title": f"{product_name()} API"}}
+    return JsonResponse(schema, json_dumps_params={"indent": 1})
 
 
 # --- Root -------------------------------------------------------------------

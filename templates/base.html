@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} | {{ product_name }}</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="{% if application.logo %}{{ application.logo.url }}{% else %}data:,{% endif %}">
   {% block vendor_css %}{% endblock %}
   {% if branding.font_url %}<link rel="stylesheet" href="{{ branding.font_url }}">{% endif %}
   <style id="theme">{{ theme_css }}</style>

@@ -34,7 +34,8 @@ SCRIPT_WORDS = (
 
 
 def product(request):
-    context = {"product_name": settings.PRODUCT_NAME}
+    """The words of the scripts, if they are not in English."""
+    context = {}
     if get_language() != settings.LANGUAGE_CODE:
         context["script_words"] = {text: gettext(text) for text in SCRIPT_WORDS}
     return context

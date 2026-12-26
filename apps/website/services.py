@@ -21,6 +21,7 @@ from apps.accounts.services import password_link
 from apps.billing.checkouts import on_sale
 from apps.billing.models import Subscription
 from apps.billing.services import give_package
+from apps.branding.services import product_name
 from apps.companies.models import Company
 from apps.console.forms import free_slug
 from apps.core.limits import too_often
@@ -72,8 +73,8 @@ def send_link(data):
         subject = gettext("Finish your account")
         link = settings.SITE_URL + reverse("website:confirm", args=[token])
     # What was typed stays out of the email: the address may be somebody else's.
-    text = render_to_string(template, {"link": link, "product_name": settings.PRODUCT_NAME})
-    send_mail(f"{subject} | {settings.PRODUCT_NAME}", text, None, [data["email"]])
+    text = render_to_string(template, {"link": link, "product_name": product_name()})
+    send_mail(f"{subject} | {product_name()}", text, None, [data["email"]])
 
 
 def read(token):

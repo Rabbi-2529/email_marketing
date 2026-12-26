@@ -4,7 +4,7 @@
 {% block body %}
 <a class="skip" href="#content">{% translate "Skip to content" %}</a>
 <header class="site-head"><div class="site-wide">
-  <a class="brand" href="{% url 'core:home' %}"><span class="brand-mark">{{ product_name|slice:":1" }}</span>{{ product_name }}</a>
+  <a class="brand" href="{% url 'core:home' %}">{% include "ui/product.html" %}</a>
   <nav class="site-nav" aria-label="{% translate 'Main' %}"><a href="{% url 'core:home' %}#how">{% translate "How it works" %}</a><a href="{% url 'core:home' %}#prices">{% translate "Prices" %}</a><a href="{% url 'website:rules' %}">{% translate "Sending rules" %}</a></nav>
   {% include "ui/language.html" %}
   {% if request.user.is_authenticated %}<a class="btn btn-main" href="{% url 'core:start' %}">{% translate "Open your panel" %}</a>{% else %}<a class="site-in" href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a>{% if is_open %}<a class="btn btn-main site-start" href="{% url 'website:signup' %}">{% translate "Start free" %}</a>{% endif %}{% endif %}

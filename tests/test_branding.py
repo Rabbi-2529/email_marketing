@@ -5,11 +5,13 @@ from io import BytesIO
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase, override_settings
 from PIL import Image
 
-from apps.branding.models import Branding
+from apps.billing.models import Package
+from apps.branding.models import Application, Branding
 from apps.branding.palettes import (
     PALETTES,
     READABLE,
@@ -20,8 +22,9 @@ from apps.branding.palettes import (
     light_tokens,
     problems,
 )
+from apps.branding.services import product_name
 from apps.core.tenancy import company_context
-from tests.helpers import make_company
+from tests.helpers import make_company, make_package
 
 User = get_user_model()
 
@@ -185,3 +188,71 @@ class BrandingPageTests(TestCase):
         self.assertEqual(self.client.post("/profile/theme/", {"theme": "dark"}).status_code, 204)
         self.assertContains(self.client.get("/app/"), 'data-theme="dark"')
         self.assertEqual(self.client.post("/profile/theme/", {"theme": "x"}).status_code, 400)
+
+
+class ApplicationTests(TestCase):
+    """Root names the whole service and gives it a logo."""
+
+    url = "/console/application/"
+
+    def setUp(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        media = override_settings(MEDIA_ROOT=folder)
+        media.enable()
+        self.addCleanup(media.disable)
+        self.folder = Path(folder)
+        self.root = User.objects.create_superuser("root@x.test", "pw")
+        self.client.force_login(self.root)
+
+    def save(self, **values):
+        form = {"name": "Dak Express", "shows_name": "on", **values}
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(self.url, form)
+
+    def test_name_and_logo_show_everywhere(self):
+        self.assertRedirects(self.save(logo=picture()), self.url)
+        logo = Application.current().logo.url
+        self.assertContains(self.client.get("/console/"), logo)
+        self.client.logout()
+        for page in ("/", "/login/", "/signup/", "/api/docs/"):
+            answer = self.client.get(page)
+            self.assertContains(answer, "Dak Express", msg_prefix=page)
+            self.assertContains(answer, logo, msg_prefix=page)
+        self.assertEqual(self.client.get("/api/openapi.json").json()["info"]["title"],
+                         "Dak Express API")  # fmt: skip
+
+    def test_a_company_keeps_its_own_look(self):
+        self.save(logo=picture())
+        company = make_company("Craft", "craft")
+        owner = User.objects.create_user("o@craft.test", "pw", company=company, role="owner")
+        self.client.force_login(owner)
+        answer = self.client.get("/app/")
+        self.assertContains(answer, "data-brand-name>Craft<")
+        self.assertContains(answer, "| Dak Express</title>")
+
+    def test_emails_carry_the_name(self):
+        self.save()
+        self.client.logout()
+        form = {"company": "Rong", "name": "Mita", "email": "mita@rong.test", "agree": "on"}
+        make_package(price=0)
+        package = Package.objects.get()
+        self.client.post("/signup/", {**form, "package": package.pk})
+        self.assertIn("Dak Express", mail.outbox[0].subject)
+        self.assertEqual(product_name(), "Dak Express")
+
+    def test_the_old_logo_is_deleted_when_replaced_or_removed(self):
+        self.save(logo=picture())
+        self.save(logo=picture())
+        self.assertEqual(len(list(self.folder.rglob("*.png"))), 1)
+        self.save(remove_logo="on")
+        self.assertEqual(list(self.folder.rglob("*.png")), [])
+        self.assertEqual(Application.objects.count(), 1)
+
+    def test_bad_input_and_the_setting_as_fallback(self):
+        bad = SimpleUploadedFile("x.svg", b"<svg onload=alert(1)>")
+        self.assertEqual(self.save(logo=bad).status_code, 200)
+        self.assertFalse(Application.objects.exists())
+        self.assertContains(self.save(name="www.evil.test"), "plain name")
+        self.save(name="")
+        self.assertContains(self.client.get("/"), "Email Marketing")

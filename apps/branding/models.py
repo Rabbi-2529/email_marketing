@@ -1,9 +1,11 @@
 import uuid
 
+from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
 
-from apps.core.models import CompanyOwnedModel
+from apps.core.limits import plain_name
+from apps.core.models import CompanyOwnedModel, TimeStampedModel
 
 from .fonts import CORNERS, FONTS
 from .palettes import DEFAULT, PALETTES, Palette, theme_css
@@ -17,6 +19,43 @@ hex_colour = RegexValidator(r"\A#[0-9a-fA-F]{6}\Z", "Use a colour like #1d5fbf."
 def logo_path(branding, filename):
     # A fresh name each time, so browsers never show an old logo from their cache.
     return f"logos/{branding.company_id}/{uuid.uuid4().hex}.png"
+
+
+def application_logo_path(application, filename):
+    return f"logos/application/{uuid.uuid4().hex}.png"
+
+
+class Application(TimeStampedModel):
+    """The name and logo of the whole service. One row, filled in by root."""
+
+    name = models.CharField(
+        "Application name",
+        max_length=60,
+        blank=True,
+        validators=[plain_name],
+        help_text="Shown on the website, the sign-in page, page titles and the emails we send.",
+    )
+    logo = models.ImageField(
+        upload_to=application_logo_path,
+        blank=True,
+        help_text="PNG, JPG or WebP, up to 2 MB. Companies keep their own logo in their panel.",
+    )
+    shows_name = models.BooleanField(
+        "Show the name beside the logo",
+        default=True,
+        help_text="Switch this off if the logo already has the name in it.",
+    )
+
+    def __str__(self):
+        return self.name
+
+    @classmethod
+    def current(cls):
+        return cls.objects.first() or cls()
+
+    @property
+    def title(self):
+        return self.name or settings.PRODUCT_NAME
 
 
 class Branding(CompanyOwnedModel):

@@ -12,12 +12,13 @@ echo "Testing $backup"
 (cd "$backup" && sha256sum --quiet -c SHA256SUMS)
 
 files=$(mktemp -d)
+url=$(grep -E '^DATABASE_URL=' $APP/.env | tail -1 | cut -d= -f2-)
+PGPORT=$(sed -E 's|.*:([0-9]+)/.*|\1|' <<<"$url"); export PGPORT
 psql_root() { runuser -u postgres -- psql -v ON_ERROR_STOP=1 -q "$@"; }
 clean() { psql_root -c "DROP DATABASE IF EXISTS $CHECK"; rm -rf "$files"; }
 trap clean EXIT
 psql_root -c "DROP DATABASE IF EXISTS $CHECK" -c "CREATE DATABASE $CHECK OWNER emailapp"
 
-url=$(grep -E '^DATABASE_URL=' $APP/.env | tail -1 | cut -d= -f2-)
 url=${url%/*}/$CHECK
 runuser -u emailapp -- pg_restore --exit-on-error --no-owner --dbname="$url" "$backup/database.dump"
 tar -C "$files" -xzf "$backup/files.tar.gz"

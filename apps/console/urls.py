@@ -41,4 +41,5 @@ urlpatterns = [
     page("payments/<int:pk>/answer/", views.answer_checkout, "answer_checkout"),
     page("payments/<int:pk>/void/", views.void_payment, "void_payment"),
     page("calendar/", views.calendar, "calendar"),
+    page("application/", views.application, "application"),
 ]

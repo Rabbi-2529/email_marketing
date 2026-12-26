@@ -16,11 +16,17 @@ cd email_marketing
 sudo bash deploy/install.sh mail.example.com you@example.com
 ```
 
-It installs PostgreSQL, Redis, Nginx and the app, makes strong passwords, and gets the HTTPS
+It works beside other projects on the same server: it adds its own user, folder, database, Redis
+(port 6390), services (`email-*`, port 8100) and Nginx site, installs only what is missing, and
+upgrades or restarts nothing that is there. It stops before changing anything if a port, the
+domain or a name is already in use, or if something other than Nginx answers on port 80.
+
+It installs PostgreSQL, Redis tools, Nginx and the app, makes strong passwords, and gets the HTTPS
 certificate, which then renews itself. At the end it says what is left for you: your root account,
 your mail server, a safe copy of `.env`, and a place for backups.
 
-The firewall should let in only ports 22, 80 and 443:
+On a server of your own, the firewall should let in only ports 22, 80 and 443. If other projects
+run there, look at what they need first:
 
 ```bash
 sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable

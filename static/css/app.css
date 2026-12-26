@@ -372,6 +372,7 @@ span.flatpickr-weekday { background: none; color: var(--text-muted); font-size: 
 
 /* ---------- Branding ---------- */
 .brand-logo { display: inline-block; max-width: 100%; padding: 8px 12px; background: var(--plate); border-radius: min(var(--radius), 12px); }
+.brand-name { min-width: 0; }
 .brand-logo img { display: block; max-width: 100%; max-height: 44px; }
 .when-light, .when-dark { display: grid; }
 .when-dark, .is-dark .when-light { display: none; }

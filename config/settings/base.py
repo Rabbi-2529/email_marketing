@@ -57,6 +57,7 @@ INSTALLED_APPS = [
 # start the project if a model is neither company-owned nor listed here.
 COMPANY_EXEMPT_MODELS = [
     "api.RootKey",  # root's own keys
+    "branding.Application",  # the name and logo of the whole service
     "companies.Company",
     "accounts.User",  # root has no company, and login happens before one is known
     "accounts.LoginActivity",  # includes attempts on unknown emails
@@ -206,7 +207,7 @@ REST_FRAMEWORK = {
     "UNAUTHENTICATED_USER": None,
 }
 SPECTACULAR_SETTINGS = {
-    "TITLE": f"{PRODUCT_NAME} API",
+    "TITLE": "API",  # the name comes from root, see apps.api.docs
     "VERSION": "1",
     "SERVERS": [{"url": SITE_URL}],
     "SERVE_INCLUDE_SCHEMA": False,

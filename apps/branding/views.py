@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET
@@ -7,7 +6,7 @@ from django.views.decorators.http import require_GET
 from .forms import BrandingForm, ThemeForm
 from .models import Branding
 from .palettes import PALETTES
-from .services import get_branding
+from .services import get_branding, save_logo_form
 
 
 def edit(request):
@@ -15,11 +14,7 @@ def edit(request):
     old_logo = branding.logo.name
     form = BrandingForm(request.POST or None, request.FILES or None, instance=branding)
     if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            saved = form.save()
-            if old_logo and old_logo != saved.logo.name:
-                storage = saved.logo.storage
-                transaction.on_commit(lambda: storage.delete(old_logo))
+        save_logo_form(form, old_logo)
         messages.success(request, "Branding saved.")
         return redirect("branding:edit")
     return render(

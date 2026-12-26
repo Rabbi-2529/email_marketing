@@ -12,8 +12,9 @@ if [[ ${2:-} != --yes ]]; then
   [[ $answer == yes ]] || exit 1
 fi
 now=$(date +%Y%m%d_%H%M%S)
-psql_root() { runuser -u postgres -- psql -v ON_ERROR_STOP=1 -q "$@"; }
 url=$(grep -E '^DATABASE_URL=' $APP/.env | tail -1 | cut -d= -f2-)
+PGPORT=$(sed -E 's|.*:([0-9]+)/.*|\1|' <<<"$url"); export PGPORT
+psql_root() { runuser -u postgres -- psql -v ON_ERROR_STOP=1 -q "$@"; }
 
 systemctl stop email-web email-worker email-quick email-beat
 psql_root -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='emailapp'" >/dev/null

@@ -1,0 +1,18 @@
+[Unit]
+Description=Email marketing: the queue (its own Redis)
+After=network.target
+
+[Service]
+User=emailapp
+Group=emailapp
+ExecStart=/srv/email-marketing/redis/redis-server /srv/email-marketing/redis/redis.conf
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/email-marketing/redis
+
+[Install]
+WantedBy=multi-user.target
