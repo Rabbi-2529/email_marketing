@@ -1,10 +1,12 @@
 from datetime import timedelta
 
 from django import forms
+from django.contrib.auth.password_validation import validate_password
 from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.accounts.models import User
+from apps.accounts.permissions import Role
 from apps.billing.models import FEATURES, LIMITS, Package, Payment, PaymentSetup
 from apps.companies.models import Company
 
@@ -15,6 +17,13 @@ def date_input():
 
 def select():
     return forms.Select(attrs={"data-select": ""})
+
+
+def password_field(help_text):
+    widget = forms.PasswordInput(attrs={"autocomplete": "new-password", "data-show": ""})
+    return forms.CharField(
+        label="Password", required=False, strip=False, widget=widget, help_text=help_text
+    )
 
 
 def packages_on_sale():
@@ -53,7 +62,11 @@ class PackageForm(forms.ModelForm):
 
 class CompanyForm(forms.ModelForm):
     owner_name = forms.CharField(max_length=150)
-    owner_email = forms.EmailField(help_text="They get an email to choose their password.")
+    owner_email = forms.EmailField(help_text="They sign in with this.")
+    password = password_field(
+        "At least 8 characters. Give it to the owner yourself. Empty means they get an "
+        "invitation to choose their own."
+    )
     package = forms.ModelChoiceField(None, widget=select(), empty_label="Choose a package")
     is_trial = forms.BooleanField(label="This is a free trial", required=False, initial=True)
     ends_on = forms.DateField(
@@ -82,6 +95,20 @@ class CompanyForm(forms.ModelForm):
     def clean_ends_on(self):
         return not_past(self.cleaned_data["ends_on"])
 
+    def clean(self):
+        data = super().clean()
+        person = User(email=data.get("owner_email", ""), full_name=data.get("owner_name", ""))
+        check_password(self, person)
+        return data
+
+
+def check_password(form, person):
+    try:
+        if form.cleaned_data.get("password"):
+            validate_password(form.cleaned_data["password"], person)
+    except forms.ValidationError as error:
+        form.add_error("password", error)
+
 
 def not_past(day):
     if day and day < timezone.localdate():
@@ -99,10 +126,37 @@ def free_slug(name):
     return slug
 
 
-class RenameForm(forms.ModelForm):
+class CompanyEditForm(forms.ModelForm):
+    person = forms.ModelChoiceField(
+        None, label="Set a password for", widget=select(), empty_label=None, required=False
+    )
+    password = password_field(
+        "At least 8 characters. It replaces the old one and signs them out everywhere. Empty "
+        "changes nothing."
+    )
+
     class Meta:
         model = Company
         fields = ["name"]
+        labels = {"name": "Company name"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        team = User.objects.filter(company=self.instance, is_active=True)
+        self.fields["person"].queryset = team.order_by("email")
+        self.fields["person"].label_from_instance = lambda user: (
+            f"{user.email} ({user.get_role_display()})"
+        )
+        self.initial["person"] = team.filter(role=Role.OWNER).order_by("pk").first()
+
+    def clean(self):
+        data = super().clean()
+        if data.get("password") and not data.get("person"):
+            if "person" not in self.errors:
+                self.add_error("person", "Choose who gets this password.")
+        else:
+            check_password(self, data.get("person"))
+        return data
 
 
 class GivePackageForm(forms.Form):

@@ -19,7 +19,7 @@ urlpatterns = [
     page("companies/", views.CompaniesView.as_view(), "companies"),
     page("companies/add/", views.company_add, "company_add"),
     page("companies/<int:pk>/", views.company_detail, "company"),
-    page("companies/<int:pk>/rename/", views.company_rename, "company_rename"),
+    page("companies/<int:pk>/edit/", views.company_edit, "company_edit"),
     page("companies/<int:pk>/package/", views.give_package, "give_package"),
     page("companies/<int:pk>/change/", views.change_package, "change_package"),
     page("companies/<int:pk>/dates/", views.change_dates, "change_dates"),

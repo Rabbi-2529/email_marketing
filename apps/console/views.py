@@ -42,7 +42,7 @@ from apps.sending.models import Hold
 
 from . import forms
 from .queries import companies_with_state, ending_soon
-from .services import create_company
+from .services import create_company, edit_company
 
 
 def state_badge(state):
@@ -134,11 +134,19 @@ class CompaniesView(TableView):
         ]
 
 
+def tell_password(request, user):
+    text = f"{user.email} can sign in with the password you set. Give it to them yourself."
+    messages.success(request, text)
+
+
 def company_add(request):
     form = forms.CompanyForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         company, owner = create_company(form, request.user)
-        invite_email(request, owner)
+        if owner.is_invited:
+            invite_email(request, owner)
+        else:
+            tell_password(request, owner)
         return redirect("console:company", company.pk)
     return render(
         request,
@@ -199,15 +207,17 @@ def _needs_package(view):
     return wrapper
 
 
-def company_rename(request, pk):
-    return _company_form(
-        request,
-        pk,
-        "Rename",
-        lambda company, data: forms.RenameForm(data, instance=company),
-        lambda company, form: form.save(),
-        "Name saved.",
-    )
+def company_edit(request, pk):
+    company = get_object_or_404(Company, pk=pk)
+    form = forms.CompanyEditForm(request.POST or None, instance=company)
+    if request.method == "POST" and form.is_valid():
+        if person := edit_company(form, request.user):
+            tell_password(request, person)
+        else:
+            messages.success(request, "Saved.")
+        return redirect("console:company", pk)
+    context = {"form": form, "company": company, "title": "Edit company", "button": "Save"}
+    return render(request, "console/form.html", context)
 
 
 def give_package(request, pk):

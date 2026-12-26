@@ -105,6 +105,20 @@
     setTimeout(() => { button.textContent = label; }, 1500);
   });
 
+  // <input type="password" data-show> gets a button that shows what was typed.
+  document.querySelectorAll("input[data-show]").forEach((input) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-small field-show";
+    button.textContent = say("Show");
+    button.addEventListener("click", () => {
+      const hidden = input.type === "password";
+      input.type = hidden ? "text" : "password";
+      button.textContent = say(hidden ? "Hide" : "Show");
+    });
+    input.after(button);
+  });
+
   // <form data-confirm="Question?"> asks before it is sent.
   document.addEventListener("submit", (event) => {
     const question = event.target.dataset.confirm;

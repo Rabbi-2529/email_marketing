@@ -215,6 +215,61 @@ class ConsoleTests(TestCase):
         self.assertContains(page, "14 days left")
         self.assertContains(self.client.get("/app/package/"), "Gold")
 
+    def test_root_sets_the_owners_password(self):
+        form = {"name": "Shop", "owner_name": "Nadia", "owner_email": "n@shop.test",
+                "package": self.package.pk, "ends_on": days(13)}  # fmt: skip
+        page = self.client.post("/console/companies/add/", {**form, "password": "12345678"})
+        self.assertContains(page, "too common")
+        self.assertNotContains(page, "12345678")
+        self.assertFalse(Company.objects.exists())
+        form["password"] = "Sundar-bon-77"
+        page = self.client.post("/console/companies/add/", form, follow=True)
+        self.assertContains(page, "n@shop.test can sign in with the password you set")
+        self.assertNotContains(page, "Sundar-bon-77")
+        self.assertEqual(mail.outbox, [])
+        self.client.logout()
+        self.assertTrue(self.client.login(username="n@shop.test", password="Sundar-bon-77"))
+
+    def test_root_changes_a_password_when_editing(self):
+        company, other = make_company("A", "a"), make_company("B", "b")
+        owner = User.objects.create_user("o@a.test", "old-Pass-123", company=company, role="owner")
+        staff = User.objects.create_user("s@a.test", company=company, role="viewer")
+        stranger = User.objects.create_user("o@b.test", "old-Pass-123", company=other, role="owner")
+        url = f"/console/companies/{company.pk}/edit/"
+        page = self.client.get(url)
+        self.assertContains(page, f'<option value="{owner.pk}" selected>')
+        self.assertNotContains(page, "o@b.test")
+        theirs = self.client_class()
+        theirs.force_login(owner)
+
+        self.client.post(url, {"name": "New name", "person": owner.pk, "password": ""})
+        company.refresh_from_db()
+        self.assertEqual(company.name, "New name")
+        self.assertEqual(theirs.get("/app/").status_code, 200)
+
+        form = {"name": "New name", "password": "Sundar-bon-77"}
+        page = self.client.post(url, {**form, "person": owner.pk}, follow=True)
+        self.assertContains(page, "o@a.test can sign in with the password you set")
+        self.assertContains(page, "Password set for o@a.test")
+        self.assertNotContains(page, "Sundar-bon-77")
+        self.assertEqual(theirs.get("/app/").status_code, 302)  # signed out
+        self.client.post(url, {**form, "person": staff.pk})
+        for person in (owner, staff):
+            person.refresh_from_db()
+            self.assertTrue(person.check_password("Sundar-bon-77"))
+
+        for wrong in (stranger.pk, self.root.pk, ""):
+            page = self.client.post(url, {**form, "person": wrong})
+            self.assertEqual(page.status_code, 200)
+        page = self.client.post(url, {**form, "person": owner.pk, "password": "short"})
+        self.assertContains(page, "too short")
+        for person in (stranger, self.root):
+            before = person.password
+            person.refresh_from_db()
+            self.assertEqual(person.password, before)
+        theirs.force_login(owner)
+        self.assertNotEqual(theirs.get(url).status_code, 200)
+
     def test_failed_company_form_creates_nothing(self):
         form = {"name": "X", "owner_name": "N", "owner_email": "root@x.test",
                 "package": self.package.pk, "ends_on": days(-1)}  # fmt: skip

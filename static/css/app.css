@@ -163,6 +163,7 @@ input[type=checkbox]:checked, input[type=checkbox]:indeterminate { background: v
 input[type=checkbox]:checked::before { background: var(--on-main); clip-path: polygon(12% 48%, 0 62%, 38% 98%, 100% 20%, 86% 8%, 37% 71%); }
 input[type=checkbox]:indeterminate::before { background: var(--on-main); clip-path: inset(5px 1px); }
 @media (forced-colors: active) { input[type=checkbox] { appearance: auto; } }
+.field-show { margin-top: .5rem; }
 .field-help { margin-top: 5px; color: var(--text-muted); font-size: 13px; }
 .field-help ul { margin: 0; padding-left: 18px; }
 .field-error { margin-top: 5px; color: var(--bad); font-size: 14px; }
