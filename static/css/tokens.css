@@ -1,0 +1,18 @@
+/* The only file allowed to contain colour values. This is the Postal set, the default.
+   Phase 2 overrides these variables with each company's own colours. */
+:root {
+  --side: #14213d;
+  --side-active: #24365e;
+  --side-text: #c9d3e8;
+  --main: #c2410c;
+  --on-main: #ffffff;
+  --soft: #fdebe1;
+  --on-soft: #7a2a08;
+  --page: #f6f7fa;
+  --card: #ffffff;
+  --line: #e3e6ed;
+  --text: #1b2230;
+  --text-muted: #5b6475;
+  --radius: 10px;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans Bengali", sans-serif;
+}
