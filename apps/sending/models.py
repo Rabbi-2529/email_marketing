@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.conf import settings
-from django.core.validators import RegexValidator
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -47,6 +47,22 @@ class SendingServer(TimeStampedModel):
         blank=True,
         help_text="The server that receives returned emails, for example mail.example.com.",
     )
+
+    per_hour = models.PositiveIntegerField(
+        "Most emails per hour",
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1)],
+        help_text="Shared by every company on this server. Ask your provider for its limit. "
+        "Empty means no limit.",
+    )
+    warm_up = models.BooleanField(
+        "Warm up new domains",
+        default=True,
+        help_text="A new domain starts with 500 campaign emails a day and grows each day, so "
+        "inboxes learn to trust it.",
+    )
+    next_at = models.DateTimeField(null=True, editable=False)  # when it may send again
 
     region = models.CharField(max_length=30, blank=True, help_text="For example ap-south-1.")
     access_key = models.CharField(max_length=128, blank=True)
@@ -122,6 +138,20 @@ class Domain(CompanyOwnedModel):
         if self.is_ready:
             return ("Needs attention", "warn") if self.failing_since else ("Ready", "ok")
         return ("Not working", "bad") if self.verified_at else ("Waiting for DNS", "info")
+
+
+class DailyEmails(CompanyOwnedModel):
+    """How many campaign emails a domain sent in a day. Decides how far it is warmed up."""
+
+    domain = models.ForeignKey(Domain, on_delete=models.CASCADE, related_name="+")
+    day = models.DateField()
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["domain", "day"], name="one_count_per_day")]
+
+    def __str__(self):
+        return f"{self.domain_id} on {self.day}: {self.count}"
 
 
 class Sender(CompanyOwnedModel):

@@ -70,7 +70,9 @@ class ServerForm(forms.ModelForm):
 
     class Meta:
         model = SendingServer
-        fields = ["name", *SMTP_FIELDS, *SES_FIELDS, "is_active", "is_default"]
+        fields = [
+            "name", *SMTP_FIELDS, *SES_FIELDS, "per_hour", "warm_up", "is_active", "is_default",
+        ]  # fmt: skip
         widgets = {
             "security": forms.Select(attrs={"data-select": ""}),
             "password": forms.PasswordInput(attrs={"autocomplete": "new-password"}),

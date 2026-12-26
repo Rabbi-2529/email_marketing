@@ -11,6 +11,7 @@ from apps.accounts.models import LoginActivity
 from apps.accounts.permissions import Role
 from apps.billing.services import record_payment, set_end_date
 from apps.branding.models import Branding
+from apps.campaigns.models import Campaign
 from apps.companies.models import Company
 from apps.contacts.models import Contact, ContactList, ImportJob, Segment, Suppression, Tag
 from apps.contacts.services import add_field
@@ -72,6 +73,8 @@ class AccessTests(PanelCase):
         if name.startswith("emails:"):
             own = {"emails:starter": "offer", "emails:countdown": "x"}
             return [own.get(name, self.email.pk)]
+        if name.startswith("campaigns:"):
+            return [self.campaign.pk]
         if name.startswith("sending:"):
             return [self.sending_things[name.removeprefix("sending:").split("_")[0]].pk]
         if name.startswith("console:server"):
@@ -101,6 +104,7 @@ class AccessTests(PanelCase):
             design = {"blocks": [new_block("text")]}
             self.email = EmailTemplate.objects.create(name="E", kind="offer", design=design)
             self.sending_things = make_sending(self.a)
+            self.campaign = Campaign.objects.create(name="C", email=self.email)
         people = {"visitor": None, "root": self.root, **self.users}
         checked = 0
         for name, pattern in named_views():

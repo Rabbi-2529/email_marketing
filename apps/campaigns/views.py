@@ -1,0 +1,313 @@
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib import messages
+from django.core import signing
+from django.db.models import Count, Q
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.html import format_html
+from django.views.decorators.clickjacking import xframe_options_sameorigin
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_POST
+
+from apps.contacts.models import Suppression
+from apps.contacts.services import block
+from apps.core.cells import badge, link, when, when_text
+from apps.core.dates import parse_day
+from apps.core.tables import Column, TableView
+from apps.core.tenancy import company_context
+from apps.sending.models import Sender
+from apps.templates_lib.details import fill_text, sample_values
+from apps.templates_lib.models import EmailTemplate
+from apps.templates_lib.services import Draft
+from apps.templates_lib.views import email_page
+
+from . import services
+from .audience import names
+from .forms import CampaignForm, ScheduleForm
+from .links import read_code
+from .models import Campaign, Recipient
+
+State = Campaign.Status
+
+
+class CampaignsView(TableView):
+    template_name = "campaigns/list.html"
+    columns = (
+        Column("Campaign", ("name",), ("name", "subject")),
+        Column("Status", ("status",)),
+        Column("Sent"),
+        Column("When"),
+    )
+
+    def get_context(self):
+        return {"states": State.choices}
+
+    def get_queryset(self):
+        rows = Campaign.objects.all()
+        status = self.filter("status")
+        return rows.filter(status=status) if status in State else rows
+
+    def get_page(self, queryset):
+        sent = Count("recipients", filter=Q(recipients__status=Recipient.Status.SENT))
+        self.sample = sample_values(self.request.company)
+        return queryset.annotate(sent=sent)
+
+    def row(self, campaign):
+        moment = campaign.finished_at or campaign.started_at or campaign.send_at
+        return [
+            format_html(
+                '{}<span class="sub">{}</span>',
+                link(campaign.name, reverse("campaigns:campaign", args=[campaign.pk])),
+                fill_text(campaign.subject, self.sample) or "Not approved yet",
+            ),
+            badge(campaign.get_status_display(), campaign.tone),
+            f"{campaign.sent:,} of {campaign.total:,}" if campaign.total else "",
+            when(moment) if moment else format_html(
+                '<span class="muted">Made {}</span>', when(campaign.created_at)
+            ),
+        ]  # fmt: skip
+
+
+def campaign_form(request, pk=None):
+    campaign = get_object_or_404(Campaign, pk=pk) if pk else Campaign()
+    if pk and campaign.status != State.DRAFT:
+        messages.info(request, "Only a draft can be changed.")
+        return redirect("campaigns:campaign", pk)
+    first = {}
+    if not pk and request.GET.get("email", "").isdecimal():
+        email = EmailTemplate.objects.filter(pk=request.GET["email"][:18]).first()
+        first = {"email": email, "name": email.name} if email else {}
+    form = CampaignForm(request.POST or None, instance=campaign, initial=first)
+    if request.method == "POST" and form.is_valid():
+        form.instance.by = form.instance.by or request.user
+        if pk and not Campaign.objects.filter(pk=pk, status=State.DRAFT).exists():
+            messages.info(request, "Only a draft can be changed.")
+        else:
+            form.save()
+        return redirect("campaigns:campaign", form.instance.pk)
+    context = {
+        "form": form,
+        "campaign": campaign,
+        "has_emails": EmailTemplate.objects.exists(),
+        "has_senders": Sender.objects.exists(),
+    }
+    return render(request, "campaigns/form.html", context)
+
+
+@require_GET
+def campaign_detail(request, pk):
+    campaign = get_object_or_404(
+        Campaign.objects.select_related("sender__domain__server", "email", "by", "approved_by"),
+        pk=pk,
+    )
+    counts = services.counts(campaign)
+    if "progress" in request.GET:
+        return JsonResponse(
+            {
+                "status": campaign.status,
+                "note": campaign.note,
+                "percent": counts["percent"],
+                "done": counts["finished"],
+            }
+        )
+    context = {
+        "campaign": campaign,
+        "counts": counts,
+        "subject": fill_text(
+            campaign.subject or (campaign.email.subject if campaign.email else ""),
+            sample_values(request.company),
+        ),
+        "chosen": names(campaign),
+        "ended": campaign.status in (State.SENT, State.STOPPED),
+        "problems": campaign.recipients.filter(
+            status__in=(Recipient.Status.FAILED, Recipient.Status.UNSURE)
+        )[:8],
+    }
+    if campaign.status == State.DRAFT:
+        context["review"] = services.review(request.company, campaign)
+        context["schedule"] = ScheduleForm()
+        if campaign.per_hour and context["review"]["people"] > campaign.per_hour:
+            context["hours"] = -(-context["review"]["people"] // campaign.per_hour)
+    return render(request, "campaigns/detail.html", context)
+
+
+@require_GET
+@xframe_options_sameorigin
+def campaign_preview(request, pk):
+    campaign = get_object_or_404(Campaign.objects.select_related("email"), pk=pk)
+    source = campaign.email if campaign.status == State.DRAFT else campaign
+    if source is None:
+        raise Http404
+    draft = Draft(request.company, source.design, source.subject, source.preheader)
+    compiled = draft.compile(preview=True, dark=False)
+    return email_page(compiled.fill(sample_values(request.company))[1])
+
+
+class PeopleView(TableView):
+    template_name = "campaigns/people.html"
+    columns = (
+        Column("Email", ("email",), ("email",)),
+        Column("Result", ("status",)),
+        Column("Sent", ("sent_at",)),
+        Column("Details"),
+    )
+    default_order = ("pk",)
+
+    def get(self, request, pk):
+        self.campaign = get_object_or_404(Campaign, pk=pk)
+        return super().get(request)
+
+    def get_context(self):
+        return {"campaign": self.campaign, "states": Recipient.Status.choices}
+
+    def get_queryset(self):
+        rows = self.campaign.recipients.all()
+        status = self.filter("status")
+        return rows.filter(status=status) if status in Recipient.Status else rows
+
+    def row(self, person):
+        return [
+            person.email,
+            badge(person.get_status_display(), person.tone),
+            when(person.sent_at) if person.sent_at else "",
+            person.error,
+        ]
+
+
+def calendar(request):
+    """FullCalendar asks the same address for each month it shows."""
+    if "start" not in request.GET:
+        return render(request, "campaigns/calendar.html")
+    start, end = (parse_day(request.GET.get(name)) for name in ("start", "end"))
+    if not start or not end or not timedelta(0) <= end - start <= timedelta(days=62):
+        return JsonResponse({"error": "Bad dates"}, status=400)
+    span = (start, end)
+    rows = Campaign.objects.filter(
+        Q(started_at__date__range=span) | Q(started_at=None, send_at__date__range=span)
+    ).exclude(status=State.DRAFT)
+    events = [
+        {
+            "title": campaign.name,
+            "start": timezone.localtime(campaign.started_at or campaign.send_at).isoformat(),
+            "url": reverse("campaigns:campaign", args=[campaign.pk]),
+            "classNames": [f"event-{campaign.tone}"],
+            "extendedProps": {"kind": campaign.get_status_display()},
+        }
+        for campaign in rows[:500]
+    ]
+    return JsonResponse(events, safe=False)
+
+
+# --- Changing its course ----------------------------------------------------
+
+
+def _act(request, pk, action, done):
+    campaign = get_object_or_404(Campaign.objects.select_related("sender__domain__server"), pk=pk)
+    try:
+        action(campaign)
+    except services.CampaignError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, done)
+    return redirect("campaigns:campaign", pk)
+
+
+@require_POST
+def send_now(request, pk):
+    return _act(
+        request,
+        pk,
+        lambda campaign: services.approve(request.company, campaign, request.user),
+        "On its way. You can leave this page; it carries on.",
+    )
+
+
+@require_POST
+def schedule(request, pk):
+    form = ScheduleForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Choose a day and time.")
+        return redirect("campaigns:campaign", pk)
+    at = form.cleaned_data["send_at"]
+    return _act(
+        request,
+        pk,
+        lambda campaign: services.approve(request.company, campaign, request.user, at),
+        f"Scheduled for {when_text(at)}.",
+    )
+
+
+@require_POST
+def unschedule(request, pk):
+    return _act(request, pk, services.unschedule, "Back to a draft. Nothing will be sent.")
+
+
+@require_POST
+def pause(request, pk):
+    return _act(request, pk, services.pause, "Paused. A few emails may still be leaving.")
+
+
+@require_POST
+def resume(request, pk):
+    return _act(request, pk, lambda c: services.resume(request.company, c), "Sending again.")
+
+
+@require_POST
+def stop(request, pk):
+    return _act(request, pk, lambda c: services.stop(request.company, c), "Stopped for good.")
+
+
+@require_POST
+def copy(request, pk):
+    made = services.copy(get_object_or_404(Campaign, pk=pk), request.user)
+    messages.success(request, "Copied. Check it, then send.")
+    return redirect("campaigns:edit", made.pk)
+
+
+@require_POST
+def delete(request, pk):
+    """Only a draft. Everything sent stays, as a record of who got what."""
+    deleted, _ = Campaign.objects.filter(pk=pk, status=State.DRAFT).delete()
+    if not deleted:
+        messages.error(request, "Only a draft can be deleted.")
+        return redirect("campaigns:campaign", pk)
+    messages.success(request, "Draft deleted.")
+    return redirect("campaigns:campaigns")
+
+
+# --- For the people who got the email ---------------------------------------
+
+
+@csrf_exempt  # inboxes press the button for the reader; the signed code is the proof
+def unsubscribe(request, code):
+    """GET asks first, because virus scanners open every link in an email."""
+    try:
+        company, recipient_id = read_code(code)
+    except signing.BadSignature:
+        raise Http404 from None
+    with company_context(company):
+        person = Recipient.objects.select_related("campaign").filter(pk=recipient_id).first()
+        if person is None:
+            raise Http404
+        request.company = company  # the page wears the company's colours
+        blocked = Suppression.objects.filter(email=person.email)
+        if request.method == "POST":
+            if request.POST.get("again"):
+                blocked.filter(reason=Suppression.Reason.UNSUBSCRIBED).delete()
+            else:
+                block(
+                    [person.email],
+                    Suppression.Reason.UNSUBSCRIBED,
+                    f"From campaign: {person.campaign.name}"[:200],
+                )
+        context = {
+            "person": person,
+            "out": blocked.exists(),
+            "back": request.method == "POST" and bool(request.POST.get("again")),
+            "product_name": settings.PRODUCT_NAME,
+        }
+        return render(request, "campaigns/unsubscribe.html", context)

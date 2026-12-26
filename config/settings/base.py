@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "apps.contacts",
     "apps.sending",
     "apps.templates_lib",
+    "apps.campaigns",
     "apps.dashboard",
     "apps.console",
 ]
@@ -129,6 +130,8 @@ TIME_ZONE = env("TIME_ZONE", default="Asia/Dhaka")
 USE_I18N = True
 USE_TZ = True
 
+CAMPAIGN_LANES = env.int("CAMPAIGN_LANES", default=4)  # how many batches of one campaign at once
+
 # Background jobs. Run a worker with: celery -A config worker
 CELERY_BROKER_URL = env("REDIS_URL", default="")
 CELERY_TASK_IGNORE_RESULT = True
@@ -136,6 +139,8 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
+    # Starts campaigns that are due, and picks up those a restart left behind.
+    "campaigns": {"task": "apps.campaigns.tasks.wake_campaigns", "schedule": 60},
     "recheck-domains": {
         "task": "apps.sending.tasks.recheck_all_domains",
         "schedule": crontab(hour=3, minute=30),

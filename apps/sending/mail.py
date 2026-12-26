@@ -7,7 +7,6 @@ from email.message import EmailMessage
 from email.policy import SMTP
 from email.utils import format_datetime, make_msgid
 
-import dkim
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
@@ -18,12 +17,11 @@ from apps.contacts.models import Suppression, clean_email
 
 from .models import Message, MonthlyEmails, SendingServer
 from .providers import SendError, connect
+from .signing import sign
 
 TESTS_PER_HOUR = 30
-SIGNED = (
-    "From", "To", "Subject", "Date", "Message-ID", "Reply-To", "MIME-Version", "Content-Type",
-    "List-Unsubscribe", "List-Unsubscribe-Post",
-)  # fmt: skip
+# Plain ASCII on the wire, so no server on the way has to change the email and break its signature.
+WIRE = SMTP.clone(cte_type="7bit")
 
 
 class CannotSend(Exception):
@@ -46,7 +44,7 @@ def _line(text):
 
 def build(email, *, from_name, from_email, reply_to="", domain=None):
     """The raw bytes. With `domain`, signed with that domain's key."""
-    message = EmailMessage(policy=SMTP)
+    message = EmailMessage(policy=WIRE)
     message["From"] = Address(_line(from_name), addr_spec=from_email)
     message["To"] = Address(addr_spec=email.to)
     message["Subject"] = _line(email.subject)
@@ -54,22 +52,13 @@ def build(email, *, from_name, from_email, reply_to="", domain=None):
     message["Message-ID"] = make_msgid(domain=from_email.rpartition("@")[2])
     if reply_to:
         message["Reply-To"] = Address(addr_spec=reply_to)
-    for name, value in email.headers.items():
-        message[name] = _line(value)
     message.set_content(email.text)
     if email.html:
         message.add_alternative(email.html, subtype="html")
-    raw = message.as_bytes()
-    if domain is None:
-        return raw
-    signature = dkim.sign(
-        raw,
-        domain.selector.encode(),
-        domain.name.encode(),
-        domain.private_key.encode(),
-        include_headers=[name.encode() for name in SIGNED if name in message],
-    )
-    return signature + raw
+    # Added by hand: Python would break up a long link, and then inboxes cannot read it.
+    extra = "".join(f"{name}: {_line(value)}\r\n" for name, value in email.headers.items())
+    raw = extra.encode("ascii", "replace") + message.as_bytes()
+    return sign(raw, domain) if domain else raw
 
 
 def raw_for(email, sender):
@@ -98,8 +87,10 @@ def count_emails(company, number):
     return month
 
 
-def give_back(month, number):
-    MonthlyEmails.objects.filter(pk=month.pk, count__gte=number).update(count=F("count") - number)
+def give_back(number, month=None):
+    """Return what was taken but not sent."""
+    month = month.month if month else MonthlyEmails.this_month()
+    MonthlyEmails.objects.filter(month=month, count__gte=number).update(count=F("count") - number)
 
 
 def check_sender(company, sender):
@@ -139,6 +130,6 @@ def send_message(company, sender, email, *, kind, by=None):
         message.status = Message.Status.SENT
     except SendError as error:
         message.status, message.error = Message.Status.FAILED, str(error)
-        give_back(month, 1)
+        give_back(1, month)
     message.save()
     return message

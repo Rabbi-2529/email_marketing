@@ -1,0 +1,10 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}{% if campaign.pk %}{{ campaign }}{% else %}New campaign{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if campaign.pk %}{{ campaign }}{% else %}New campaign{% endif %}</h1></div>
+{% if not has_emails %}<div class="message message-warning notice"><span>You need a design first.</span><a href="{% url 'emails:choose' %}">Make one</a></div>{% endif %}
+{% if not has_senders %}<div class="message message-warning notice"><span>You need a From address first.</span>{% can "domains.manage" as manages %}{% if manages %}<a href="{% url 'sending:home' %}">Set up sending</a>{% else %}<span>Ask your company owner.</span>{% endif %}</div>{% endif %}
+<div class="card narrow"><form method="post" novalidate data-campaign-form>{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">Next: check it</button><a class="btn" href="{% if campaign.pk %}{% url 'campaigns:campaign' campaign.pk %}{% else %}{% url 'campaigns:campaigns' %}{% endif %}">Cancel</a></div></form></div>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/campaigns.js' %}"></script>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}Campaigns{% endblock %}
+{% block content %}
+{% can "campaigns.edit" as edits %}
+<div class="page-head"><div><h1>Campaigns</h1><p class="muted">One email to many people.</p></div>{% if edits %}<a class="btn btn-main" href="{% url 'campaigns:add' %}">{% icon "plus" %}New campaign</a>{% endif %}</div>
+<div class="card"><form class="filters" data-filters><div class="field"><label for="f-status">Status</label><select id="f-status" name="status" data-select><option value="">Any status</option>{% for value, label in states %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div></form>
+{% include "ui/table.html" with empty="No campaigns yet." search="Name or subject" %}</div>
+{% endblock %}

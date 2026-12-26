@@ -9,6 +9,12 @@ from apps.companies.models import Company
 from .tenancy import company_context
 
 
+def companies_with(model, **filters):
+    """Ids of the companies that have such rows, so a timer only wakes those with work."""
+    rows = model.all_objects.filter(**filters)
+    return list(rows.order_by("company_id").values_list("company_id", flat=True).distinct())
+
+
 def company_job(function):
     """A Celery task whose first argument is a company id. It runs as that company.
 

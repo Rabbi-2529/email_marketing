@@ -5,8 +5,12 @@ from django.utils.formats import date_format
 from django.utils.html import format_html
 
 
-def when(moment):
+def when_text(moment):
     return date_format(timezone.localtime(moment), "j M Y, g:i a") if moment else "Never"
+
+
+def when(moment):
+    return format_html('<span class="when">{}</span>', when_text(moment))
 
 
 def day(value, empty=""):

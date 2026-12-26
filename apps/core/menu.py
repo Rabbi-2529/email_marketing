@@ -15,7 +15,14 @@ class Entry:
 
 COMPANY_MENU = [
     ("", [Entry("Dashboard", "dashboard:home", "home")]),
-    ("Emails", [Entry("Designs", "emails:emails", "mail", "templates.edit")]),
+    (
+        "Emails",
+        [
+            Entry("Campaigns", "campaigns:campaigns", "megaphone", "reports.view"),
+            Entry("Calendar", "campaigns:calendar", "calendar", "reports.view"),
+            Entry("Designs", "emails:emails", "mail", "templates.edit"),
+        ],
+    ),
     (
         "Audience",
         [
@@ -68,12 +75,20 @@ def build_menu(user, path):
                     "label": entry.label,
                     "url": url,
                     "icon": entry.icon,
-                    "active": path.startswith(url) if url not in _home_urls() else path == url,
+                    "active": _is_open(path, url),
                 }
             )
         if items:
             menu.append({"title": title, "items": items})
     return menu
+
+
+def _is_open(path, url):
+    if url in _home_urls():
+        return path == url
+    if url == reverse("campaigns:campaigns") and path == reverse("campaigns:calendar"):
+        return False  # it has its own entry
+    return path.startswith(url)
 
 
 def _home_urls():

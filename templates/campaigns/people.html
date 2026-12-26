@@ -1,0 +1,8 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}{{ campaign }}: people{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ campaign }}</h1><p class="muted">Everyone on the list of this campaign.</p></div><a class="btn" href="{% url 'campaigns:campaign' campaign.pk %}">Back to the campaign</a></div>
+<div class="card"><form class="filters" data-filters><div class="field"><label for="f-status">Result</label><select id="f-status" name="status" data-select><option value="">Any result</option>{% for value, label in states %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div></form>
+{% include "ui/table.html" with empty="Nobody here." search="Email" %}</div>
+{% endblock %}

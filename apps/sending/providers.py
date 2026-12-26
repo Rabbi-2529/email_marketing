@@ -7,7 +7,7 @@ from contextlib import contextmanager
 
 import boto3
 from botocore.config import Config
-from botocore.exceptions import BotoCoreError, ClientError
+from botocore.exceptions import BotoCoreError, ClientError, ConnectionError
 from django.conf import settings
 
 from .models import SendingServer
@@ -16,8 +16,15 @@ TIMEOUT = 15
 
 
 class SendError(Exception):
-    """`kind` decides what a campaign does next: `address` skips this person, `later` tries
-    again, and `server` stops everything, because nobody would get the email."""
+    """`kind` decides what a campaign does next:
+
+    address  this person cannot be reached; go on with the others
+    later    try this person again later
+    busy     nobody gets through just now; wait, then try everyone again
+    server   nobody will get through until someone fixes it; stop
+    unsure   the connection broke after the email was handed over. It may have arrived, so
+             it is never sent again.
+    """
 
     def __init__(self, kind, text):
         super().__init__(text)
@@ -31,8 +38,17 @@ def connect(server):
         yield _ses_sender(server)
         return
     connection = _smtp_connect(server)
+
+    def send(*args):
+        try:
+            return _smtp_send(connection, *args)
+        except SendError as error:
+            if error.kind in ("address", "later"):
+                _reset(connection)
+            raise
+
     try:
-        yield lambda *args: _smtp_send(connection, *args)
+        yield send
     finally:
         try:
             connection.quit()
@@ -68,8 +84,16 @@ def _smtp_connect(server):
         raise SendError("server", "A secure connection to the mail server failed.") from None
     except (smtplib.SMTPException, OSError) as error:
         _close(connection)
-        raise SendError("server", f"The mail server could not be reached: {error}"[:300]) from error
+        raise SendError("busy", f"The mail server could not be reached: {error}"[:300]) from error
     return connection
+
+
+def _reset(connection):
+    """After a refusal, so the next email starts clean. A dead line shows up on its own."""
+    try:
+        connection.rset()
+    except (smtplib.SMTPException, OSError):
+        pass
 
 
 def _close(connection):
@@ -78,19 +102,31 @@ def _close(connection):
 
 
 def _smtp_send(connection, raw, from_email, to, return_path):
+    """The steps one by one, because what a fault means depends on how far we got."""
     try:
-        connection.sendmail(return_path or from_email, [to], raw)
-    except smtplib.SMTPRecipientsRefused as error:
-        code, reply = error.recipients[to]
-        raise SendError("address" if code >= 500 else "later", _reply(code, reply)) from None
-    except smtplib.SMTPSenderRefused as error:
-        raise SendError("server", _reply(error.smtp_code, error.smtp_error)) from None
-    except smtplib.SMTPResponseException as error:
-        kind = "server" if error.smtp_code >= 500 else "later"
-        raise SendError(kind, _reply(error.smtp_code, error.smtp_error)) from None
+        connection.ehlo_or_helo_if_needed()
+        size = [f"size={len(raw)}"] if connection.has_extn("size") else []
+        _expect(connection.mail(return_path or from_email, size), "server", "busy")
+        _expect(connection.rcpt(to), "address")
     except (smtplib.SMTPException, OSError) as error:
-        raise SendError("later", f"The connection was lost: {error}"[:300]) from error
+        raise SendError("busy", f"The connection was lost: {error}"[:300]) from error
+    try:
+        _expect(connection.data(raw), "server")
+    except smtplib.SMTPDataError as error:  # refused before the content was sent
+        _expect((error.smtp_code, error.smtp_error), "server")
+    except (smtplib.SMTPException, OSError) as error:
+        raise SendError("unsure", "The connection was lost while sending.") from error
     return ""
+
+
+def _expect(answer, refused, delayed="later"):
+    """Raise unless the server said yes. `refused` is what a final no means at this step, and
+    `delayed` what a "not now" means."""
+    code, reply = answer
+    if 200 <= code < 300:
+        return
+    kind = "busy" if code == 421 else delayed if code < 500 else refused
+    raise SendError(kind, _reply(code, reply))
 
 
 def _reply(code, reply):
@@ -126,8 +162,10 @@ def _ses_sender(server):
             )
         except ClientError as error:
             raise ses_error(error) from error
-        except BotoCoreError as error:
-            raise SendError("later", f"Amazon SES did not answer: {error}"[:300]) from error
+        except ConnectionError as error:
+            raise SendError("busy", f"Amazon SES could not be reached: {error}"[:300]) from error
+        except BotoCoreError as error:  # it may have read the email before going quiet
+            raise SendError("unsure", f"Amazon SES did not answer: {error}"[:300]) from error
         return answer["MessageId"]
 
     return send
@@ -137,7 +175,7 @@ def ses_error(error):
     code = error.response["Error"].get("Code", "")
     text = f"Amazon SES: {error.response['Error'].get('Message') or code}"[:300]
     if code in ("TooManyRequestsException", "LimitExceededException", "InternalServiceError"):
-        return SendError("later", text)
+        return SendError("busy", text)
     if code == "BadRequestException":
         return SendError("address", text)
     return SendError("server", text)

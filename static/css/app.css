@@ -315,6 +315,8 @@ span.flatpickr-weekday { background: none; color: var(--text-muted); font-size: 
 .fc .fc-day-other .fc-daygrid-day-top { opacity: 0.6; }
 .fc .fc-event { margin: 1px 5px 3px; padding: 3px 8px; overflow: hidden; border-radius: min(var(--radius), 7px); font-size: 13px; font-weight: 600; cursor: pointer; }
 .fc .fc-event .fc-event-main { color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc .fc-event-time { flex: none; overflow: visible; }
+.fc .fc-scrollgrid-sync-table, .fc .fc-col-header, .fc .fc-daygrid-body { width: 100% !important; }
 .fc .fc-list { border-radius: var(--radius); }
 .fc .fc-list-day-cushion { background: var(--page); }
 .fc .fc-list-event:hover td { background: var(--page); }
@@ -550,3 +552,12 @@ code { padding: 2px 7px; background: var(--page); border: 1px solid var(--line);
   .builder-body { grid-template-columns: minmax(0, 1fr); }
   .builder-view { position: static; }
 }
+
+/* ---------- Campaigns ---------- */
+.send-choices { display: grid; gap: 16px; margin-top: 14px; }
+.send-later { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.send-later .field { flex: 1 1 220px; margin: 0; }
+.email-shot { overflow: hidden; }
+.email-shot iframe { display: block; width: 100%; height: 640px; margin-top: 10px; border: 1px solid var(--line); border-radius: var(--radius); }
+.event-plain { --fc-event-bg-color: var(--card); --fc-event-text-color: var(--text); --fc-event-border-color: var(--field-line); }
+.when { white-space: nowrap; }

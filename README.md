@@ -16,7 +16,7 @@ venv\Scripts\python manage.py runserver 8010
 Demo accounts for every role: set `DEMO_PASSWORD` in `.env`, then run
 `venv\Scripts\python manage.py seed_demo`.
 
-Imports run in the background, so keep a worker open in a second terminal:
+Imports and campaigns run in the background, so keep a worker open in a second terminal:
 
 ```powershell
 venv\Scripts\python -m celery -A config worker -P solo -l INFO
@@ -31,7 +31,12 @@ needs Redis and PostgreSQL. On Linux, leave out `-P solo`.
 venv\Scripts\python -m aiosmtpd -n -l 127.0.0.1:2525
 ```
 
-In production also run `celery -A config beat`, which rechecks every domain's DNS each night.
+Scheduled campaigns need the timer too, in a third terminal. In production it also rechecks every
+domain's DNS each night. Run exactly one:
+
+```powershell
+venv\Scripts\python -m celery -A config beat -l INFO
+```
 
 Tests: `venv\Scripts\python manage.py test`
 
@@ -68,7 +73,19 @@ Tests: `venv\Scripts\python manage.py test`
 - Colours and the logo are read from the company's branding when the email is drawn, not saved in it.
 - `Draft(...).compile()` once per campaign, then `.fill(values, segments)` once per person.
 - `SITE_URL` goes into picture and countdown addresses, so it must be reachable from the internet.
-- `unsubscribe_url` leads to an example page until Phase 8.
+- `unsubscribe_url` leads to an example page in previews and test emails.
+
+## Campaigns
+
+- `campaigns/engine.py` sends them, and its first lines are the rules that stop anyone from getting
+  an email twice. Read them before changing it.
+- Each person is a `Recipient` row. A row found in `sending` after a crash becomes `unsure` and is
+  never sent again, because that email may have left.
+- `services.approve()` copies the design into the campaign. Later changes to the design do not
+  reach emails that were already approved.
+- A `SendError` kind decides what follows: go on, try this person later, wait, or pause.
+- `CAMPAIGN_LANES` (4) is how many workers one campaign may use at once. Run at least that many.
+- Speed is limited per campaign, per sending server, and per new domain (`sending/warmup.py`).
 
 ## Adding a page
 

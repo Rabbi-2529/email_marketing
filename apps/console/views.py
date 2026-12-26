@@ -7,7 +7,6 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.dateparse import parse_datetime
 from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 
@@ -20,6 +19,7 @@ from apps.billing.models import FEATURES, Package, Payment, Subscription, Subscr
 from apps.billing.usage import usage_table
 from apps.companies.models import Company
 from apps.core.cells import badge, day, link
+from apps.core.dates import parse_day
 from apps.core.tables import Column, TableView
 from apps.core.templatetags.ui import money
 from apps.core.tenancy import company_context
@@ -422,11 +422,3 @@ def calendar(request):
         for payment in payments
     ]
     return JsonResponse(events, safe=False)
-
-
-def parse_day(text):
-    try:
-        moment = parse_datetime(text or "")
-        return moment.date() if moment else date.fromisoformat(text or "")
-    except ValueError:
-        return None

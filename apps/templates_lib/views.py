@@ -62,7 +62,7 @@ def choose(request):
     return render(request, "emails/choose.html", {"kinds": kinds})
 
 
-def _page(html):
+def email_page(html):
     """An email shown on its own. It has no scripts, and this makes sure none can run."""
     response = HttpResponse(html)
     response["Content-Security-Policy"] = (
@@ -78,7 +78,9 @@ def starter_preview(request, kind):
         raise Http404
     subject, preheader, design = starter(kind)
     draft = Draft(request.company, design, subject, preheader)
-    return _page(draft.compile(preview=True, dark=False).fill(sample_values(request.company))[1])
+    return email_page(
+        draft.compile(preview=True, dark=False).fill(sample_values(request.company))[1]
+    )
 
 
 @require_GET
@@ -86,7 +88,9 @@ def starter_preview(request, kind):
 def email_preview(request, pk):
     email = get_object_or_404(EmailTemplate, pk=pk)
     draft = Draft(request.company, email.design, email.subject, email.preheader)
-    return _page(draft.compile(preview=True, dark=False).fill(sample_values(request.company))[1])
+    return email_page(
+        draft.compile(preview=True, dark=False).fill(sample_values(request.company))[1]
+    )
 
 
 def edit(request, pk):

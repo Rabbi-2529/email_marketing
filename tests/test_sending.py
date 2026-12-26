@@ -293,7 +293,7 @@ class DeliveryTests(SendingCase):
         self.assertEqual(kind("550 no"), "address")
         self.assertEqual(kind("451 busy"), "later")
         self.server.port = 1
-        self.assertEqual(kind(None), "server")
+        self.assertEqual(kind(None), "busy")
 
     def test_sender_addresses(self):
         form = {"name": "News", "local": "News.Team", "domain": self.things["domain"].pk}
@@ -356,7 +356,7 @@ class SesTests(SendingCase):
         message = mail.send_message(self.a, sender, content, kind="test")
         self.assertEqual((message.status, message.provider_id), ("sent", "id-1"))
         for code, kind in (
-            ("TooManyRequestsException", "later"),
+            ("TooManyRequestsException", "busy"),
             ("BadRequestException", "address"),
             ("AccountSuspendedException", "server"),
             ("MessageRejected", "server"),
