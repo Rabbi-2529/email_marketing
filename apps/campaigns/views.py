@@ -31,7 +31,7 @@ from apps.templates_lib.models import EmailTemplate
 from apps.templates_lib.services import Draft
 from apps.templates_lib.views import email_page
 
-from . import amazon, events, returns, services
+from . import amazon, engine, events, returns, services
 from .audience import names
 from .forms import CampaignForm, ScheduleForm
 from .links import find
@@ -53,7 +53,7 @@ class CampaignsView(TableView):
         return {"states": State.choices}
 
     def get_queryset(self):
-        rows = Campaign.objects.all()
+        rows = Campaign.objects.filter(is_auto=False)
         status = self.filter("status")
         return rows.filter(status=status) if status in State else rows
 
@@ -89,7 +89,9 @@ def campaign_form(request, pk=None):
     if not pk and request.GET.get("email", "").isdecimal():
         email = EmailTemplate.objects.filter(pk=request.GET["email"][:18]).first()
         first = {"email": email, "name": email.name} if email else {}
-    form = CampaignForm(request.POST or None, instance=campaign, initial=first)
+    form = CampaignForm(
+        request.POST or None, instance=campaign, initial=first, company=request.company
+    )
     if request.method == "POST" and form.is_valid():
         form.instance.by = form.instance.by or request.user
         if pk and not Campaign.objects.filter(pk=pk, status=State.DRAFT).exists():
@@ -135,6 +137,8 @@ def campaign_detail(request, pk):
             status__in=(Recipient.Status.FAILED, Recipient.Status.UNSURE)
         )[:8],
     }
+    if campaign.test_percent and campaign.started_at:
+        context["versions"] = services.test_result(campaign)
     if campaign.started_at:
         context["report"] = services.report(campaign)
     if campaign.status == State.DRAFT:
@@ -192,9 +196,12 @@ def campaign_preview(request, pk):
     source = campaign.email if campaign.status == State.DRAFT else campaign
     if source is None:
         raise Http404
-    draft = Draft(
-        request.company, source.design, source.subject, source.preheader, campaign.columns
-    )
+    if request.GET.get("version") == "b" and campaign.design_b:
+        draft = engine.version(request.company, campaign, "b")
+    else:
+        draft = Draft(
+            request.company, source.design, source.subject, source.preheader, campaign.columns
+        )
     compiled = draft.compile(preview=True, dark=False)
     return email_page(compiled.fill(services.sample(request.company, campaign))[1])
 
@@ -263,7 +270,7 @@ def calendar(request):
     span = (start, end)
     rows = Campaign.objects.filter(
         Q(started_at__date__range=span) | Q(started_at=None, send_at__date__range=span)
-    ).exclude(status=State.DRAFT)
+    ).exclude(Q(status=State.DRAFT) | Q(is_auto=True))
     events = [
         {
             "title": campaign.name,
@@ -281,7 +288,8 @@ def calendar(request):
 
 
 def _act(request, pk, action, done):
-    campaign = get_object_or_404(Campaign.objects.select_related("sender__domain__server"), pk=pk)
+    rows = Campaign.objects.filter(is_auto=False).select_related("sender__domain__server")
+    campaign = get_object_or_404(rows, pk=pk)
     try:
         action(campaign)
     except services.CampaignError as error:
@@ -338,7 +346,7 @@ def stop(request, pk):
 
 @require_POST
 def copy(request, pk):
-    campaign = get_object_or_404(Campaign, pk=pk)
+    campaign = get_object_or_404(Campaign, pk=pk, is_auto=False)
     if campaign.is_direct:
         return redirect(f"{reverse('campaigns:compose')}?again={pk}")
     made = services.copy(campaign, request.user)

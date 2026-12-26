@@ -17,13 +17,15 @@ def home(request):
         "role_help": ROLE_HELP[request.user.role],
         "report": report,
         "coming": Campaign.objects.filter(status=state.SCHEDULED).order_by("send_at")[:4],
-        "latest": Campaign.objects.exclude(started_at=None).order_by("-started_at")[:4],
+        "latest": Campaign.objects.filter(is_auto=False)
+        .exclude(started_at=None)
+        .order_by("-started_at")[:4],
     }
     if request.user.can("team.manage"):
         team = User.members.filter(is_active=True)
         look = get_branding(request.company)
         domains = Domain.objects.select_related("server")
-        sent = Campaign.objects.exclude(started_at=None).exists()
+        sent = Campaign.objects.filter(is_auto=False).exclude(started_at=None).exists()
         context["steps"] = [
             ("Choose your colours", "branding:edit", look.pk is not None),
             ("Add your logo", "branding:edit", bool(look.logo)),

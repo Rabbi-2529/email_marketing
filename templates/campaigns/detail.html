@@ -6,7 +6,7 @@
 <div class="page-head">
   <div><div class="title-line"><h1>{{ campaign }}</h1><span class="badge badge-{{ campaign.tone }}">{{ campaign.get_status_display }}</span></div>
   <p class="muted">{% if campaign.finished_at %}Finished {{ campaign.finished_at|date:"j M Y, g:i a" }}{% elif campaign.started_at %}Started {{ campaign.started_at|date:"j M Y, g:i a" }}{% elif campaign.status == "scheduled" %}Goes out {{ campaign.send_at|date:"l j M Y, g:i a" }}{% else %}Made {{ campaign.created_at|date:"j M Y" }}{% if campaign.by %} by {{ campaign.by }}{% endif %}{% endif %}</p></div>
-  <div class="page-actions">
+  {% if campaign.is_auto %}<div class="page-actions"><a class="btn" href="{% url 'automations:automations' %}">Automations</a><a class="btn" href="{% url 'campaigns:pdf' campaign.pk %}">{% icon "download" %}PDF</a></div>{% else %}<div class="page-actions">
     {% if campaign.status == "draft" and edits %}<a class="btn" href="{% url 'campaigns:edit' campaign.pk %}">Change</a><form method="post" action="{% url 'campaigns:delete' campaign.pk %}" data-confirm="Delete this draft?">{% csrf_token %}<button class="btn btn-bad">Delete</button></form>{% endif %}
     {% if sends %}{% if campaign.is_busy %}<form method="post" action="{% url 'campaigns:pause' campaign.pk %}">{% csrf_token %}<button class="btn">Pause</button></form>{% endif %}
     {% if campaign.status == "paused" %}<form method="post" action="{% url 'campaigns:resume' campaign.pk %}">{% csrf_token %}<button class="btn btn-main">Resume</button></form>{% endif %}
@@ -14,7 +14,7 @@
     {% if campaign.status == "scheduled" %}<form method="post" action="{% url 'campaigns:unschedule' campaign.pk %}">{% csrf_token %}<button class="btn">Back to draft</button></form>{% endif %}{% endif %}
     {% if campaign.started_at %}<a class="btn" href="{% url 'campaigns:pdf' campaign.pk %}">{% icon "download" %}PDF</a>{% endif %}
     {% if ended and edits %}<form method="post" action="{% url 'campaigns:copy' campaign.pk %}">{% csrf_token %}<button class="btn">{% if campaign.is_direct %}Send again{% else %}Copy{% endif %}</button></form>{% endif %}
-  </div>
+  </div>{% endif %}
 </div>
 <div class="split">
   <div class="stack">
@@ -41,11 +41,14 @@
         {% if campaign.track %}<p class="field-help">Some mail apps hide opens, so more people may have read it. Clicks are exact.</p>{% endif %}{% endif %}
       {% if counts.unsure %}<p class="field-help">Not sure: the server stopped or lost its connection at that moment. The email may have arrived, so it is not sent twice.</p>{% endif %}
       {% if problems and sees_people %}<div class="table-wrap"><table class="table"><thead><tr><th>Email</th><th>What happened</th></tr></thead><tbody>{% for person in problems %}<tr><td>{{ person.email }}</td><td>{{ person.error }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}</div>{% endif %}
+    {% if versions %}<div class="card"><h2>A/B test</h2><p class="muted">{% if campaign.winner %}Version {{ campaign.winner|upper }} won and went to everyone else.{% elif campaign.test_until %}The better one goes to the rest on {{ campaign.test_until|date:"j M, g:i a" }}.{% else %}Everyone gets one of the two.{% endif %}</p>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Version</th><th>Subject</th><th class="number">Sent</th><th class="number">{% if campaign.test_by == "clicked" %}Clicked{% else %}Opened{% endif %}</th></tr></thead><tbody>{% for one in versions %}<tr><td>{{ one.name }}{% if one.won %} <span class="badge badge-ok">Winner</span>{% endif %}</td><td>{{ one.subject }}</td><td class="number">{{ one.sent|limit }}</td><td class="number">{{ one.percent }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
     {% if report.sent and report.links %}<div class="card"><h2>Links</h2><div class="table-wrap"><table class="table"><thead><tr><th>Address</th><th class="number">People</th></tr></thead><tbody>{% for link in report.links %}<tr><td class="long">{{ link.url }}</td><td class="number">{{ link.people|limit }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
     <div class="card"><h2>Details</h2><ul class="facts">
       {% if not campaign.email.is_quick %}<li><span>Template</span><span>{{ campaign.email|default:"Removed" }}</span></li>{% endif %}
       <li><span>From</span><span>{{ campaign.sender|default:"Removed" }}</span></li>
       <li><span>To</span><span>{{ chosen.to|join:", "|default:"Nobody yet" }}</span></li>
+      {% if review and campaign.test_percent %}<li><span>A/B test</span><span>{{ campaign.subject_b|default:campaign.email_b }}</span></li>{% endif %}
       {% if chosen.without %}<li><span>Without</span><span>{{ chosen.without|join:", " }}</span></li>{% endif %}
       <li><span>Speed</span><span>{% if campaign.per_hour %}{{ campaign.per_hour|limit }} an hour{% else %}As fast as allowed{% endif %}</span></li>
       {% if campaign.approved_by %}<li><span>Approved by</span><span>{{ campaign.approved_by }}</span></li>{% endif %}</ul></div>

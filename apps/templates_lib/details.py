@@ -43,17 +43,25 @@ def values_for(contact, company, fields, unsubscribe_url):
     }
 
 
-def sample_values(company):
+EXAMPLES = {"cart_total": "৳ 1,250", "cart_items": "2 items", "cart_id": "A100"}
+
+
+def sample_values(company, columns=()):
     """An invented person, since people who may edit emails may not see real contacts."""
     examples = {"text": "Dhaka", "number": "25", "date": date.today().strftime("%d %b %Y")}
-    return {field.key: examples[field.kind] for field in active_fields()} | {
-        "first_name": "Nadia",
-        "last_name": "Ahmed",
-        "email": "nadia@example.com",
-        "phone": "01700000000",
-        "company": company.name,
-        "unsubscribe_url": f"{settings.SITE_URL}/unsubscribe/example/",
-    }
+    more = {name: EXAMPLES.get(name, f"({name.replace('_', ' ')})") for name in columns}
+    return (
+        {field.key: examples[field.kind] for field in active_fields()}
+        | more
+        | {
+            "first_name": "Nadia",
+            "last_name": "Ahmed",
+            "email": "nadia@example.com",
+            "phone": "01700000000",
+            "company": company.name,
+            "unsubscribe_url": f"{settings.SITE_URL}/unsubscribe/example/",
+        }
+    )
 
 
 def fill_html(html, values):

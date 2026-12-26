@@ -28,6 +28,7 @@
 {{ form.content }}{{ form.template }}{% for error in form.content.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
 <div data-own{% if template %} hidden{% endif %}><div class="pair">{% include "ui/field.html" with field=form.button %}{% include "ui/field.html" with field=form.link %}</div>{% include "ui/field.html" with field=form.address %}</div>
 
+{% if form.subject_b %}<details class="more"{% if form.subject_b.value or form.subject_b.errors %} open{% endif %}><summary>A/B test: try two subjects</summary>{% include "ui/field.html" with field=form.subject_b %}<div class="pair three">{% include "ui/field.html" with field=form.test_percent %}{% include "ui/field.html" with field=form.test_by %}{% include "ui/field.html" with field=form.test_hours %}</div></details>{% endif %}
 <div class="field"><div class="field-label" id="when-label">Schedule email <span class="needed">*</span></div><div class="choices" role="radiogroup" aria-labelledby="when-label">{% for value, label in form.fields.when.choices %}<label><input type="radio" name="when" value="{{ value }}"{% if form.when.value == value %} checked{% endif %}>{{ label }}</label>{% endfor %}</div></div>
 <div data-later>{% include "ui/field.html" with field=form.send_at %}</div>
 {% include "ui/field.html" with field=form.name %}

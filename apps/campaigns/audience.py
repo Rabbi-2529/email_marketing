@@ -61,6 +61,8 @@ def names(campaign):
     return {
         "to": ["The addresses you gave"]
         if campaign.is_direct
+        else ["People in the automation, as they get to this email"]
+        if campaign.is_auto
         else ["Everyone"]
         if campaign.everyone
         else of("lists", "segments"),  # fmt: skip

@@ -50,6 +50,9 @@ class Campaign(CompanyOwnedModel):
     # recipients from the start, and need not be contacts.
     is_direct = models.BooleanField(default=False)
     columns = models.JSONField(default=list)  # details from that file, as {{key}}
+    # The emails of one step of an automation. People are added to it as they get there, so it
+    # goes between "sent" and "sending" for as long as the automation lives.
+    is_auto = models.BooleanField(default=False)
     everyone = models.BooleanField(default=False)
     audience = models.JSONField(default=dict)  # ids: see audience.GROUPS
     per_hour = models.PositiveIntegerField(
@@ -71,6 +74,20 @@ class Campaign(CompanyOwnedModel):
     subject = models.CharField(max_length=200, blank=True)
     preheader = models.CharField(max_length=200, blank=True)
     design = models.JSONField(default=dict)
+
+    # An A/B test: a part of the people gets version A or B, and the better one goes to the rest.
+    subject_b = models.CharField("Second subject", max_length=200, blank=True)
+    email_b = models.ForeignKey(
+        EmailTemplate, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+        verbose_name="Second template",
+    )  # fmt: skip
+    design_b = models.JSONField(default=dict)
+    preheader_b = models.CharField(max_length=200, blank=True)
+    test_percent = models.PositiveSmallIntegerField(null=True)  # None: no test
+    test_by = models.CharField(max_length=10, default="opened")  # or clicked
+    test_hours = models.PositiveSmallIntegerField(default=4)
+    test_until = models.DateTimeField(null=True)
+    winner = models.CharField(max_length=1, blank=True)  # a or b
 
     status = models.CharField(max_length=10, choices=Status, default=Status.DRAFT)
     send_at = models.DateTimeField(null=True)
@@ -125,6 +142,8 @@ class Recipient(CompanyOwnedModel):
     contact = models.ForeignKey(Contact, on_delete=models.SET_NULL, null=True, related_name="+")
     email = models.EmailField()
     values = models.JSONField(null=True)  # details of someone who need not be a contact
+    turn = models.PositiveBigIntegerField(default=0)  # an automation may email someone again
+    variant = models.CharField(max_length=1, blank=True)  # a or b; empty: waits for the winner
     status = models.CharField(max_length=10, choices=Status, default=Status.WAITING)
     lane = models.PositiveSmallIntegerField(null=True)  # which worker holds it
     tries = models.PositiveSmallIntegerField(default=0)
@@ -144,7 +163,9 @@ class Recipient(CompanyOwnedModel):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["campaign", "email"], name="once_per_campaign")
+            models.UniqueConstraint(
+                fields=["campaign", "email", "turn"], name="once_per_campaign_turn"
+            )
         ]
         indexes = [
             models.Index(fields=["campaign", "status", "id"]),

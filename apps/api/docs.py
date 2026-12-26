@@ -10,8 +10,8 @@ from django.utils.safestring import mark_safe
 from drf_spectacular.generators import SchemaGenerator
 
 ROOT = "/api/v1/root/"
-ORDER = ("Emails", "Contacts", "Lists", "Tags", "Segments", "Designs", "Campaigns", "Webhooks",
-         "Account", "Packages", "Companies")  # fmt: skip
+ORDER = ("Emails", "Contacts", "Lists", "Tags", "Segments", "Designs", "Campaigns", "Automations",
+         "Webhooks", "Account", "Packages", "Companies")  # fmt: skip
 METHODS = ("get", "post", "put", "patch", "delete")
 
 

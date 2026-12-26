@@ -10,6 +10,7 @@ from django.utils import timezone
 from apps.accounts.models import LoginActivity
 from apps.accounts.permissions import Role
 from apps.api.models import ApiKey
+from apps.automations.services import make as make_automation
 from apps.billing.services import record_payment, set_end_date
 from apps.branding.models import Branding
 from apps.campaigns.models import Campaign
@@ -75,6 +76,11 @@ class AccessTests(PanelCase):
         if name.startswith("emails:"):
             own = {"emails:starter": "offer", "emails:countdown": "x"}
             return [own.get(name, self.email.pk)]
+        if name.startswith("automations:step_") and name != "automations:step_add":
+            return [self.step]
+        if name.startswith("automations:"):
+            more = ["wait"] if name.endswith("step_add") else []
+            return [self.automation.pk, *more]
         if name.startswith("campaigns:"):
             return [self.campaign.pk]
         if name.startswith("sending:"):
@@ -114,6 +120,8 @@ class AccessTests(PanelCase):
             )
             self.api_things = {"key": key, "hook": hook, "root": key}
             self.campaign = Campaign.objects.create(name="C", email=self.email)
+            self.automation = make_automation(self.a, "welcome", self.owner)
+            self.step = self.automation.steps.first().pk
         people = {"visitor": None, "root": self.root, **self.users}
         checked = 0
         for name, pattern in named_views():

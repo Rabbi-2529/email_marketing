@@ -1,0 +1,10 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}{{ automation }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ automation }}</h1><p class="muted">When it starts, and who the emails come from.</p></div></div>
+<div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}
+<div class="message" data-when-box="cart">Your shop has to tell us about carts and orders. The <a href="{% url 'api_pages:docs' %}#Automations">API guide</a> shows the two calls. In links to the cart you can use {% templatetag openvariable %}cart_id{% templatetag closevariable %}.</div>
+<div class="actions"><button class="btn btn-main">Save</button><a class="btn" href="{% url 'automations:automation' automation.pk %}">Cancel</a></div></form></div>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/automations.js' %}"></script>{% endblock %}

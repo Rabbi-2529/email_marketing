@@ -39,7 +39,7 @@
     return data;
   }
   const current = () => ({
-    design, dark,
+    design, dark, email: setup.email,
     name: root.querySelector("[name=name]").value,
     kind: root.querySelector("[name=kind]").value,
     subject: root.querySelector("[name=subject]").value,

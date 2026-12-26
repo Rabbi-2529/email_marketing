@@ -12,6 +12,7 @@ from apps.templates_lib.blocks import clean_link, clean_text
 from apps.templates_lib.models import EmailTemplate
 
 from . import compose
+from .forms import add_test_fields, clean_test
 
 # value: (label, icon)
 WAYS = {
@@ -100,8 +101,9 @@ class ComposeForm(forms.Form):
         required=False,
     )
 
-    def __init__(self, *args, earlier=None, **kwargs):
+    def __init__(self, *args, earlier=None, company=None, **kwargs):
         super().__init__(*args, **kwargs)
+        add_test_fields(self, company)
         self.earlier = earlier  # the campaign whose people get it again
         self.fields["sender"].queryset = Sender.objects.select_related("domain__server")
         self.fields["staff"].queryset = User.members.filter(is_active=True)
@@ -139,6 +141,7 @@ class ComposeForm(forms.Form):
                 self.add_error("address", "Enter your postal address. Inboxes expect one.")
         if not self.testing:
             self._people(data)
+            clean_test(self, data)
             if data.get("when") == "later":
                 if not data.get("send_at"):
                     if "send_at" not in self.errors:

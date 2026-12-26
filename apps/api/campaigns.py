@@ -130,7 +130,7 @@ class Campaigns(CompanyEndpoint):
     @extend_schema(operation_id="List campaigns", tags=["Campaigns"],
                    responses=CampaignShown(many=True), description="Newest first.")  # fmt: skip
     def get(self, request):
-        rows = Campaign.objects.select_related("sender")
+        rows = Campaign.objects.filter(is_auto=False).select_related("sender")
         return self.page(rows, lambda found: CampaignShown(found, many=True).data, True)
 
     @extend_schema(
@@ -174,10 +174,10 @@ class OneCampaign(Campaigns):
 
     @extend_schema(operation_id="See a campaign", tags=["Campaigns"], responses=CampaignShown)
     def get(self, request, pk):
-        return Response(CampaignShown(get_object_or_404(Campaign, pk=pk)).data)
+        return Response(CampaignShown(get_object_or_404(Campaign, is_auto=False, pk=pk)).data)
 
     def draft(self, pk):
-        campaign = get_object_or_404(Campaign, pk=pk)
+        campaign = get_object_or_404(Campaign, is_auto=False, pk=pk)
         if campaign.status != Campaign.Status.DRAFT:
             raise services.CampaignError("Only a draft can be changed or deleted.")
         return campaign
@@ -218,7 +218,7 @@ class SendCampaign(CompanyEndpoint):
     )  # fmt: skip
     @once
     def post(self, request, pk):
-        campaign = get_object_or_404(Campaign, pk=pk)
+        campaign = get_object_or_404(Campaign, is_auto=False, pk=pk)
         send_at = self.read(SendInput).get("send_at")
         if send_at and timezone.is_naive(send_at):
             send_at = timezone.make_aware(send_at)
@@ -243,7 +243,7 @@ class SteerCampaign(CompanyEndpoint):
         examples=[OpenApiExample("one", request_only=True, value={"action": "pause"})],
     )  # fmt: skip
     def post(self, request, pk):
-        campaign = get_object_or_404(Campaign, pk=pk)
+        campaign = get_object_or_404(Campaign, is_auto=False, pk=pk)
         action = self.read(SteerInput)["action"]
         if action in ("resume", "stop"):
             getattr(services, action)(self.company, campaign)
@@ -281,7 +281,7 @@ class CampaignStats(CompanyEndpoint):
                    description="Numbers of people. Opens are an estimate, since some mail apps "
                    "hide them.")  # fmt: skip
     def get(self, request, pk):
-        campaign = get_object_or_404(Campaign, pk=pk)
+        campaign = get_object_or_404(Campaign, is_auto=False, pk=pk)
         counts, found = services.counts(campaign), services.report(campaign)
         values = {**counts, **found, "status": campaign.status, "waiting": counts["left"]}
         return Response(Stats(values).data)

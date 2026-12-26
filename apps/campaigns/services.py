@@ -8,6 +8,7 @@ from django.db import transaction
 from django.db.models import Count, Exists, OuterRef, Q
 from django.utils import timezone
 
+from apps.billing.access import access_for
 from apps.billing.usage import room
 from apps.companies.models import Company
 from apps.contacts.models import Suppression
@@ -36,6 +37,13 @@ def _draft_of(company, campaign):
     )
 
 
+def _second_of(company, campaign):
+    """Version B of a test, as it is now. It takes from A whatever was not changed."""
+    email = campaign.email_b or campaign.email
+    subject = campaign.subject_b or (email.subject if campaign.email_b else campaign.email.subject)
+    return Draft(company, email.design, subject, email.preheader, campaign.columns)
+
+
 def sample(company, campaign):
     """An invented person, with the details the first one in the file has."""
     first = campaign.recipients.order_by("pk").first() if campaign.columns else None
@@ -58,6 +66,13 @@ def review(company, campaign):
         stops.append("Choose a template.")
     else:
         stops += [problem["text"] for problem in draft.problems]
+        if campaign.test_percent:
+            second = _second_of(company, campaign)
+            stops += [f"Version B: {problem['text']}" for problem in second.problems]
+            if not access_for(company).has("ab_testing"):
+                stops.append("Your package does not include A/B tests.")
+            if (second.subject, second.design) == (draft.subject, draft.design):
+                stops.append("Version A and B are the same. Change the subject or the template.")
     if campaign.sender is None:
         stops.append("Choose a From address.")
     else:
@@ -92,7 +107,10 @@ def approve(company, campaign, by, send_at=None):
     if found["stops"]:
         raise CampaignError(found["stops"][0])
     draft = _draft_of(company, campaign)
+    second = _second_of(company, campaign) if campaign.test_percent else None
     links = links_in(draft.compile()) if campaign.track else []
+    if second and campaign.track:
+        links = list(dict.fromkeys(links + links_in(second.compile())))
     with transaction.atomic():
         rows = Campaign.objects.filter(pk=campaign.pk, status=State.DRAFT)
         changed = rows.update(
@@ -100,6 +118,9 @@ def approve(company, campaign, by, send_at=None):
             preheader=draft.preheader,
             design=draft.design,
             links=links,
+            subject_b=second.subject if second else "",
+            preheader_b=second.preheader if second else "",
+            design_b=second.design if second else {},
             approved_by=by,
             send_at=send_at,
             **({"status": State.SCHEDULED} if send_at else {}),
@@ -163,6 +184,11 @@ def copy(campaign, by):
         audience=campaign.audience,
         per_hour=campaign.per_hour,
         track=campaign.track,
+        subject_b=campaign.subject_b,
+        email_b=campaign.email_b,
+        test_percent=campaign.test_percent,
+        test_by=campaign.test_by,
+        test_hours=campaign.test_hours,
         by=by,
     )
 
@@ -185,6 +211,21 @@ def counts(campaign):
 
 
 AFTERWARDS = ("opened", "clicked", "bounced", "complained", "unsubscribed")
+
+
+def test_result(campaign):
+    """Both versions of an A/B test, side by side."""
+    found = engine.shares(campaign)
+    return [
+        {
+            "name": variant.upper(),
+            "subject": campaign.subject_b if variant == "b" else campaign.subject,
+            "won": campaign.winner == variant,
+            "percent": f"{100 * numbers['share']:.1f}%",
+            **numbers,
+        }
+        for variant, numbers in found.items()
+    ]
 
 
 def report(campaign):

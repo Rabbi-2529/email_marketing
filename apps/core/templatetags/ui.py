@@ -47,6 +47,8 @@ ICONS = {
     "moon": '<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/>',
     "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/>',
     "logout": '<path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4M19 12H9"/>',
+    "bolt": '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+    "clock": '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.500l3 2"/>',
     "plus": '<path d="M12 5v14M5 12h14"/>',
     "check": '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
     "chevron": '<path d="M7 10l5 5 5-5"/>',

@@ -1,5 +1,7 @@
 """How much of each limit is used, and the one place that refuses to go over it."""
 
+from django.apps import apps
+
 from apps.accounts.models import User
 from apps.companies.models import Company
 from apps.contacts.models import Contact
@@ -14,6 +16,7 @@ COUNTERS = {
     "users": lambda: User.members.filter(is_active=True).count(),
     "contacts": lambda: Contact.objects.count(),
     "domains": lambda: Domain.objects.count(),
+    "automations": lambda: apps.get_model("automations", "Automation").objects.count(),
     "emails": lambda: (
         MonthlyEmails.objects.filter(month=MonthlyEmails.this_month())
         .values_list("count", flat=True)

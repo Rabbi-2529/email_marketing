@@ -20,7 +20,7 @@ from email.errors import MessageError
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import Count, F, Q
 from django.utils import timezone
 
 from apps.billing.access import forget_access
@@ -97,9 +97,63 @@ def _list_batch(campaign, audience):
         Campaign.objects.filter(pk=fresh.pk).update(cursor=rows[-1][0], updated_at=timezone.now())
         return True
     Campaign.objects.filter(pk=fresh.pk).update(
-        status=State.SENDING, total=fresh.recipients.count(), started_at=timezone.now()
-    )
+        status=State.SENDING, total=fresh.recipients.count(), started_at=timezone.now(),
+        test_until=split_test(fresh),
+    )  # fmt: skip
     return False
+
+
+def add_people(campaign, rows):
+    """More people for one step of an automation. Call inside a transaction."""
+    fresh = Campaign.objects.select_for_update().get(pk=campaign.pk)
+    before = fresh.recipients.count()
+    Recipient.objects.bulk_create(rows, ignore_conflicts=True)
+    after = fresh.recipients.count()
+    if after == before:
+        return
+    changes = {"total": after, "updated_at": timezone.now()}
+    if fresh.status == State.SENT:
+        changes["status"] = State.SENDING
+    Campaign.objects.filter(pk=fresh.pk).update(**changes)
+    transaction.on_commit(lambda: start_lanes(fresh))
+
+
+# --- A/B tests: some people get version A or B first, the rest get the better one
+
+
+def split_test(campaign):
+    """Pick at random who gets A and who gets B. Returns when the winner is chosen."""
+    if not campaign.test_percent:
+        return None
+    people = campaign.recipients.filter(status=Status.WAITING)
+    total = people.count()
+    size = min(max(total * campaign.test_percent // 100, 2), total)
+    chosen = list(people.order_by("?").values_list("pk", flat=True)[:size])
+    for number, variant in enumerate("ab"):
+        mine = chosen[number::2]
+        for start in range(0, len(mine), 900):
+            campaign.recipients.filter(pk__in=mine[start : start + 900]).update(variant=variant)
+    return timezone.now() + timedelta(hours=campaign.test_hours) if size < total else None
+
+
+def shares(campaign):
+    """What each version did: {"a": {"sent", "did", "share"}, "b": ...}."""
+    found = {}
+    for variant in "ab":
+        numbers = campaign.recipients.filter(
+            variant=variant, status=Status.SENT, bounced_at=None
+        ).aggregate(sent=Count("pk"), did=Count(f"{campaign.test_by}_at"))
+        numbers["share"] = numbers["did"] / numbers["sent"] if numbers["sent"] else 0
+        found[variant] = numbers
+    return found
+
+
+def _choose_winner(campaign):
+    """With equal results the first version wins."""
+    found = shares(campaign)
+    winner = "b" if found["b"]["share"] > found["a"]["share"] else "a"
+    campaign.recipients.filter(variant="", status=Status.WAITING).update(variant=winner)
+    Campaign.objects.filter(pk=campaign.pk).update(winner=winner, note="")
 
 
 # --- 2. Lanes ---------------------------------------------------------------
@@ -218,7 +272,15 @@ def _claim(company, lane):
                                "a bigger package.")  # fmt: skip
     size = min(n for n in (size, today, allowed) if n is not None)
 
+    held = None  # until when most people wait for the result of an A/B test
+    if campaign.test_until and not campaign.winner:
+        if campaign.test_until <= now:
+            _choose_winner(campaign)
+        else:
+            held = campaign.test_until
     waiting = campaign.recipients.filter(status=Status.WAITING)
+    if held:
+        waiting = waiting.exclude(variant="")
     ready = waiting.filter(Q(retry_at=None) | Q(retry_at__lte=now)).order_by("pk")
     rows = list(ready.select_related("contact")[:size])
     if not rows:
@@ -226,6 +288,11 @@ def _claim(company, lane):
         if later:
             _note(campaign, "Almost done. Some inboxes asked us to try again later.")
             return _seconds(later - now)
+        if held:
+            at = timezone.localtime(held)
+            _note(campaign, f"The test is running. The better version goes out at {at:%H:%M}, "
+                            f"{at:%d %b}.")  # fmt: skip
+            return _seconds(held - now)
         if campaign.recipients.filter(status__in=Recipient.OPEN).exists():
             return 10  # other lanes are finishing
         Campaign.objects.filter(pk=campaign.pk).update(status=State.SENT, finished_at=now, note="")
@@ -300,23 +367,34 @@ def _return_unsent(lane):
 # --- 4. Sending it ----------------------------------------------------------
 
 
+def version(company, campaign, variant="a"):
+    """The approved email. Version B may differ in its subject, its design, or both."""
+    subject, preheader, design = campaign.subject, campaign.preheader, campaign.design
+    if variant == "b":
+        subject = campaign.subject_b or subject
+        if campaign.design_b:
+            preheader, design = campaign.preheader_b, campaign.design_b
+    return Draft(company, design, subject, preheader, campaign.columns)
+
+
 class Writer:
     """Makes each person's email. The design is drawn once per batch."""
 
     def __init__(self, company, batch):
         campaign = batch.campaign
         self.company, self.sender = company, batch.sender
-        draft = Draft(
-            company, campaign.design, campaign.subject, campaign.preheader, campaign.columns
-        )
-        self.compiled = draft.compile()
-        if campaign.track:
-            add_tracking(self.compiled, campaign.links)
+        self.versions = {}
+        for variant in {row.variant or "a" for row in batch.rows}:
+            compiled = version(company, campaign, variant).compile()
+            if campaign.track:
+                add_tracking(compiled, campaign.links)
+            self.versions[variant] = compiled
         self.fields = list(active_fields())
         contacts = [r.contact_id for r in batch.rows if r.contact_id]
         self.segments = {
             part[0]: self._members(part[0], contacts)
-            for part in self.compiled.parts
+            for compiled in self.versions.values()
+            for part in compiled.parts
             if part[0] is not None
         }
 
@@ -334,7 +412,7 @@ class Writer:
         values = row.details(self.company, self.fields, unsubscribe_url(code))
         values["_code"] = code
         mine = {pk for pk, members in self.segments.items() if row.contact_id in members}
-        subject, html, text = self.compiled.fill(values, mine)
+        subject, html, text = self.versions[row.variant or "a"].fill(values, mine)
         email = Email(row.email, subject, text, html, unsubscribe_headers(code), ref=code)
         return raw_for(email, self.sender)
 
@@ -358,7 +436,8 @@ def _send(company, lane, batch):
                     if not _still_ours(lane):
                         break
                 refusal = (
-                    "The contact was deleted." if row.contact is None and row.values is None
+                    "The contact was deleted."
+                    if row.contact is None and (row.values is None or campaign.is_auto)
                     else "On your blocked list." if row.email in blocked
                     else ""
                 )  # fmt: skip

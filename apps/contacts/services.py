@@ -37,10 +37,14 @@ def save_contact(company, contact, *, lists=None, tags=None):
     return contact
 
 
-def join(model, contact_ids, group_ids):
+def join(model, contact_ids, group_ids, is_import=False):
     """Put contacts in lists or tags. Those already there are left alone."""
     model.objects.bulk_create(
-        [model(contact_id=c, group_id=g) for g in group_ids for c in contact_ids],
+        [
+            model(contact_id=c, group_id=g, is_import=is_import)
+            for g in group_ids
+            for c in contact_ids
+        ],
         ignore_conflicts=True,
         batch_size=2000,
     )

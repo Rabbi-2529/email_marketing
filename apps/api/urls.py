@@ -4,7 +4,7 @@ from django.urls import path
 
 from apps.console import api as root
 
-from . import account, audience, campaigns, sending
+from . import account, audience, campaigns, events, sending
 from .base import api
 
 app_name = "api"
@@ -36,6 +36,7 @@ urlpatterns = [
     end("campaigns/<int:pk>/send", campaigns.SendCampaign, "campaign_send"),
     end("campaigns/<int:pk>/action", campaigns.SteerCampaign, "campaign_action"),
     end("campaigns/<int:pk>/stats", campaigns.CampaignStats, "campaign_stats"),
+    end("events", events.Events, "events"),
     end("usage", account.Usage, "usage"),
     end("senders", account.Senders, "senders"),
     end("webhooks", account.Webhooks, "webhooks"),

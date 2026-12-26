@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "apps.templates_lib",
     "apps.webhooks",
     "apps.campaigns",
+    "apps.automations",
     "apps.reports",
     "apps.api",
     "apps.dashboard",
@@ -154,6 +155,8 @@ CELERY_TASK_ROUTES = {"apps.api.*": {"queue": "quick"}, "apps.webhooks.*": {"que
 CELERY_BEAT_SCHEDULE = {
     # Starts campaigns that are due, and picks up those a restart left behind.
     "campaigns": {"task": "apps.campaigns.tasks.wake_campaigns", "schedule": 60},
+    # Moves people through automations, and lets new ones in.
+    "automations": {"task": "apps.automations.tasks.wake_automations", "schedule": 60},
     "single-emails": {"task": "apps.api.tasks.wake_messages", "schedule": 60},
     "webhooks": {"task": "apps.webhooks.tasks.wake_webhooks", "schedule": 60},
     "clean-up": {"task": "apps.webhooks.tasks.clean_webhooks", "schedule": crontab(hour=4)},

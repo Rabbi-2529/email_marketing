@@ -1,0 +1,12 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}Automations{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Automations</h1><p class="muted">Emails that go out by themselves when something happens.</p></div>{% if left != 0 %}<a class="btn btn-main" href="{% url 'automations:add' %}">{% icon "plus" %}New automation</a>{% endif %}</div>
+{% if left == 0 %}<div class="message message-warning">{% if rows %}You use all automations of your package.{% else %}Your package has no automations.{% endif %} Ask for a bigger package to add one.</div>{% endif %}
+{% if rows %}<div class="autos">{% for one in rows %}<a class="card auto" href="{% url 'automations:automation' one.pk %}">
+  <div class="title-line"><h2>{{ one }}</h2><span class="badge {% if one.is_on %}badge-ok{% else %}badge-plain{% endif %}">{% if one.is_on %}On{% else %}Off{% endif %}</span></div>
+  <p class="muted">{{ one.get_trigger_display }}{% if one.trigger == "list" and one.group %}: {{ one.group }}{% elif one.trigger == "tag" and one.tag %}: {{ one.tag }}{% elif one.trigger == "event" %}: {{ one.event }}{% endif %}</p>
+  <div class="figures"><div class="figure"><strong>{{ one.active|limit }}</strong>On the way</div><div class="figure"><strong>{{ one.done|limit }}</strong>Finished</div></div></a>{% endfor %}</div>
+{% elif left != 0 %}<div class="card"><h2>Let the first one work for you</h2><p>Welcome new people, wish them a happy birthday, or remind them of a cart they left. You write the emails once.</p><div class="actions"><a class="btn btn-main" href="{% url 'automations:add' %}">Choose one to start with</a></div></div>{% endif %}
+{% endblock %}

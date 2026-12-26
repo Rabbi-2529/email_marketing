@@ -14,7 +14,7 @@ from apps.sending.mail import CannotSend, Email, send_message
 from apps.sending.models import Message
 from apps.templates_lib.details import available, sample_values
 from apps.templates_lib.models import EmailKind, EmailTemplate
-from apps.templates_lib.services import Draft
+from apps.templates_lib.services import Draft, last_address
 
 from . import compose, services
 from .compose_form import WAYS, ComposeForm
@@ -31,6 +31,7 @@ def page(request):
         request.POST or None,
         request.FILES or None,
         earlier=earlier,
+        company=request.company,
         initial=_start(request, earlier),
     )
     if request.method == "POST":
@@ -83,8 +84,8 @@ def _errors(form):
 
 def _start(request, earlier):
     """What the page shows first: the last sender and address, or an earlier email."""
-    first = {"way": "typed", "look": "designed", "when": "now", "address": _last_address()}
-    last = earlier or Campaign.objects.exclude(sender=None).first()
+    first = {"way": "typed", "look": "designed", "when": "now", "address": last_address()}
+    last = earlier or Campaign.objects.filter(is_auto=False).exclude(sender=None).first()
     if last:
         first["sender"] = last.sender_id
     if earlier:
@@ -93,6 +94,10 @@ def _start(request, earlier):
         first |= found or {"template": earlier.email_id}
         first |= {
             "name": earlier.name,
+            "subject_b": earlier.subject_b,
+            "test_percent": earlier.test_percent or 20,
+            "test_by": earlier.test_by,
+            "test_hours": earlier.test_hours,
             "subject": email.subject if email else earlier.subject,
         }
     chosen = request.GET.get("template", "")
@@ -103,14 +108,6 @@ def _start(request, earlier):
     if request.GET.get("group", "").isdecimal():
         first |= {"way": "group", "groups": [f"list:{request.GET['group'][:18]}"]}
     return first
-
-
-def _last_address():
-    for email in EmailTemplate.objects.order_by("-updated_at")[:20]:
-        for block in email.design.get("blocks", []):
-            if block["type"] == "footer" and block.get("address"):
-                return block["address"]
-    return ""
 
 
 def _design(form):
@@ -147,6 +144,10 @@ def _send(request, form):
             campaign.everyone, campaign.audience = form.audience()
         else:
             campaign.is_direct, campaign.columns = True, people.columns
+        if data.get("subject_b"):
+            campaign.subject_b = data["subject_b"]
+            campaign.test_percent = data["test_percent"]
+            campaign.test_by, campaign.test_hours = data["test_by"], data["test_hours"]
         campaign.save()
         if people is not None:
             blocked = compose.put_on_list(campaign, people)

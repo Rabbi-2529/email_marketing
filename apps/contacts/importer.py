@@ -139,10 +139,12 @@ def _save_batch(company, job, done, batch, fields, seen):
         )
 
     ids = list(Contact.objects.filter(email__in=people).values_list("pk", flat=True))
-    join(ListMember, ids, ImportList.objects.filter(job=job).values_list("group_id", flat=True))
+    join(
+        ListMember, ids, ImportList.objects.filter(job=job).values_list("group_id", flat=True), True
+    )
     if job.tag_name:
         tag, _ = Tag.objects.get_or_create(name=job.tag_name)
-        join(TagMember, ids, [tag.pk])
+        join(TagMember, ids, [tag.pk], is_import=True)
 
     blocked = Suppression.objects.filter(email__in=people).values_list("email", "reason")
     for email, reason in blocked:

@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}New automation{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>What should happen by itself?</h1><p class="muted">Each one comes with its emails written. Nothing is sent before you turn it on.</p></div></div>
+<div class="autos">{% for key, one in recipes %}<form method="post">{% csrf_token %}<input type="hidden" name="recipe" value="{{ key }}"><button class="card auto recipe"><span class="recipe-icon">{% icon one.icon %}</span><strong>{% if key == "blank" %}Start from nothing{% else %}{{ one.name }}{% endif %}</strong><span class="muted">{{ one.help }}</span></button></form>{% endfor %}</div>
+{% endblock %}

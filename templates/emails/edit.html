@@ -4,7 +4,7 @@
 {% block content %}
 <div class="builder" data-builder data-csrf="{{ csrf_token }}">
   <div class="builder-head">
-    <a class="btn" href="{% url 'emails:emails' %}">Back</a>
+    <a class="btn" href="{% if step %}{% url 'automations:automation' step.automation_id %}{% else %}{% url 'emails:emails' %}{% endif %}">Back</a>
     <input class="builder-name" name="name" value="{{ email.name }}" maxlength="100" aria-label="Name of the template">
     <div class="page-actions"><span class="muted" data-state aria-live="polite"></span><button class="btn" type="button" data-open-test>{% icon "send" %}Send test</button><button class="btn btn-main" type="button" data-save>Save</button></div>
   </div>

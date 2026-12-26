@@ -31,6 +31,7 @@ class EmailTemplate(CompanyOwnedModel):
     revision = models.PositiveIntegerField(default=1)
     # Written on the Send Email page for one sending, so it stays out of the list of designs.
     is_quick = models.BooleanField(default=False)
+    columns = models.JSONField(default=list)  # more details it may use, from an automation
     by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
     )

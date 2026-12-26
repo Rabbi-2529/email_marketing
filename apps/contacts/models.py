@@ -103,6 +103,7 @@ class Tag(NamedModel):
 
 class ListMember(CompanyOwnedModel):
     contact = models.ForeignKey(Contact, on_delete=models.CASCADE, related_name="memberships")
+    is_import = models.BooleanField(default=False)  # came with a file
     group = models.ForeignKey(ContactList, on_delete=models.CASCADE, related_name="members")
 
     class Meta:
@@ -114,6 +115,7 @@ class ListMember(CompanyOwnedModel):
 
 class TagMember(CompanyOwnedModel):
     contact = models.ForeignKey(Contact, on_delete=models.CASCADE, related_name="taggings")
+    is_import = models.BooleanField(default=False)  # came with a file
     group = models.ForeignKey(Tag, on_delete=models.CASCADE, related_name="members")
 
     class Meta:

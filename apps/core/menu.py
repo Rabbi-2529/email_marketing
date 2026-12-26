@@ -40,6 +40,7 @@ COMPANY_MENU = [
             Entry("Extra Fields", "contacts:fields", "fields", "contacts.edit"),
         ],
     ),
+    ("", "", [Entry("Automations", "automations:automations", "bolt", "automations.edit")]),
     ("", "", [Entry("Reports", "reports:report", "chart", "reports.view")]),
     ("", "", [Entry("Developer API", "api_pages:home", "key", "api.manage")]),
     (

@@ -95,6 +95,22 @@ Tests: `venv\Scripts\python manage.py test`
   to the contacts. The columns of a Dynamic Email file are kept per person in `Recipient.values`.
 - What is written there is stored as an `EmailTemplate` with `is_quick`, hidden from Templates.
 
+## Automations and A/B tests
+
+- `apps/automations`: an `Automation` has a trigger and `Step`s; a `Journey` is one person going
+  through it. `engine.run()` works once a minute (the timer) and moves everyone who is due.
+- An email step sends nothing itself. It adds the person to a hidden campaign (`is_auto`), so
+  limits, speed, tracking, unsubscribes and the brake are those of `campaigns/engine.py`.
+- `Recipient.turn` lets the same person get the same email for the next birthday or cart, and still
+  never twice for one.
+- Carts and own events come in through `POST /api/v1/events`: `cart_updated` starts the wait again,
+  `order_placed` ends it.
+- Steps can only change while the automation is off. Changed emails go out after "Use the new
+  version".
+- New ready-made automations go in `recipes.py`.
+- An A/B test is part of a campaign: `engine.split_test` picks the test group, and
+  `_choose_winner` gives the rest the better version.
+
 ## Tracking and returned emails
 
 - `/c/` counts a click and goes on to the real page, `/o/` is the invisible picture, `/u/` is the

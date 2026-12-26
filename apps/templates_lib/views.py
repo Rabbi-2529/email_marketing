@@ -87,10 +87,9 @@ def starter_preview(request, kind):
 @xframe_options_sameorigin
 def email_preview(request, pk):
     email = get_object_or_404(EmailTemplate, pk=pk)
-    draft = Draft(request.company, email.design, email.subject, email.preheader)
-    return email_page(
-        draft.compile(preview=True, dark=False).fill(sample_values(request.company))[1]
-    )
+    draft = Draft(request.company, email.design, email.subject, email.preheader, email.columns)
+    values = sample_values(request.company, email.columns)
+    return email_page(draft.compile(preview=True, dark=False).fill(values)[1])
 
 
 def edit(request, pk):
@@ -100,7 +99,8 @@ def edit(request, pk):
         **schema(),
         "design": email.design,
         "revision": email.revision,
-        "details": available(),
+        "email": email.pk,
+        "details": {**available(), **{c: c.replace("_", " ").capitalize() for c in email.columns}},
         "segments": list(Segment.objects.values_list("pk", "name")),
         "saved": [[s.pk, s.name, s.block] for s in SavedBlock.objects.all()],
         "pictures": {p.pk: p.url for p in pictures},
@@ -118,6 +118,7 @@ def edit(request, pk):
         "setup": setup,
         "kinds": EmailKind.choices,
         "senders": Sender.objects.select_related("domain__server"),
+        "step": getattr(email, "step", None),
         "own_address_only": not request.user.can("campaigns.send"),
     }
     return render(request, "emails/edit.html", context)
@@ -144,7 +145,10 @@ def _draft(request):
     if not isinstance(data, dict):
         raise DesignError("The email could not be read.")
     design, subject, preheader = data.get("design"), data.get("subject"), data.get("preheader")
-    return data, Draft(request.company, design, subject, preheader)
+    known = data.get("email")
+    email = EmailTemplate.objects.filter(pk=known).first() if type(known) is int else None
+    data["columns"] = email.columns if email else []
+    return data, Draft(request.company, design, subject, preheader, data["columns"])
 
 
 def _refuse(error, status=400):
@@ -157,7 +161,7 @@ def preview(request):
         data, draft = _draft(request)
     except DesignError as error:
         return _refuse(error)
-    values = sample_values(request.company)
+    values = sample_values(request.company, data["columns"])
     compiled = draft.compile(preview=True, dark=data.get("dark") is True)
     subject, html, _ = compiled.fill(values)
     problems = draft.problems
@@ -217,7 +221,7 @@ def send_test(request):
         return _refuse("You can send tests to your own address only.")
     if not draft.subject:
         return _refuse("Write a subject first.")
-    subject, html, text = draft.compile().fill(sample_values(request.company))
+    subject, html, text = draft.compile().fill(sample_values(request.company, data["columns"]))
     try:
         message = send_message(
             request.company,

@@ -4,7 +4,17 @@ from apps.billing.access import access_for
 from apps.branding.services import get_branding
 
 from .blocks import Cleaner, clean_subject
+from .models import EmailTemplate
 from .render import CLIPPED_AT, Look, compile_email
+
+
+def last_address():
+    """The postal address this company used last, so nobody types it twice."""
+    for email in EmailTemplate.objects.order_by("-updated_at")[:20]:
+        for block in email.design.get("blocks", []):
+            if block["type"] == "footer" and block.get("address"):
+                return block["address"]
+    return ""
 
 
 class Draft:

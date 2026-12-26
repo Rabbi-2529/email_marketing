@@ -13,6 +13,7 @@ from apps.accounts.models import User
 from apps.api import docs, keys, messages
 from apps.api.models import SCOPES, ApiKey, RootKey, SavedAnswer
 from apps.api.tasks import clean_answers, wake_messages
+from apps.automations.models import Automation, Journey, Step
 from apps.billing.services import set_end_date, set_suspended
 from apps.billing.usage import used
 from apps.campaigns import returns
@@ -597,3 +598,26 @@ class PanelTests(ApiCase):
             notice = Notice.objects.get()
         self.assertEqual((notice.kind, notice.data["message"]["reference"]), ("delivered", "A-7"))
         self.assertIsNotNone(notice.sent_at)
+
+
+class EventTests(ApiCase):
+    def test_a_shop_reports_a_cart(self):
+        with self.inside():
+            automation = Automation.objects.create(
+                name="Cart", trigger="cart", columns=["cart_total"], is_on=True
+            )
+            Step.objects.create(automation=automation, place=1, kind="wait", minutes=60)
+        cart = {"event": "cart_updated", "email": "New@x.test", "first_name": "Nadia",
+                "details": {"cart_total": "900", "other": "x"}}  # fmt: skip
+        answer = self.call("POST", "events", cart)
+        self.assertEqual((answer.status_code, answer.json()["automations"]), (202, 1))
+        with self.inside():
+            journey = Journey.objects.get()
+            self.assertEqual(journey.values, {"cart_total": "900"})
+            self.assertEqual((journey.contact.email, journey.contact.source), ("new@x.test", "api"))
+        for wrong in ({**cart, "event": "Bad name"}, {**cart, "email": "x"}, {"event": "x"}):
+            self.assertEqual(self.call("POST", "events", wrong).status_code, 400)
+        other = self.call("POST", "events", cart, key=self.new_key(self.b))
+        self.assertEqual(other.json()["automations"], 0)
+        reader = self.new_key(self.a, ["contacts.read"])
+        self.assertEqual(self.call("POST", "events", cart, key=reader).status_code, 403)
