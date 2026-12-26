@@ -1,0 +1,5 @@
+{% if access.state == "trial" and access.days_left is not None %}<div class="message notice"><span>Free trial: {{ access.days_left }} day{{ access.days_left|pluralize }} left.</span>{% if request.user.role == "owner" %}<a href="{% url 'billing:home' %}">See your package</a>{% endif %}</div>
+{% elif access.state == "active" and access.days_left is not None and access.days_left <= 7 %}<div class="message message-warning notice"><span>Your package ends in {{ access.days_left }} day{{ access.days_left|pluralize }}.</span>{% if request.user.role == "owner" %}<a href="{% url 'billing:home' %}">See your package</a>{% endif %}</div>
+{% elif access.state == "grace" %}<div class="message message-warning notice"><span>Payment is due. Without it, this panel becomes read-only in {{ access.grace_days_left }} day{{ access.grace_days_left|pluralize }}.</span></div>
+{% elif access.state == "expired" or access.state == "none" %}<div class="message message-error notice"><span>{% if access.state == "none" %}Your company has no package yet.{% else %}Your package has ended.{% endif %} You can look at everything, but not change or send.</span></div>
+{% endif %}

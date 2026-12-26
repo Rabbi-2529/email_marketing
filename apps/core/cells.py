@@ -1,0 +1,25 @@
+"""Pieces shown inside table cells."""
+
+from django.utils import timezone
+from django.utils.formats import date_format
+from django.utils.html import format_html
+
+
+def when(moment):
+    return date_format(timezone.localtime(moment), "j M Y, g:i a") if moment else "Never"
+
+
+def day(value, empty=""):
+    return date_format(value, "j M Y") if value else empty
+
+
+def badge(text, tone):
+    return format_html('<span class="badge badge-{}">{}</span>', tone, text)
+
+
+def link(text, url):
+    return format_html('<a class="cell-link" href="{}">{}</a>', url, text)
+
+
+def edit_button(url):
+    return format_html('<a class="btn btn-small" href="{}">Edit</a>', url)

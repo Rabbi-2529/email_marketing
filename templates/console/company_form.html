@@ -1,0 +1,8 @@
+{% extends "layouts/panel.html" %}
+{% block title %}Add company{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Add company</h1></div>
+{% if not has_packages %}<div class="message message-warning notice"><span>You need a package before you can add a company.</span><a href="{% url 'console:package_add' %}">Add a package</a></div>{% endif %}
+<div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}
+  <div class="actions"><button class="btn btn-main">Create and invite the owner</button><a class="btn" href="{% url 'console:companies' %}">Cancel</a></div></form></div>
+{% endblock %}

@@ -1,17 +1,17 @@
 {% extends "layouts/panel.html" %}
+{% load ui %}
 {% block title %}Overview{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Overview</h1></div>
-<div class="card">
-  <div class="figures">
-    <div class="figure"><strong>{{ totals.all }}</strong>Companies</div>
-    <div class="figure"><strong>{{ totals.active }}</strong>Active</div>
-    <div class="figure"><strong>{{ user_total }}</strong>Company users</div>
+<div class="page-head"><h1>Overview</h1><div class="page-actions"><a class="btn btn-main" href="{% if has_packages %}{% url 'console:company_add' %}{% else %}{% url 'console:package_add' %}{% endif %}">{% icon "plus" %}{% if has_packages %}Add company{% else %}Add your first package{% endif %}</a></div></div>
+<div class="split">
+  <div class="card"><h2>Ending in the next 14 days</h2>
+    <div class="table-wrap"><table class="table"><tbody>
+    {% for company in ending %}<tr><td><a class="cell-link" href="{% url 'console:company' company.pk %}">{{ company }}</a><span class="sub">{{ company.package_name }}{% if company.is_trial %} trial{% endif %}</span></td><td>{{ company.ends_on|date:"j M Y" }}</td><td class="number"><a class="btn btn-small" href="{% url 'console:add_payment' company.pk %}">Record payment</a></td></tr>
+    {% empty %}<tr><td class="muted">Nothing ends soon.</td></tr>{% endfor %}</tbody></table></div>
   </div>
-  <div class="table-wrap"><table class="table">
-    <thead><tr><th>Newest companies</th><th>Users</th><th>Joined</th><th>Status</th></tr></thead>
-    <tbody>{% for company in companies %}<tr><td><strong>{{ company }}</strong></td><td>{{ company.user_count }}</td><td>{{ company.created_at|date:"j M Y" }}</td><td>{% if company.is_active %}<span class="badge badge-ok">Active</span>{% else %}<span class="badge badge-bad">Inactive</span>{% endif %}</td></tr>
-    {% empty %}<tr><td colspan="4" class="muted">No companies yet.</td></tr>{% endfor %}</tbody>
-  </table></div>
+  <div class="stack">
+    <div class="card"><h2>Received in {{ month|date:"F" }}</h2><p class="price">{{ income|money }}</p></div>
+    <div class="card"><h2>{{ total }} compan{{ total|pluralize:"y,ies" }}</h2><ul class="facts">{% for state, tone, count in states %}<li><span class="badge badge-{{ tone }}">{{ state.label }}</span><span>{{ count }}</span></li>{% endfor %}</ul></div>
+  </div>
 </div>
 {% endblock %}

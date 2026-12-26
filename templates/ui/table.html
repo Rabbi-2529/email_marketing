@@ -1,6 +1,4 @@
 <p class="message message-error" data-table-error hidden>The list could not be loaded. Reload the page to try again.</p>
-<div class="card">
-  <table class="table" data-table data-empty="{{ empty }}">
-    <thead><tr>{% for column in columns %}<th{% if column.order_by %} data-sort{% endif %}>{% if column.label %}{{ column.label }}{% else %}<span class="sr-only">Actions</span>{% endif %}</th>{% endfor %}</tr></thead>
-  </table>
-</div>
+<table class="table" data-table data-empty="{{ empty }}" data-search="{{ search|default:'Search' }}">
+  <thead><tr>{% for column in columns %}<th{% if column.order_by %} data-sort{% endif %}>{% if column.label %}{{ column.label }}{% else %}<span class="sr-only">Actions</span>{% endif %}</th>{% endfor %}</tr></thead>
+</table>

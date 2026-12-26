@@ -1,0 +1,18 @@
+{% extends "layouts/panel.html" %}
+{% block title %}{% if package %}{{ package }}{% else %}Add package{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if package %}{{ package }}{% else %}Add package{% endif %}</h1></div>
+{% if count %}<div class="message">{{ count }} compan{{ count|pluralize:"y has,ies have" }} this package. They keep their present limits until their next payment.</div>{% endif %}
+<form class="card" method="post" novalidate>
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<div class="message message-error" role="alert">{{ error }}</div>{% endfor %}
+  <div class="pair">{% for field in form.main_fields %}{% include "ui/field.html" %}{% endfor %}</div>
+  <div class="pair">{% for field in form.price_fields %}{% include "ui/field.html" %}{% endfor %}</div>
+  <h2 class="section-title">Limits</h2>
+  <p class="muted">Leave a box empty for unlimited.</p>
+  <div class="pair spaced">{% for field in form.limit_fields %}{% include "ui/field.html" %}{% endfor %}</div>
+  <h2 class="section-title">Included</h2>
+  <div class="checks">{% for field in form.feature_fields %}{% include "ui/field.html" %}{% endfor %}</div>
+  <div class="actions"><button class="btn btn-main">Save package</button><a class="btn" href="{% url 'console:packages' %}">Cancel</a></div>
+</form>
+{% endblock %}

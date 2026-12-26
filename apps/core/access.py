@@ -8,6 +8,8 @@ from django.shortcuts import render
 
 
 def _guard(view, access, allowed):
+    from apps.billing.access import access_for
+
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         user = request.user
@@ -17,6 +19,12 @@ def _guard(view, access, allowed):
             return render(request, "errors/company_inactive.html", status=403)
         if not allowed(user):
             raise PermissionDenied
+        if (
+            access.startswith("company:")
+            and request.method not in ("GET", "HEAD", "OPTIONS")
+            and not access_for(request.company).can_write
+        ):
+            return render(request, "errors/read_only.html", status=403)
         return view(request, *args, **kwargs)
 
     wrapper.access = access
@@ -42,7 +50,10 @@ def root_only(view):
 
 
 def company_page(permission=None):
-    """Company members, with `permission` if one is given. Never root."""
+    """Company members, with `permission` if one is given. Never root.
+
+    When the package has expired the page still opens, but nothing on it can be changed.
+    """
     from apps.accounts.permissions import ALL_PERMISSIONS
 
     if permission is not None and permission not in ALL_PERMISSIONS:

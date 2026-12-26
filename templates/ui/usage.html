@@ -1,0 +1,5 @@
+{% load ui %}
+<div class="usage">{% for row in usage %}
+  <div><div class="usage-top"><span>{{ row.label }}{% if row.changed and show_changed %} <span class="badge badge-info">Own limit</span>{% endif %}</span><strong>{% if row.used is not None %}{{ row.used|limit }} of {% endif %}{{ row.limit|limit }}</strong></div>
+  {% if row.percent is not None %}<div class="meter{% if row.full %} meter-full{% endif %}"><span style="width:{{ row.percent }}%"></span></div>{% endif %}</div>
+{% endfor %}</div>

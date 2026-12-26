@@ -35,6 +35,10 @@ class TableView(View):
     def get_context(self):
         return {}
 
+    def filter(self, name):
+        """A choice made in the filters above the table."""
+        return self.request.GET.get(name, "").strip()
+
     def get(self, request):
         if "draw" in request.GET:
             return self.table_data(request.GET)

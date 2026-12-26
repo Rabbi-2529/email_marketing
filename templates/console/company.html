@@ -1,0 +1,31 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+{% block title %}{{ company }}{% endblock %}
+{% block content %}
+{% with sub=company_access.subscription %}
+<div class="page-head">
+  <div><div class="title-line"><h1>{{ company }}</h1><span class="badge badge-{{ company_access.tone }}">{{ company_access.state.label }}</span></div><p class="muted">Joined {{ company.created_at|date:"j M Y" }}</p></div>
+  <div class="page-actions">{% if sub %}<a class="btn btn-main" href="{% url 'console:add_payment' company.pk %}">Record payment</a>{% else %}<a class="btn btn-main" href="{% url 'console:give_package' company.pk %}">Give a package</a>{% endif %}<a class="btn" href="{% url 'console:company_rename' company.pk %}">Rename</a>
+  {% if company.is_active %}<a class="btn btn-bad" href="{% url 'console:suspend' company.pk %}">Suspend</a>{% else %}<form method="post" action="{% url 'console:reactivate' company.pk %}">{% csrf_token %}<button class="btn">Switch back on</button></form>{% endif %}</div>
+</div>
+<div class="split">
+  <div class="stack">
+    <div class="card"><h2>Payments</h2><div class="table-wrap"><table class="table"><thead><tr><th>Payment</th><th>Method</th><th>Covers</th><th class="number">Amount</th></tr></thead><tbody>
+      {% for payment in payments %}<tr><td><strong>{{ payment.number }}</strong><span class="sub">{{ payment.paid_on|date:"j M Y" }}</span></td><td>{{ payment.get_method_display }}<span class="sub">{{ payment.reference }}</span></td><td>{{ payment.covers_from|date:"j M Y" }} to {{ payment.covers_to|date:"j M Y" }}</td><td class="number">{% if payment.voided_at %}<span class="badge badge-bad">Voided</span>{% else %}{{ payment.amount|money }}{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">No payments yet.</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card"><h2>Team</h2><div class="table-wrap"><table class="table"><tbody>
+      {% for user in team %}<tr><td><strong>{{ user }}</strong><span class="sub">{{ user.email }}</span></td><td>{{ user.get_role_display }}</td><td class="number">{% if not user.is_active %}<span class="badge badge-bad">Switched off</span>{% elif user.is_invited %}<form method="post" action="{% url 'console:invite_again' company.pk user.pk %}">{% csrf_token %}<button class="btn btn-small">Send invitation again</button></form>{% else %}<span class="badge badge-ok">Active</span>{% endif %}</td></tr>
+      {% empty %}<tr><td class="muted">Nobody yet.</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card"><h2>History</h2><ul class="history">{% for event in events %}<li>{{ event.text }}<span class="sub">{{ event.created_at|date:"j M Y, g:i a" }}{% if event.by %}, {{ event.by }}{% endif %}</span></li>{% empty %}<li class="muted">Nothing yet.</li>{% endfor %}</ul></div>
+  </div>
+  <div class="stack">
+    <div class="card"><h2>{{ sub.package|default:"No package" }}</h2>
+      {% if sub %}<ul class="facts"><li><span>Started</span><span>{{ sub.starts_on|date:"j M Y" }}</span></li><li><span>Runs until</span><span>{{ sub.ends_on|date:"j M Y"|default:"No end date" }}</span></li></ul>
+      <div class="actions"><a class="btn btn-small" href="{% url 'console:change_package' company.pk %}">Change package</a><a class="btn btn-small" href="{% url 'console:change_dates' company.pk %}">Change dates</a></div>{% else %}<p class="muted">Until it has one, the team can look but not change anything.</p>{% endif %}</div>
+    {% if sub %}<div class="card"><h2>Usage and limits</h2>{% include "ui/usage.html" with show_changed=True %}
+      <ul class="facts spaced">{% for label, on, changed in features %}<li><span>{{ label }}{% if changed %} <span class="badge badge-info">Own limit</span>{% endif %}</span><span>{% if on %}Yes{% else %}No{% endif %}</span></li>{% endfor %}</ul>
+      <div class="actions"><a class="btn btn-small" href="{% url 'console:change_limits' company.pk %}">Change for this company</a></div></div>{% endif %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

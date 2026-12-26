@@ -7,12 +7,13 @@ from django.db import transaction
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
-from django.utils import timezone
-from django.utils.formats import date_format
 from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 
+from apps.billing.access import LimitReached
+from apps.billing.usage import require_room
 from apps.companies.models import Company
+from apps.core.cells import badge, when
 from apps.core.tables import Column, TableView
 
 from .forms import InviteForm, LoginForm, MemberForm, ProfileForm
@@ -74,14 +75,6 @@ def set_theme(request):
     return HttpResponse(status=204)
 
 
-def when(moment):
-    return date_format(timezone.localtime(moment), "j M Y, g:i a") if moment else "Never"
-
-
-def badge(text, tone):
-    return format_html('<span class="badge badge-{}">{}</span>', tone, text)
-
-
 class TeamView(TableView):
     template_name = "accounts/team.html"
     default_order = ("full_name", "pk")
@@ -119,7 +112,7 @@ class TeamView(TableView):
         ]
 
 
-def _invite_email(request, user):
+def invite_email(request, user):
     try:
         send_invitation(request, user)
     except OSError:
@@ -139,9 +132,15 @@ def member_add(request):
         user = form.save(commit=False)
         user.company = request.company
         user.set_unusable_password()
-        user.save()
-        _invite_email(request, user)
-        return redirect("accounts:team")
+        try:
+            with transaction.atomic():
+                require_room(request.company, "users")
+                user.save()
+        except LimitReached as error:
+            form.add_error(None, str(error))
+        else:
+            invite_email(request, user)
+            return redirect("accounts:team")
     return render(request, "accounts/member_form.html", {"form": form, "roles": _role_help()})
 
 
@@ -156,11 +155,18 @@ def member_edit(request, pk):
     if member == request.user:
         messages.info(request, "You cannot change your own role. Edit your profile here.")
         return redirect("accounts:profile")
+    was_active = member.is_active
     form = MemberForm(request.POST or None, instance=member)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, f"{member} saved.")
-        return redirect("accounts:team")
+        try:
+            if member.is_active and not was_active:
+                require_room(request.company, "users")
+            form.save()
+        except LimitReached as error:
+            form.add_error(None, str(error))
+        else:
+            messages.success(request, f"{member} saved.")
+            return redirect("accounts:team")
     return render(
         request,
         "accounts/member_form.html",
@@ -172,7 +178,7 @@ def member_edit(request, pk):
 def member_invite_again(request, pk):
     member = get_object_or_404(User.members, pk=pk, is_active=True)
     if member.is_invited:
-        _invite_email(request, member)
+        invite_email(request, member)
     return redirect("accounts:team")
 
 

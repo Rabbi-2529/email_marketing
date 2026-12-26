@@ -50,8 +50,30 @@
   if (!window.jQuery) return;
   const $ = window.jQuery;
 
-  if ($.fn.select2) {
-    $("select[data-select]").select2({ width: "100%", minimumResultsForSearch: 8 });
+  function styleSelects(scope) {
+    $(scope).find("select[data-select]").each(function () {
+      $(this).select2({ width: "100%", minimumResultsForSearch: 8, placeholder: this.dataset.placeholder });
+    });
+  }
+  if ($.fn.select2) styleSelects(document);
+
+  // Every date field gets the themed picker. The form still sends 2026-12-31.
+  if (window.flatpickr) {
+    document.querySelectorAll("input[type=date]").forEach((input) => {
+      // Read the label first: the picker hides this input, and a hidden one has no labels.
+      const label = input.labels[0] ? input.labels[0].textContent : "Date";
+      window.flatpickr(input, {
+        altInput: true, altFormat: "j M Y", dateFormat: "Y-m-d",
+        allowInput: false, animate: false, disableMobile: true, monthSelectorType: "static",
+        onReady(dates, text, picker) {
+          picker.altInput.setAttribute("aria-label", label);
+          // Backspace or Delete empties an optional date.
+          picker.altInput.addEventListener("keydown", (event) => {
+            if (event.key === "Backspace" || event.key === "Delete") picker.clear();
+          });
+        },
+      });
+    });
   }
 
   // <table data-table> loads its rows from the page's own address.
@@ -59,23 +81,34 @@
     $.fn.dataTable.ext.errMode = "none";
     $("table[data-table]").each(function () {
       const table = this;
+      const filters = document.querySelector("[data-filters]");
       const heads = Array.from(table.querySelectorAll("th"));
       $(table)
         .on("dt-error.dt", () => {
           const note = document.querySelector("[data-table-error]");
           if (note) note.hidden = false;
         })
+        .on("init.dt", () => {
+          // The rows-per-page box gets the same look as every other dropdown.
+          $(table).closest(".dt-container").find(".dt-length select").select2({ minimumResultsForSearch: Infinity });
+        })
         .DataTable({
           serverSide: true,
           processing: true,
-          ajax: { url: window.location.pathname },
+          ajax: {
+            url: window.location.pathname,
+            data: (query) => {
+              if (filters) new FormData(filters).forEach((value, name) => { query[name] = value; });
+            },
+          },
           order: [],
           pageLength: 25,
           searchDelay: 300,
           columns: heads.map((th) => ({ orderable: th.hasAttribute("data-sort") })),
           language: {
-            search: "Search",
-            lengthMenu: "Show _MENU_",
+            search: "",
+            searchPlaceholder: table.dataset.search || "Search",
+            lengthMenu: "_MENU_ per page",
             info: "_START_ to _END_ of _TOTAL_",
             infoEmpty: "Nothing to show",
             infoFiltered: "(from _MAX_)",
@@ -84,6 +117,10 @@
             processing: "Loading",
           },
         });
+      if (filters) {
+        $(filters).on("change", () => $(table).DataTable().draw());
+        filters.addEventListener("submit", (event) => event.preventDefault());
+      }
     });
   }
 })();

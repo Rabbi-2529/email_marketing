@@ -1,0 +1,13 @@
+{% extends "layouts/panel.html" %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Payments</h1><p class="muted">To add one, open the company and choose Record payment.</p></div></div>
+<div class="card">
+  <form class="filters" data-filters>
+    <div class="field"><label for="f-method">Method</label><select id="f-method" name="method" data-select><option value="">Any method</option>{% for value, label in methods %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-from">Received from</label><input id="f-from" type="date" name="from"></div>
+    <div class="field"><label for="f-to">Received to</label><input id="f-to" type="date" name="to"></div>
+  </form>
+  {% include "ui/table.html" with empty="No payments yet." search="Company or transaction" %}
+</div>
+{% endblock %}

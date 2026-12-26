@@ -13,6 +13,8 @@ SECRET_KEY = env("SECRET_KEY")
 DEBUG = False
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 PRODUCT_NAME = env("PRODUCT_NAME", default="Email Marketing")
+CURRENCY_SYMBOL = env("CURRENCY_SYMBOL", default="\u09f3")
+GRACE_DAYS = env.int("GRACE_DAYS", default=7)  # after a paid package ends, before read-only
 BEHIND_PROXY = env.bool("BEHIND_PROXY", default=False)
 
 INSTALLED_APPS = [
@@ -25,6 +27,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.companies",
     "apps.accounts",
+    "apps.billing",
     "apps.branding",
     "apps.dashboard",
     "apps.console",
@@ -36,6 +39,7 @@ COMPANY_EXEMPT_MODELS = [
     "companies.Company",
     "accounts.User",  # root has no company, and login happens before one is known
     "accounts.LoginActivity",  # includes attempts on unknown emails
+    "billing.Package",  # the price list, shared by everyone
 ]
 
 MIDDLEWARE = [
@@ -67,6 +71,7 @@ TEMPLATES = [
                 "apps.core.context_processors.product",
                 "apps.core.context_processors.panel",
                 "apps.branding.context_processors.branding",
+                "apps.billing.context_processors.billing",
             ],
         },
     },

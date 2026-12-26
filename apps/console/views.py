@@ -1,22 +1,432 @@
-from django.db.models import Count, Q
-from django.shortcuts import render
+from datetime import date, timedelta
+
+from django.contrib import messages
+from django.db import transaction
+from django.db.models import Count, Sum
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+from django.utils.html import format_html
+from django.views.decorators.http import require_POST
 
 from apps.accounts.models import User
+from apps.accounts.permissions import Role
+from apps.accounts.views import invite_email
+from apps.billing import services
+from apps.billing.access import TONES, State, access_for
+from apps.billing.models import FEATURES, Package, Payment, Subscription, SubscriptionEvent
+from apps.billing.usage import usage_table
 from apps.companies.models import Company
+from apps.core.cells import badge, day, link
+from apps.core.tables import Column, TableView
+from apps.core.templatetags.ui import money
+from apps.core.tenancy import company_context
+
+from . import forms
+from .queries import companies_with_state, ending_soon
+
+
+def state_badge(state):
+    return badge(State(state).label, TONES[State(state)])
 
 
 def home(request):
-    counts = dict(
-        User.objects.filter(is_root=False).values_list("company").annotate(n=Count("pk")).order_by()
-    )
-    companies = list(Company.objects.order_by("-created_at")[:10])
-    for company in companies:
-        company.user_count = counts.get(company.pk, 0)
-    totals = Company.objects.aggregate(
-        all=Count("pk"), active=Count("pk", filter=Q(is_active=True))
-    )
+    states = dict(companies_with_state().order_by().values_list("state").annotate(n=Count("pk")))
+    month = timezone.localdate().replace(day=1)
+    income = Payment.all_objects.filter(voided_at=None, paid_on__gte=month).aggregate(
+        total=Sum("amount")
+    )["total"]
     return render(
         request,
         "console/home.html",
-        {"companies": companies, "totals": totals, "user_total": sum(counts.values())},
+        {
+            "states": [(s, TONES[s], states.get(s, 0)) for s in State if states.get(s)],
+            "total": sum(states.values()),
+            "income": income or 0,
+            "month": month,
+            "ending": ending_soon()[:8],
+            "has_packages": Package.objects.exists(),
+        },
     )
+
+
+# --- Packages ---------------------------------------------------------------
+
+
+def packages(request):
+    counts = dict(
+        Subscription.all_objects.order_by().values_list("package").annotate(n=Count("pk"))
+    )
+    rows = list(Package.objects.all())
+    for package in rows:
+        package.company_count = counts.get(package.pk, 0)
+        package.features = [label for key, label in FEATURES.items() if getattr(package, key)]
+    return render(request, "console/packages.html", {"packages": rows})
+
+
+def package_edit(request, pk=None):
+    package = get_object_or_404(Package, pk=pk) if pk else None
+    form = forms.PackageForm(request.POST or None, instance=package)
+    if request.method == "POST" and form.is_valid():
+        saved = form.save()
+        messages.success(request, f"{saved} saved.")
+        return redirect("console:packages")
+    count = Subscription.all_objects.filter(package=package).count() if package else 0
+    return render(
+        request, "console/package_form.html", {"form": form, "package": package, "count": count}
+    )
+
+
+# --- Companies --------------------------------------------------------------
+
+
+class CompaniesView(TableView):
+    template_name = "console/companies.html"
+    default_order = ("name", "pk")
+    columns = (
+        Column("Company", ("name",), ("name",)),
+        Column("Package", ("package_name",), ("package_name",)),
+        Column("Status", ("state",)),
+        Column("Runs until", ("ends_on",)),
+        Column("Joined", ("created_at",)),
+    )
+
+    def get_context(self):
+        return {"states": State.choices, "packages": Package.objects.all()}
+
+    def get_queryset(self):
+        companies = companies_with_state()
+        if self.filter("state") in State:
+            companies = companies.filter(state=self.filter("state"))
+        if self.filter("package").isdecimal():
+            companies = companies.filter(package_id=self.filter("package"))
+        return companies
+
+    def row(self, company):
+        return [
+            link(company.name, reverse("console:company", args=[company.pk])),
+            company.package_name or "None",
+            state_badge(company.state),
+            day(company.ends_on, "No end date" if company.subscription_id else ""),
+            day(timezone.localtime(company.created_at)),
+        ]
+
+
+def company_add(request):
+    form = forms.CompanyForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        with transaction.atomic():
+            company = form.save(commit=False)
+            company.slug = forms.free_slug(company.name)
+            company.save()
+            services.give_package(
+                company,
+                data["package"],
+                is_trial=data["is_trial"],
+                ends_on=data["ends_on"],
+                by=request.user,
+            )
+            owner = User.objects.create_user(
+                data["owner_email"],
+                company=company,
+                role=Role.OWNER,
+                full_name=data["owner_name"],
+            )
+        invite_email(request, owner)
+        return redirect("console:company", company.pk)
+    return render(
+        request,
+        "console/company_form.html",
+        {"form": form, "has_packages": Package.objects.exists()},
+    )
+
+
+def company_detail(request, pk):
+    company = get_object_or_404(Company, pk=pk)
+    access = access_for(company)
+    with company_context(company):
+        context = {
+            "company": company,
+            "company_access": access,
+            "usage": usage_table(company),
+            "features": [
+                (label, access.has(key), key in access.overrides) for key, label in FEATURES.items()
+            ],
+            "payments": list(Payment.objects.select_related("package")[:12]),
+            "events": list(SubscriptionEvent.objects.select_related("by")[:15]),
+            "team": list(User.members.order_by("role", "email")[:50]),
+        }
+    return render(request, "console/company.html", context)
+
+
+def _company_form(request, pk, title, make_form, apply, done, button="Save", note=""):
+    """One small form that changes one thing about a company."""
+    company = get_object_or_404(Company, pk=pk)
+    form = make_form(company, request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            apply(company, form)
+        except services.BillingError as error:
+            form.add_error(None, str(error))
+        else:
+            messages.success(request, done)
+            return redirect("console:company", pk)
+    return render(
+        request,
+        "console/form.html",
+        {"company": company, "form": form, "title": title, "button": button, "note": note},
+    )
+
+
+def _needs_package(view):
+    """Changing a package makes no sense before there is one."""
+
+    def wrapper(request, pk):
+        if access_for(get_object_or_404(Company, pk=pk)).subscription is None:
+            return redirect("console:give_package", pk)
+        return view(request, pk)
+
+    return wrapper
+
+
+def company_rename(request, pk):
+    return _company_form(
+        request,
+        pk,
+        "Rename",
+        lambda company, data: forms.RenameForm(data, instance=company),
+        lambda company, form: form.save(),
+        "Name saved.",
+    )
+
+
+def give_package(request, pk):
+    return _company_form(
+        request,
+        pk,
+        "Give a package",
+        lambda company, data: forms.GivePackageForm(data),
+        lambda company, form: services.give_package(company, **form.cleaned_data, by=request.user),
+        "Package given.",
+        "Give package",
+    )
+
+
+@_needs_package
+def change_package(request, pk):
+    return _company_form(
+        request,
+        pk,
+        "Change package",
+        lambda company, data: forms.ChangePackageForm(
+            data, initial={"package": access_for(company).subscription.package}
+        ),
+        lambda company, form: services.change_package(
+            company, **form.cleaned_data, by=request.user
+        ),
+        "Package changed.",
+        "Change package",
+    )
+
+
+@_needs_package
+def change_dates(request, pk):
+    def make(company, data):
+        subscription = access_for(company).subscription
+        return forms.DatesForm(
+            data, initial={"ends_on": subscription.ends_on, "is_trial": subscription.is_trial}
+        )
+
+    return _company_form(
+        request,
+        pk,
+        "Change dates",
+        make,
+        lambda company, form: services.set_end_date(company, **form.cleaned_data, by=request.user),
+        "Dates saved.",
+    )
+
+
+@_needs_package
+def add_payment(request, pk):
+    def make(company, data):
+        package = access_for(company).subscription.package
+        initial = {
+            "amount": package.price,
+            "months": package.months,
+            "paid_on": timezone.localdate(),
+        }
+        return forms.PaymentForm(data, initial=initial)
+
+    company = get_object_or_404(Company, pk=pk)
+    start, _ = services.next_period(company, 1)
+    return _company_form(
+        request,
+        pk,
+        "Record a payment",
+        make,
+        lambda company, form: services.record_payment(
+            company, **form.cleaned_data, by=request.user
+        ),
+        "Payment recorded and package extended.",
+        "Record payment",
+        f"The new period starts on {day(start)}.",
+    )
+
+
+@_needs_package
+def change_limits(request, pk):
+    return _company_form(
+        request,
+        pk,
+        "Limits for this company only",
+        lambda company, data: forms.OverridesForm(data, access=access_for(company)),
+        lambda company, form: services.set_overrides(company, form.values, by=request.user),
+        "Limits saved.",
+    )
+
+
+def suspend(request, pk):
+    return _company_form(
+        request,
+        pk,
+        "Suspend this company",
+        lambda company, data: forms.ReasonForm(data),
+        lambda company, form: services.set_suspended(
+            company, True, reason=form.cleaned_data["reason"], by=request.user
+        ),
+        "Company suspended.",
+        "Suspend",
+        "Its team is shut out at once. Nothing is deleted, and you can switch it back on.",
+    )
+
+
+@require_POST
+def reactivate(request, pk):
+    company = get_object_or_404(Company, pk=pk)
+    services.set_suspended(company, False, by=request.user)
+    messages.success(request, "Company switched back on.")
+    return redirect("console:company", pk)
+
+
+@require_POST
+def invite_again(request, pk, user_pk):
+    user = get_object_or_404(User, pk=user_pk, company=pk, is_active=True)
+    if user.is_invited:
+        invite_email(request, user)
+    return redirect("console:company", pk)
+
+
+# --- Payments ---------------------------------------------------------------
+
+
+class PaymentsView(TableView):
+    template_name = "console/payments.html"
+    columns = (
+        Column("Payment", ("pk",)),
+        Column("Company", ("company__name",), ("company__name",)),
+        Column("Package", ("package__name",)),
+        Column("Amount", ("amount",)),
+        Column("Method", ("method",), ("reference",)),
+        Column("Covers", ("covers_to",)),
+        Column(""),
+    )
+
+    def get_context(self):
+        return {"methods": Payment.Method.choices}
+
+    def get_queryset(self):
+        payments = Payment.all_objects.select_related("company", "package")
+        if self.filter("method"):
+            payments = payments.filter(method=self.filter("method"))
+        for name, lookup in (("from", "paid_on__gte"), ("to", "paid_on__lte")):
+            try:
+                payments = payments.filter(**{lookup: date.fromisoformat(self.filter(name))})
+            except ValueError:
+                pass
+        return payments
+
+    def row(self, payment):
+        return [
+            format_html(
+                '<strong>{}</strong><span class="sub">{}</span>',
+                payment.number,
+                day(payment.paid_on),
+            ),
+            link(payment.company.name, reverse("console:company", args=[payment.company_id])),
+            payment.package.name,
+            money(payment.amount),
+            format_html(
+                '{}<span class="sub">{}</span>', payment.get_method_display(), payment.reference
+            ),
+            f"{day(payment.covers_from)} to {day(payment.covers_to)}",
+            badge("Voided", "bad")
+            if payment.voided_at
+            else format_html(
+                '<a class="btn btn-small" href="{}">Void</a>',
+                reverse("console:void_payment", args=[payment.pk]),
+            ),
+        ]
+
+
+def void_payment(request, pk):
+    payment = get_object_or_404(Payment.all_objects, pk=pk)
+    return _company_form(
+        request,
+        payment.company_id,
+        f"Void {payment.number}",
+        lambda company, data: forms.ReasonForm(data),
+        lambda company, form: services.void_payment(
+            company, payment, reason=form.cleaned_data["reason"], by=request.user
+        ),
+        "Payment voided. Check the end date below.",
+        "Void payment",
+        "It stops counting as income. The package dates do not change by themselves.",
+    )
+
+
+# --- Calendar ---------------------------------------------------------------
+
+
+def calendar(request):
+    """Renewals. FullCalendar asks the same address for each month it shows."""
+    if "start" not in request.GET:
+        return render(request, "console/calendar.html")
+    start, end = (parse_day(request.GET.get(name)) for name in ("start", "end"))
+    if not start or not end or not timedelta(0) <= end - start <= timedelta(days=62):
+        return JsonResponse({"error": "Bad dates"}, status=400)
+    events = [
+        {
+            "title": company.name,
+            "start": company.ends_on.isoformat(),
+            "url": reverse("console:company", args=[company.pk]),
+            "classNames": [f"event-{TONES[State(company.state)]}"],
+            "extendedProps": {"kind": f"{State(company.state).label}: last day"},
+        }
+        for company in companies_with_state().filter(ends_on__gte=start, ends_on__lt=end)[:500]
+    ]
+    payments = Payment.all_objects.filter(
+        voided_at=None, paid_on__gte=start, paid_on__lt=end
+    ).select_related("company")[:500]
+    events += [
+        {
+            "title": f"{money(payment.amount)} {payment.company.name}",
+            "start": payment.paid_on.isoformat(),
+            "url": reverse("console:company", args=[payment.company_id]),
+            "classNames": ["event-paid"],
+            "extendedProps": {"kind": "Payment received"},
+        }
+        for payment in payments
+    ]
+    return JsonResponse(events, safe=False)
+
+
+def parse_day(text):
+    try:
+        moment = parse_datetime(text or "")
+        return moment.date() if moment else date.fromisoformat(text or "")
+    except ValueError:
+        return None

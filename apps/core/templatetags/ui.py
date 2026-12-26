@@ -1,4 +1,5 @@
 from django import template
+from django.conf import settings
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
@@ -14,6 +15,13 @@ ICONS = {
     "palette": '<path d="M12 3a9 9 0 100 18c1.500 0 2-1 2-2 0-1.500 1-2 2.500-2H18a3 3 0 003-3'
     'c0-6-4-11-9-11z"/><circle cx="7.500" cy="11.500" r="1"/><circle cx="11" cy="7.500" r="1"/>'
     '<circle cx="15.500" cy="8.500" r="1"/>',
+    "card": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    "building": '<path d="M5 21V4h9v17"/><path d="M14 9h5v12"/><path d="M3 21h18"/>'
+    '<path d="M8.500 8h2M8.500 12h2M8.500 16h2"/>',
+    "box": '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/>'
+    '<path d="M4 7.500l8 4.500 8-4.500M12 12v9"/>',
+    "calendar": '<rect x="4" y="5" width="16" height="16" rx="2"/>'
+    '<path d="M4 10h16M8 3v4M16 3v4"/>',
     "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2'
     'M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5"/>',
@@ -37,6 +45,17 @@ def icon(name):
 @register.simple_tag(takes_context=True)
 def can(context, permission):
     return context["request"].user.can(permission)
+
+
+@register.filter
+def money(amount):
+    text = f"{amount:,.2f}".removesuffix(".00")
+    return f"{settings.CURRENCY_SYMBOL}{text}"
+
+
+@register.filter
+def limit(value):
+    return "Unlimited" if value is None else f"{value:,}"
 
 
 @register.filter

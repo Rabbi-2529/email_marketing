@@ -5,11 +5,14 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import get_resolver, reverse
+from django.utils import timezone
 
 from apps.accounts.models import LoginActivity
 from apps.accounts.permissions import Role
+from apps.billing.services import record_payment, set_end_date
 from apps.branding.models import Branding
 from apps.companies.models import Company
+from tests.helpers import make_company
 
 User = get_user_model()
 PASSWORD = "a-long-test-pass"
@@ -26,8 +29,8 @@ def named_views(patterns=None, namespace=""):
 class PanelCase(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.a = Company.objects.create(name="Alpha Shop", slug="a")
-        cls.b = Company.objects.create(name="Beta Shop", slug="b")
+        cls.a = make_company("Alpha Shop", "a")
+        cls.b = make_company("Beta Shop", "b")
         cls.root = User.objects.create_superuser("root@x.test", PASSWORD)
         cls.users = {
             role: User.objects.create_user(f"{role}@a.test", PASSWORD, company=cls.a, role=role)
@@ -47,16 +50,32 @@ class AccessTests(PanelCase):
         missing = [name for name, p in named_views() if not hasattr(p.callback, "access")]
         self.assertEqual(missing, [])
 
+    def args_for(self, name, route):
+        """Real records for pages that need one, so an allowed page truly opens."""
+        if "<" not in route:
+            return []
+        viewer = self.users[Role.VIEWER].pk
+        if name == "console:void_payment":
+            return [self.payment.pk]
+        if name == "console:package_edit":
+            return [self.payment.package_id]
+        if name == "console:invite_again":
+            return [self.a.pk, viewer]
+        return [self.a.pk if name.startswith("console:") else viewer]
+
     def test_every_page_enforces_its_access(self):
         """Open every page as every kind of user."""
+        set_end_date(self.a, ends_on=timezone.localdate(), is_trial=False)
+        self.payment = record_payment(
+            self.a, amount=1, method="cash", paid_on=timezone.localdate(), months=1
+        )
         people = {"visitor": None, "root": self.root, **self.users}
         checked = 0
         for name, pattern in named_views():
             access = pattern.callback.access
             if access == "public":
                 continue
-            args = [self.users[Role.VIEWER].pk] if "<int:pk>" in str(pattern.pattern) else []
-            url = reverse(name, args=args)
+            url = reverse(name, args=self.args_for(name, str(pattern.pattern)))
             for label, user in people.items():
                 self.client.logout()
                 if user:

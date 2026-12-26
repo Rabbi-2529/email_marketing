@@ -1,0 +1,5 @@
+{% extends "layouts/panel.html" %}
+{% block title %}Read only{% endblock %}
+{% block content %}
+<div class="card narrow"><h1>Nothing was changed</h1><p class="muted spaced">Your company needs an active package before anything can be added, changed or sent.</p><div class="actions"><a class="btn" href="{% url 'dashboard:home' %}">Back to the dashboard</a></div></div>
+{% endblock %}

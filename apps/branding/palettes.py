@@ -40,6 +40,7 @@ STATUS_LIGHT = {
     "bad": "#a3221c",
     "bad-soft": "#fde6e4",
     "shade": "rgba(12, 18, 32, 0.5)",
+    "shadow": "rgba(12, 18, 32, 0.16)",
     "plate": WHITE,
 }
 STATUS_DARK = {
@@ -50,6 +51,7 @@ STATUS_DARK = {
     "bad": "#ffb0a8",
     "bad-soft": "#4d1f1c",
     "shade": "rgba(0, 0, 0, 0.6)",
+    "shadow": "rgba(0, 0, 0, 0.5)",
     "plate": WHITE,
 }
 

@@ -20,13 +20,23 @@ COMPANY_MENU = [
         [
             Entry("Team", "accounts:team", "users", "team.manage"),
             Entry("Branding", "branding:edit", "palette", "branding.manage"),
+            Entry("Package", "billing:home", "card", "billing.manage"),
             Entry("Sign-in activity", "accounts:activity", "shield", "activity.view"),
         ],
     ),
 ]
 
 ROOT_MENU = [
-    ("", [Entry("Overview", "console:home", "home")]),
+    (
+        "",
+        [
+            Entry("Overview", "console:home", "home"),
+            Entry("Companies", "console:companies", "building"),
+            Entry("Packages", "console:packages", "box"),
+            Entry("Payments", "console:payments", "card"),
+            Entry("Renewals", "console:calendar", "calendar"),
+        ],
+    ),
 ]
 
 

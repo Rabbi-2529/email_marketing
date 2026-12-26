@@ -20,8 +20,8 @@ from apps.branding.palettes import (
     light_tokens,
     problems,
 )
-from apps.companies.models import Company
 from apps.core.tenancy import company_context
+from tests.helpers import make_company
 
 User = get_user_model()
 
@@ -81,8 +81,8 @@ def picture(kind="PNG", size=(900, 300)):
 class BrandingPageTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.a = Company.objects.create(name="Alpha", slug="a")
-        cls.b = Company.objects.create(name="Beta", slug="b")
+        cls.a = make_company("Alpha", "a")
+        cls.b = make_company("Beta", "b")
         cls.owner = User.objects.create_user("o@a.test", "pw", company=cls.a, role="owner")
         cls.viewer = User.objects.create_user("v@a.test", "pw", company=cls.a, role="viewer")
         cls.other = User.objects.create_user("o@b.test", "pw", company=cls.b, role="owner")

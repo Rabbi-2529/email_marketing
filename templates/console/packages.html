@@ -1,0 +1,21 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+{% block title %}Packages{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Packages</h1><a class="btn btn-main" href="{% url 'console:package_add' %}">{% icon "plus" %}Add package</a></div>
+<div class="package-grid">
+{% for package in packages %}
+  <div class="card">
+    <div class="title-line"><h2>{{ package }}</h2>{% if package.status == "hidden" %}<span class="badge badge-plain">Hidden</span>{% elif package.status == "retired" %}<span class="badge badge-bad">Retired</span>{% endif %}</div>
+    <p class="price">{{ package.price|money }} <small>for {{ package.months }} month{{ package.months|pluralize }}</small></p>
+    {% if package.description %}<p class="muted">{{ package.description }}</p>{% endif %}
+    <ul class="facts">
+      <li><span>Emails per month</span><span>{{ package.emails|limit }}</span></li><li><span>Contacts</span><span>{{ package.contacts|limit }}</span></li><li><span>Team members</span><span>{{ package.users|limit }}</span></li><li><span>Sending domains</span><span>{{ package.domains|limit }}</span></li><li><span>Automations</span><span>{{ package.automations|limit }}</span></li>
+    </ul>
+    {% if package.features %}<div>{% for feature in package.features %}<span class="badge badge-info">{{ feature }}</span> {% endfor %}</div>{% endif %}
+    <p class="muted">{{ package.company_count }} compan{{ package.company_count|pluralize:"y,ies" }}</p>
+    <a class="btn" href="{% url 'console:package_edit' package.pk %}">Edit</a>
+  </div>
+{% empty %}<div class="card"><h2>No packages yet</h2><p class="muted">Add one, then you can create companies and give it to them.</p></div>{% endfor %}
+</div>
+{% endblock %}
