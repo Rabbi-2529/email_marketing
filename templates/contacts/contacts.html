@@ -1,0 +1,24 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}Contacts{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Contacts</h1><div class="page-actions"><a class="btn" data-export="{% url 'contacts:contacts_export' %}" href="{% url 'contacts:contacts_export' %}">{% icon "download" %}Export</a><a class="btn" href="{% url 'contacts:import_upload' %}">{% icon "upload" %}Import</a><a class="btn btn-main" href="{% url 'contacts:contact_add' %}">{% icon "plus" %}Add contact</a></div></div>
+<div class="card">
+  <form class="filters" data-filters>
+    <div class="field"><label for="f-list">List</label><select id="f-list" name="list" data-select><option value="">Any list</option>{% for g in lists %}<option value="{{ g.pk }}"{% if request.GET.list == g.pk|stringformat:"d" %} selected{% endif %}>{{ g }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-tag">Tag</label><select id="f-tag" name="tag" data-select><option value="">Any tag</option>{% for g in tags %}<option value="{{ g.pk }}"{% if request.GET.tag == g.pk|stringformat:"d" %} selected{% endif %}>{{ g }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-segment">Segment</label><select id="f-segment" name="segment" data-select><option value="">Any segment</option>{% for g in segments %}<option value="{{ g.pk }}"{% if request.GET.segment == g.pk|stringformat:"d" %} selected{% endif %}>{{ g }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-status">Status</label><select id="f-status" name="status" data-select><option value="">Any status</option><option value="ok">Can be emailed</option><option value="blocked">Blocked</option></select></div>
+  </form>
+  <form class="bulk" method="post" action="{% url 'contacts:contacts_bulk' %}" data-bulk hidden>
+    {% csrf_token %}<strong data-bulk-count></strong>
+    <div class="field"><select name="action" data-select aria-label="What to do"><option value="">Choose what to do</option>
+      {% if lists %}<optgroup label="Add to list">{% for g in lists %}<option value="list:{{ g.pk }}">{{ g }}</option>{% endfor %}</optgroup>{% endif %}
+      {% if tags %}<optgroup label="Add tag">{% for g in tags %}<option value="tag:{{ g.pk }}">{{ g }}</option>{% endfor %}</optgroup>{% endif %}
+      <optgroup label="Other"><option value="block">Stop emailing</option><option value="delete">Delete</option></optgroup></select></div>
+    <button class="btn btn-main">Apply</button>
+  </form>
+  {% include "ui/table.html" with empty="No contacts here yet." search="Name, email or phone" %}
+</div>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/contacts.js' %}"></script>{% endblock %}

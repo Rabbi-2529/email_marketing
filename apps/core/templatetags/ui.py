@@ -15,6 +15,17 @@ ICONS = {
     "palette": '<path d="M12 3a9 9 0 100 18c1.500 0 2-1 2-2 0-1.500 1-2 2.500-2H18a3 3 0 003-3'
     'c0-6-4-11-9-11z"/><circle cx="7.500" cy="11.500" r="1"/><circle cx="11" cy="7.500" r="1"/>'
     '<circle cx="15.500" cy="8.500" r="1"/>',
+    "team": '<rect x="3" y="4" width="18" height="16" rx="2"/>'
+    '<circle cx="9" cy="10.500" r="2.200"/>'
+    '<path d="M5.500 16.500c.5-2 1.800-3 3.500-3s3 1 3.500 3M15 9.500h3M15 13.500h3"/>',
+    "list": '<path d="M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010"/>',
+    "tag": '<path d="M4 4h8l8.500 8.500-8 8L4 12z"/><circle cx="8.500" cy="8.500" r="1.200"/>',
+    "filter": '<path d="M4 5h16l-6.500 7.500V19l-3 1.500v-8z"/>',
+    "fields": '<rect x="3" y="4" width="18" height="6" rx="1.500"/>'
+    '<rect x="3" y="14" width="18" height="6" rx="1.500"/>',
+    "upload": '<path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M4 15v5h16v-5"/>',
+    "download": '<path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M4 15v5h16v-5"/>',
+    "block": '<circle cx="12" cy="12" r="9"/><path d="M5.700 5.700l12.600 12.600"/>',
     "card": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
     "building": '<path d="M5 21V4h9v17"/><path d="M14 9h5v12"/><path d="M3 21h18"/>'
     '<path d="M8.500 8h2M8.500 12h2M8.500 16h2"/>',

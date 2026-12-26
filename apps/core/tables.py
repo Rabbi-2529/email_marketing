@@ -16,6 +16,7 @@ class Column:
     label: str
     order_by: tuple = ()
     search: tuple = field(default=())
+    select_all: bool = False
 
 
 class TableView(View):
@@ -31,6 +32,10 @@ class TableView(View):
     def row(self, obj):
         """One cell per column. Plain text is escaped; use format_html for markup."""
         raise NotImplementedError
+
+    def get_page(self, queryset):
+        """Extra details for the rows shown, added after counting so the count stays fast."""
+        return queryset
 
     def get_context(self):
         return {}
@@ -59,7 +64,7 @@ class TableView(View):
         found = queryset.count() if term else total
         start = max(_int(params.get("start"), 0), 0)
         length = min(max(_int(params.get("length"), 25), 1), MAX_ROWS)
-        rows = queryset.order_by(*self.ordering(params))[start : start + length]
+        rows = self.get_page(queryset).order_by(*self.ordering(params))[start : start + length]
         return JsonResponse(
             {
                 "draw": _int(params.get("draw"), 0),

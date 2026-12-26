@@ -1,0 +1,9 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}{% if group %}{{ group }}{% else %}Add {{ kind }}{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if group %}{{ group }}{% else %}Add {{ kind }}{% endif %}</h1></div>
+<div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}
+  <div class="actions"><button class="btn btn-main">Save</button><a class="btn" href="{% if kind == 'list' %}{% url 'contacts:lists' %}{% else %}{% url 'contacts:tags' %}{% endif %}">Cancel</a></div></form>
+{% if group %}<form class="actions" method="post" action="{% if kind == 'list' %}{% url 'contacts:list_delete' group.pk %}{% else %}{% url 'contacts:tag_delete' group.pk %}{% endif %}" data-confirm="Delete this {{ kind }}? The contacts in it are kept.">{% csrf_token %}<button class="btn btn-bad">Delete {{ kind }}</button></form>{% endif %}</div>
+{% endblock %}

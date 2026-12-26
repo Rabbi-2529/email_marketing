@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}Import contacts{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Import contacts</h1></div>
+<div class="card narrow"><form method="post" enctype="multipart/form-data" novalidate>{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">Next: check the columns</button><a class="btn" href="{% url 'contacts:contacts' %}">Cancel</a></div></form></div>
+{% endblock %}

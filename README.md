@@ -16,6 +16,15 @@ venv\Scripts\python manage.py runserver 8010
 Demo accounts for every role: set `DEMO_PASSWORD` in `.env`, then run
 `venv\Scripts\python manage.py seed_demo`.
 
+Imports run in the background, so keep a worker open in a second terminal:
+
+```powershell
+venv\Scripts\python -m celery -A config worker -P solo -l INFO
+```
+
+Without `REDIS_URL` the jobs wait as files in `.queue`, which is for local use only. Production
+needs Redis and PostgreSQL. On Linux, leave out `-P solo`.
+
 Tests: `venv\Scripts\python manage.py test`
 
 ## Rules for company data
@@ -26,6 +35,15 @@ Tests: `venv\Scripts\python manage.py test`
 - In background jobs and commands, wrap the work in `company_context(company)`.
 - `all_objects` and `bypass_company()` are for the root console only.
 - Raw SQL is not protected by any of this. Do not use it for company data.
+
+## Contacts
+
+- Send only to `Contact.objects.sendable()` or `segments.people(...).sendable()`. Both leave out
+  everyone who unsubscribed, bounced, complained or was blocked.
+- Block addresses with `contacts.services.block()`. The block outlives the contact.
+- Write background jobs with `@company_job` (`apps/core/jobs.py`). A job can run twice after a
+  crash, so save its progress in the same transaction as its work, as `importer.py` does.
+- Uploaded contact files go to `private/`, never `media/`, and are deleted after the import.
 
 ## Adding a page
 

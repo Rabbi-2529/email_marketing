@@ -1,0 +1,9 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}Imports{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Imports</h1><a class="btn btn-main" href="{% url 'contacts:import_upload' %}">{% icon "upload" %}Import contacts</a></div>
+<div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>File</th><th>Status</th><th class="number">Added</th><th class="number">Updated</th><th class="number">Skipped</th></tr></thead><tbody>
+{% for job in jobs %}<tr><td><a class="cell-link" href="{% url 'contacts:import' job.pk %}">{{ job }}</a><span class="sub">{{ job.created_at|date:"j M Y, g:i a" }}{% if job.by %}, {{ job.by }}{% endif %}</span></td><td><span class="badge badge-{{ job.tone }}">{{ job.get_status_display }}</span></td><td class="number">{{ job.added|limit }}</td><td class="number">{{ job.updated|limit }}</td><td class="number">{{ job.skipped|limit }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No imports yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

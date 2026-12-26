@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}Block addresses{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Block addresses</h1></div>
+<div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">Block</button><a class="btn" href="{% url 'contacts:blocked' %}">Cancel</a></div></form></div>
+{% endblock %}

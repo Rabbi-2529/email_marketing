@@ -1,0 +1,18 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}{{ job }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ job }}</h1><p class="muted">{{ job.created_at|date:"j M Y, g:i a" }}{% if job.by %}, {{ job.by }}{% endif %}</p></div><a class="btn" href="{% url 'contacts:contacts' %}">Go to contacts</a></div>
+{% if job.is_busy %}
+<div class="card" data-progress data-stuck="{{ stuck }}"><h2>{% if stuck %}This is taking longer than it should{% elif job.status == "waiting" %}Waiting to start{% else %}Importing{% endif %}</h2>
+  <div class="meter"><span style="width:{{ job.percent }}%"></span></div>
+  <p class="muted spaced"><span data-done>{{ job.rows_done|limit }}</span> of {{ job.rows_total|limit }} rows. You can leave this page; it carries on.</p>
+  {% if stuck %}<form class="actions" method="post" action="{% url 'contacts:import_retry' job.pk %}">{% csrf_token %}<button class="btn btn-main">Try again</button></form>{% endif %}</div>
+{% else %}
+{% if job.status == "failed" %}<div class="message message-error">{{ job.error }}</div>{% if job.file %}<form class="actions" method="post" action="{% url 'contacts:import_retry' job.pk %}">{% csrf_token %}<button class="btn btn-main">Try again</button></form>{% endif %}{% endif %}
+<div class="card spaced"><div class="figures"><div class="figure"><strong>{{ job.added|limit }}</strong>Added</div><div class="figure"><strong>{{ job.updated|limit }}</strong>Updated</div><div class="figure"><strong>{{ job.unchanged|limit }}</strong>Already up to date</div><div class="figure"><strong>{{ job.skipped|limit }}</strong>Skipped</div></div></div>
+{% endif %}
+{% if problems %}<div class="card"><div class="page-head"><h2>{{ problem_count|limit }} thing{{ problem_count|pluralize }} to check</h2><a class="btn btn-small" href="{% url 'contacts:import_problems' job.pk %}">{% icon "download" %}Download all</a></div>
+<div class="table-wrap"><table class="table"><thead><tr><th>Row</th><th>Value</th><th>Problem</th></tr></thead><tbody>{% for problem in problems %}<tr><td>{{ problem.row }}</td><td>{{ problem.value }}</td><td>{{ problem.text }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/import.js' %}"></script>{% endblock %}

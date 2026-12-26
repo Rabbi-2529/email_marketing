@@ -1,0 +1,9 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}{% if field %}{{ field }}{% else %}Add field{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if field %}{{ field }}{% else %}Add field{% endif %}</h1></div>
+<div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}
+  <div class="actions"><button class="btn btn-main">Save</button><a class="btn" href="{% url 'contacts:fields' %}">Cancel</a></div></form>
+{% if field %}<form class="actions" method="post" action="{% url 'contacts:field_remove' field.pk %}" data-confirm="Remove this field from every contact?">{% csrf_token %}<button class="btn btn-bad">Remove field</button></form>{% endif %}</div>
+{% endblock %}

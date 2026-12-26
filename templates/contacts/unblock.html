@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}Unblock{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Unblock {{ entry }}?</h1></div>
+<div class="card narrow"><p>{% if entry.reason == "bounced" %}Emails to this address came back. Unblock it only if you know it works now, since repeated failures harm your sending.{% else %}Your campaigns can reach this address again.{% endif %}</p><form method="post">{% csrf_token %}<div class="actions"><button class="btn btn-main">Unblock</button><a class="btn" href="{% url 'contacts:blocked' %}">Cancel</a></div></form></div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}Blocked addresses{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Blocked addresses</h1><p class="muted">Never emailed, even if you import them again.</p></div><a class="btn btn-main" href="{% url 'contacts:block' %}">{% icon "plus" %}Block addresses</a></div>
+<div class="card"><form class="filters" data-filters><div class="field"><label for="f-reason">Reason</label><select id="f-reason" name="reason" data-select><option value="">Any reason</option>{% for value, label in reasons %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div></form>
+{% include "ui/table.html" with empty="Nobody is blocked." %}</div>
+{% endblock %}

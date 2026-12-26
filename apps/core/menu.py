@@ -16,9 +16,21 @@ class Entry:
 COMPANY_MENU = [
     ("", [Entry("Dashboard", "dashboard:home", "home")]),
     (
+        "Audience",
+        [
+            Entry("Contacts", "contacts:contacts", "users", "contacts.edit"),
+            Entry("Lists", "contacts:lists", "list", "contacts.edit"),
+            Entry("Tags", "contacts:tags", "tag", "contacts.edit"),
+            Entry("Segments", "contacts:segments", "filter", "contacts.edit"),
+            Entry("Fields", "contacts:fields", "fields", "contacts.edit"),
+            Entry("Imports", "contacts:imports", "upload", "contacts.edit"),
+            Entry("Blocked", "contacts:blocked", "block", "contacts.edit"),
+        ],
+    ),
+    (
         "Company",
         [
-            Entry("Team", "accounts:team", "users", "team.manage"),
+            Entry("Team", "accounts:team", "team", "team.manage"),
             Entry("Branding", "branding:edit", "palette", "branding.manage"),
             Entry("Package", "billing:home", "card", "billing.manage"),
             Entry("Sign-in activity", "accounts:activity", "shield", "activity.view"),

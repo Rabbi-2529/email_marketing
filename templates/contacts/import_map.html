@@ -1,0 +1,12 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}Check the columns{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Check the columns</h1><p class="muted">{{ job }}: {{ total|limit }} row{{ total|pluralize }}</p></div></div>
+{% if error %}<div class="message message-error" role="alert">{{ error }}</div>{% endif %}
+<form class="card" method="post">{% csrf_token %}
+<div class="table-wrap"><table class="table"><thead><tr><th>In your file</th><th>For example</th><th>Goes to</th></tr></thead><tbody>
+{% for column in columns %}<tr><td><strong>{{ column.title }}</strong></td><td class="muted">{{ column.samples|join:", " }}</td><td class="target"><select name="column_{{ forloop.counter0 }}" data-select aria-label="Where {{ column.title }} goes"><option value="">Leave out</option>{% for value, label in targets %}<option value="{{ value }}"{% if value == column.guess %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></td></tr>{% endfor %}</tbody></table></div>
+<p class="field-help">Something missing here? <a href="{% url 'contacts:field_add' %}">Add a field</a> first, then upload the file again.</p>
+<div class="actions"><button class="btn btn-main">Start import</button><a class="btn" href="{% url 'contacts:contacts' %}">Cancel</a></div></form>
+{% endblock %}

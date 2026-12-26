@@ -1,0 +1,9 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}Fields{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Fields</h1><p class="muted">Extra details about your contacts. Use the code in an email to show the detail.</p></div><a class="btn btn-main" href="{% url 'contacts:field_add' %}">{% icon "plus" %}Add field</a></div>
+<div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Type</th><th>Code in emails</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+<tr><td><strong>Email, first name, last name, phone</strong></td><td>Built in</td><td><code>{% templatetag openvariable %}first_name{% templatetag closevariable %}</code></td><td></td></tr>
+{% for field in fields %}<tr><td><strong>{{ field }}</strong></td><td>{{ field.get_kind_display }}</td><td><code>{% templatetag openvariable %}{{ field.key }}{% templatetag closevariable %}</code></td><td class="number"><a class="btn btn-small" href="{% url 'contacts:field_edit' field.pk %}">Edit</a></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

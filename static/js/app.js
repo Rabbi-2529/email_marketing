@@ -58,8 +58,9 @@
   if ($.fn.select2) styleSelects(document);
 
   // Every date field gets the themed picker. The form still sends 2026-12-31.
-  if (window.flatpickr) {
-    document.querySelectorAll("input[type=date]").forEach((input) => {
+  function styleDates(scope) {
+    if (!window.flatpickr) return;
+    scope.querySelectorAll("input[type=date]").forEach((input) => {
       // Read the label first: the picker hides this input, and a hidden one has no labels.
       const label = input.labels[0] ? input.labels[0].textContent : "Date";
       window.flatpickr(input, {
@@ -75,6 +76,14 @@
       });
     });
   }
+  styleDates(document);
+  window.Panel = { styleSelects, styleDates };
+
+  // <form data-confirm="Question?"> asks before it is sent.
+  document.addEventListener("submit", (event) => {
+    const question = event.target.dataset.confirm;
+    if (question && !window.confirm(question)) event.preventDefault();
+  });
 
   // <table data-table> loads its rows from the page's own address.
   if ($.fn.DataTable) {

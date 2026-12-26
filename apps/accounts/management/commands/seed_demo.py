@@ -12,6 +12,8 @@ from apps.billing.access import access_for
 from apps.billing.models import Package
 from apps.billing.services import give_package
 from apps.companies.models import Company
+from apps.contacts.demo import add_demo_contacts
+from apps.core.tenancy import company_context
 
 COMPANIES = [("Aarong Craft", "craft", "Business"), ("Dhaka Books", "books", "Starter")]
 
@@ -77,6 +79,8 @@ class Command(BaseCommand):
                     is_trial=True,
                     ends_on=timezone.localdate() + timedelta(days=13),
                 )
+            with company_context(company):
+                add_demo_contacts()
             for role in Role:
                 email = f"{role}@{slug}.test"
                 if not User.objects.filter(email=email).exists():

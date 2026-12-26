@@ -2,6 +2,7 @@
 
 from apps.accounts.models import User
 from apps.companies.models import Company
+from apps.contacts.models import Contact
 from apps.core.tenancy import company_context
 
 from .access import LimitReached, access_for, forget_access
@@ -10,6 +11,7 @@ from .models import LIMITS
 # Each phase adds its own counter here. Limits without one are not in use yet.
 COUNTERS = {
     "users": lambda: User.members.filter(is_active=True).count(),
+    "contacts": lambda: Contact.objects.count(),
 }
 
 

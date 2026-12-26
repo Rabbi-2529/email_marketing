@@ -1,0 +1,23 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}{% if segment %}{{ segment }}{% else %}Add segment{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if segment %}{{ segment }}{% else %}Add segment{% endif %}</h1></div>
+<div class="card">
+<form method="post" novalidate data-segment data-count-url="{% url 'contacts:segment_count' %}">
+  {% csrf_token %}{{ form.rules }}
+  {% for error in form.non_field_errors %}<div class="message message-error" role="alert">{{ error }}</div>{% endfor %}
+  {% for error in form.rules.errors %}<div class="message message-error" role="alert">{{ error }}</div>{% endfor %}
+  <div class="pair">{% include "ui/field.html" with field=form.name %}
+    <div class="field"><label for="id_match_all">People must match</label><select id="id_match_all" name="match_all" data-select><option value="True">All of the rules</option><option value="False"{% if not form.match_all.value or form.match_all.value == "False" %} selected{% endif %}>Any of the rules</option></select></div></div>
+  <h2 class="section-title">Rules</h2>
+  <div data-rules></div>
+  <button class="btn" type="button" data-add-rule>{% icon "plus" %}Add rule</button>
+  <p class="message spaced" data-count aria-live="polite">Counting</p>
+  <div class="actions"><button class="btn btn-main">Save segment</button><a class="btn" href="{% url 'contacts:segments' %}">Cancel</a></div>
+</form>
+{% if segment %}<form class="actions" method="post" action="{% url 'contacts:segment_delete' segment.pk %}" data-confirm="Delete this segment? The contacts in it are kept.">{% csrf_token %}<button class="btn btn-bad">Delete segment</button></form>{% endif %}
+</div>
+{{ setup|json_script:"segment-setup" }}
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/segment.js' %}"></script>{% endblock %}

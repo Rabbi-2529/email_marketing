@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.billing",
     "apps.branding",
+    "apps.contacts",
     "apps.dashboard",
     "apps.console",
 ]
@@ -80,6 +81,13 @@ TEMPLATES = [
 DATABASES = {
     "default": env.db("DATABASE_URL", default=f"sqlite:///{(BASE_DIR / 'db.sqlite3').as_posix()}")
 }
+if DATABASES["default"]["ENGINE"].endswith("sqlite3"):
+    # Lets the website and a background worker use the same file without lock errors.
+    DATABASES["default"]["OPTIONS"] = {
+        "timeout": 30,
+        "transaction_mode": "IMMEDIATE",
+        "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+    }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "accounts.User"
@@ -110,8 +118,17 @@ TIME_ZONE = env("TIME_ZONE", default="Asia/Dhaka")
 USE_I18N = True
 USE_TZ = True
 
+# Background jobs. Run a worker with: celery -A config worker
+CELERY_BROKER_URL = env("REDIS_URL", default="")
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_TIMEZONE = TIME_ZONE
+
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Uploaded contact files. Never served by the web server.
+PRIVATE_ROOT = BASE_DIR / "private"

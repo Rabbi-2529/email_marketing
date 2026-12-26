@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}{% if kind == 'list' %}Lists{% else %}Tags{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if kind == "list" %}Lists{% else %}Tags{% endif %}</h1><p class="muted">{% if kind == "list" %}Groups you send campaigns to.{% else %}Short labels for telling people apart.{% endif %}</p></div><a class="btn btn-main" href="{% if kind == 'list' %}{% url 'contacts:list_add' %}{% else %}{% url 'contacts:tag_add' %}{% endif %}">{% icon "plus" %}Add {{ kind }}</a></div>
+<div class="card">{% include "ui/table.html" with empty="Nothing here yet." %}</div>
+{% endblock %}

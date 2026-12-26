@@ -1,0 +1,10 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}{% if contact %}{{ contact }}{% else %}Add contact{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if contact %}{{ contact }}{% else %}Add contact{% endif %}</h1></div>
+{% if suppression %}<div class="message message-warning">Not emailed: {{ suppression.get_reason_display|lower }} since {{ suppression.created_at|date:"j M Y" }}.</div>{% endif %}
+<div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}
+  <div class="actions"><button class="btn btn-main">Save</button><a class="btn" href="{% url 'contacts:contacts' %}">Cancel</a></div></form>
+{% if contact %}<form class="actions" method="post" action="{% url 'contacts:contact_delete' contact.pk %}" data-confirm="Delete this contact? This cannot be undone.">{% csrf_token %}<button class="btn btn-bad">Delete contact</button></form>{% endif %}</div>
+{% endblock %}

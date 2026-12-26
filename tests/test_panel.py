@@ -12,6 +12,9 @@ from apps.accounts.permissions import Role
 from apps.billing.services import record_payment, set_end_date
 from apps.branding.models import Branding
 from apps.companies.models import Company
+from apps.contacts.models import Contact, ContactList, ImportJob, Segment, Suppression, Tag
+from apps.contacts.services import add_field
+from apps.core.tenancy import company_context
 from tests.helpers import make_company
 
 User = get_user_model()
@@ -61,6 +64,9 @@ class AccessTests(PanelCase):
             return [self.payment.package_id]
         if name == "console:invite_again":
             return [self.a.pk, viewer]
+        if name.startswith("contacts:"):
+            kind = name.removeprefix("contacts:").split("_")[0]
+            return [self.contact_things[kind].pk]
         return [self.a.pk if name.startswith("console:") else viewer]
 
     def test_every_page_enforces_its_access(self):
@@ -69,6 +75,20 @@ class AccessTests(PanelCase):
         self.payment = record_payment(
             self.a, amount=1, method="cash", paid_on=timezone.localdate(), months=1
         )
+        with company_context(self.a):
+            job = ImportJob.objects.create(kind="csv", file_name="x", status="done")
+            group = ContactList.objects.create(name="L")
+            self.contact_things = {
+                "contact": Contact.objects.create(email="c@x.test"),
+                "list": group,
+                "tag": Tag.objects.create(name="T"),
+                "field": add_field("City", "text"),
+                "segment": Segment.objects.create(
+                    name="S", rules=[{"field": "list", "op": "in", "value": group.pk}]
+                ),
+                "unblock": Suppression.objects.create(email="b@x.test"),
+                "import": job,
+            }
         people = {"visitor": None, "root": self.root, **self.users}
         checked = 0
         for name, pattern in named_views():

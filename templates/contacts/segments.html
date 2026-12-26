@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}Segments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Segments</h1><p class="muted">People who match rules you choose. Always up to date.</p></div><a class="btn btn-main" href="{% url 'contacts:segment_add' %}">{% icon "plus" %}Add segment</a></div>
+<div class="card">{% include "ui/table.html" with empty="No segments yet." %}</div>
+{% endblock %}
