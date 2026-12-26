@@ -17,7 +17,7 @@ HOME_DIR=/srv/email-marketing
 APP=$HOME_DIR/app
 SOURCE=$(cd "$(dirname "$0")/.." && pwd)
 
-WEB_PORT=8100
+WEB_PORT=8140
 REDIS_PORT=6390
 
 echo "== 0. Is there room for us?"
@@ -147,8 +147,9 @@ systemctl restart email-web email-worker email-quick email-beat
 systemctl enable --now email-backup.timer email-restore-test.timer
 
 echo "== 9. Website"
+# Its name puts it last, so requests for unknown names go where they went before.
 if grep -qE '^\s*include\s+/etc/nginx/sites-enabled/' /etc/nginx/nginx.conf; then
-  site=/etc/nginx/sites-available/email-marketing link=/etc/nginx/sites-enabled/email-marketing
+  site=/etc/nginx/sites-available/email-marketing link=/etc/nginx/sites-enabled/z-email-marketing
 else
   site=/etc/nginx/conf.d/email-marketing.conf link=
 fi

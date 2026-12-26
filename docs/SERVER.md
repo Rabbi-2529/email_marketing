@@ -17,7 +17,7 @@ sudo bash deploy/install.sh mail.example.com you@example.com
 ```
 
 It works beside other projects on the same server: it adds its own user, folder, database, Redis
-(port 6390), services (`email-*`, port 8100) and Nginx site, installs only what is missing, and
+(port 6390), services (`email-*`, port 8140) and Nginx site, installs only what is missing, and
 upgrades or restarts nothing that is there. It stops before changing anything if a port, the
 domain or a name is already in use, or if something other than Nginx answers on port 80.
 

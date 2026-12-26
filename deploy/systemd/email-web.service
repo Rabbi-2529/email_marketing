@@ -8,7 +8,7 @@ User=emailapp
 Group=emailapp
 WorkingDirectory=/srv/email-marketing/app
 Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
-ExecStart=/srv/email-marketing/venv/bin/gunicorn config.wsgi --bind 127.0.0.1:8100 --workers 3 --threads 4 --timeout 60 --max-requests 5000 --max-requests-jitter 500
+ExecStart=/srv/email-marketing/venv/bin/gunicorn config.wsgi --bind 127.0.0.1:8140 --workers 3 --threads 4 --timeout 60 --max-requests 5000 --max-requests-jitter 500
 Restart=always
 RestartSec=3
 NoNewPrivileges=yes
