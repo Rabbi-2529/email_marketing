@@ -28,7 +28,7 @@ from .starters import STARTERS, starter
 
 
 def emails(request):
-    rows = EmailTemplate.objects.select_related("by")
+    rows = EmailTemplate.objects.filter(is_quick=False).select_related("by")
     kind, search = request.GET.get("kind", ""), request.GET.get("q", "").strip()
     if kind in EmailKind:
         rows = rows.filter(kind=kind)

@@ -13,35 +13,40 @@ class Entry:
     permission: str | None = None
 
 
+# (title, icon, entries). A title makes a group that opens and closes.
 COMPANY_MENU = [
-    ("", [Entry("Dashboard", "dashboard:home", "home")]),
+    ("", "", [Entry("Dashboard", "dashboard:home", "home")]),
     (
-        "Emails",
+        "Messaging",
+        "send",
         [
-            Entry("Campaigns", "campaigns:campaigns", "megaphone", "reports.view"),
-            Entry("Calendar", "campaigns:calendar", "calendar", "reports.view"),
-            Entry("Designs", "emails:emails", "mail", "templates.edit"),
-            Entry("Reports", "reports:report", "chart", "reports.view"),
+            Entry("Send Email", "campaigns:compose", "mail", "campaigns.send"),
+            Entry("Campaign", "campaigns:campaigns", "megaphone", "reports.view"),
+            Entry("Schedule", "campaigns:calendar", "calendar", "reports.view"),
+            Entry("Sender Email", "sending:home", "send", "domains.manage"),
+            Entry("Templates", "emails:emails", "palette", "templates.edit"),
         ],
     ),
     (
-        "Audience",
+        "Contacts",
+        "users",
         [
-            Entry("Contacts", "contacts:contacts", "users", "contacts.edit"),
-            Entry("Lists", "contacts:lists", "list", "contacts.edit"),
+            Entry("All Contacts", "contacts:contacts", "users", "contacts.edit"),
+            Entry("Groups", "contacts:lists", "list", "contacts.edit"),
+            Entry("Import File", "contacts:imports", "upload", "contacts.edit"),
+            Entry("Blocked", "contacts:blocked", "block", "contacts.edit"),
             Entry("Tags", "contacts:tags", "tag", "contacts.edit"),
             Entry("Segments", "contacts:segments", "filter", "contacts.edit"),
-            Entry("Fields", "contacts:fields", "fields", "contacts.edit"),
-            Entry("Imports", "contacts:imports", "upload", "contacts.edit"),
-            Entry("Blocked", "contacts:blocked", "block", "contacts.edit"),
+            Entry("Extra Fields", "contacts:fields", "fields", "contacts.edit"),
         ],
     ),
+    ("", "", [Entry("Reports", "reports:report", "chart", "reports.view")]),
+    ("", "", [Entry("Developer API", "api_pages:home", "key", "api.manage")]),
     (
-        "Company",
+        "Settings",
+        "shield",
         [
             Entry("Team", "accounts:team", "team", "team.manage"),
-            Entry("Sending", "sending:home", "send", "domains.manage"),
-            Entry("API", "api_pages:home", "key", "api.manage"),
             Entry("Branding", "branding:edit", "palette", "branding.manage"),
             Entry("Package", "billing:home", "card", "billing.manage"),
             Entry("Sign-in activity", "accounts:activity", "shield", "activity.view"),
@@ -51,6 +56,7 @@ COMPANY_MENU = [
 
 ROOT_MENU = [
     (
+        "",
         "",
         [
             Entry("Overview", "console:home", "home"),
@@ -68,7 +74,7 @@ ROOT_MENU = [
 
 def build_menu(user, path):
     menu = []
-    for title, entries in ROOT_MENU if user.is_root else COMPANY_MENU:
+    for title, icon, entries in ROOT_MENU if user.is_root else COMPANY_MENU:
         items = []
         for entry in entries:
             if entry.permission and not user.can(entry.permission):
@@ -83,7 +89,8 @@ def build_menu(user, path):
                 }
             )
         if items:
-            menu.append({"title": title, "items": items})
+            is_open = title == "Messaging" or any(item["active"] for item in items)
+            menu.append({"title": title, "icon": icon, "items": items, "open": is_open})
     return menu
 
 

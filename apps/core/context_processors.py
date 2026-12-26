@@ -1,5 +1,7 @@
 from django.conf import settings
 
+from apps.billing.usage import room
+
 from .menu import build_menu
 
 
@@ -13,4 +15,8 @@ def panel(request):
         return {}
     if not user.is_root and getattr(request, "company", None) is None:
         return {}
-    return {"menu": build_menu(user, request.path)}
+    context = {"menu": build_menu(user, request.path)}
+    if not user.is_root and user.can("campaigns.send"):
+        context["emails_left"] = room(request.company, "emails")
+        context["shows_balance"] = True
+    return context

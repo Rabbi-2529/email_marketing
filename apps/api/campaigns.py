@@ -48,7 +48,7 @@ class Templates(CompanyEndpoint):
     @extend_schema(operation_id="List designs", tags=["Designs"],
                    responses=TemplateShown(many=True))  # fmt: skip
     def get(self, request):
-        rows = EmailTemplate.objects.all()
+        rows = EmailTemplate.objects.filter(is_quick=False)
         return self.page(rows, lambda found: TemplateShown(found, many=True).data)
 
 
@@ -188,7 +188,10 @@ class OneCampaign(Campaigns):
         examples=[OpenApiExample("one", request_only=True, value=SAMPLE)],
     )  # fmt: skip
     def put(self, request, pk):
-        return Response(CampaignShown(self.save(self.draft(pk))).data)
+        campaign = self.draft(pk)
+        if campaign.is_direct:
+            raise services.CampaignError("This was made on the Send Email page. Change it there.")
+        return Response(CampaignShown(self.save(campaign)).data)
 
     @extend_schema(operation_id="Delete a draft", tags=["Campaigns"], responses={204: None})
     def delete(self, request, pk):

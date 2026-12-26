@@ -42,7 +42,6 @@ from apps.sending.mail import (
 from apps.sending.models import Sender, SendingServer
 from apps.sending.providers import SendError, connect
 from apps.sending.warmup import count_today, give_back_today, left_today
-from apps.templates_lib.details import values_for
 from apps.templates_lib.services import Draft
 from apps.webhooks.outbox import listeners, notify
 
@@ -72,7 +71,8 @@ def prepare(company, campaign_id):
     if campaign is None:
         return
     try:
-        audience = audience_of(campaign)
+        # Someone who typed the addresses has made the list already.
+        audience = Contact.objects.none() if campaign.is_direct else audience_of(campaign)
         while _list_batch(campaign, audience):
             pass
     except AudienceError as error:
@@ -306,7 +306,9 @@ class Writer:
     def __init__(self, company, batch):
         campaign = batch.campaign
         self.company, self.sender = company, batch.sender
-        draft = Draft(company, campaign.design, campaign.subject, campaign.preheader)
+        draft = Draft(
+            company, campaign.design, campaign.subject, campaign.preheader, campaign.columns
+        )
         self.compiled = draft.compile()
         if campaign.track:
             add_tracking(self.compiled, campaign.links)
@@ -329,7 +331,7 @@ class Writer:
 
     def raw(self, row):
         code = code_for(row)
-        values = values_for(row.contact, self.company, self.fields, unsubscribe_url(code))
+        values = row.details(self.company, self.fields, unsubscribe_url(code))
         values["_code"] = code
         mine = {pk for pk, members in self.segments.items() if row.contact_id in members}
         subject, html, text = self.compiled.fill(values, mine)
@@ -356,7 +358,7 @@ def _send(company, lane, batch):
                     if not _still_ours(lane):
                         break
                 refusal = (
-                    "The contact was deleted." if row.contact is None
+                    "The contact was deleted." if row.contact is None and row.values is None
                     else "On your blocked list." if row.email in blocked
                     else ""
                 )  # fmt: skip

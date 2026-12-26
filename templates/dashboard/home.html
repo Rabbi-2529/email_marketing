@@ -2,7 +2,7 @@
 {% load ui %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Hello, {{ request.user }}</h1></div>
+<div class="page-head"><h1>Hello, {{ request.user }}</h1>{% can "campaigns.send" as sends %}{% if sends %}<a class="btn btn-main" href="{% url 'campaigns:compose' %}">{% icon "send" %}Send Email</a>{% endif %}</div>
 {% can "team.manage" as manages_team %}
 {% if latest %}{% include "ui/tiles.html" with tiles=report.tiles|slice:":3" %}
 <div class="split spaced"><div class="card">{% include "ui/chart.html" with chart=report.charts.0 %}<p class="field-help">The last 30 days. <a href="{% url 'reports:report' %}">All reports</a></p></div>

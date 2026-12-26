@@ -29,6 +29,8 @@ class EmailTemplate(CompanyOwnedModel):
     design = models.JSONField(default=dict)
     # Goes up with every save, so two people cannot silently overwrite each other.
     revision = models.PositiveIntegerField(default=1)
+    # Written on the Send Email page for one sending, so it stays out of the list of designs.
+    is_quick = models.BooleanField(default=False)
     by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
     )

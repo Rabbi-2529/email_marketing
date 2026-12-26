@@ -320,34 +320,8 @@
     area.setAttribute("aria-multiline", "true");
     area.setAttribute("aria-labelledby", label.id);
     area.innerHTML = value || ""; // already cleaned by the server
-    const run = (command, argument) => { area.focus(); document.execCommand(command, false, argument); set(area.innerHTML); };
-    [["B", "bold", "Bold"], ["I", "italic", "Italic"], ["•", "insertUnorderedList", "List"], ["1.", "insertOrderedList", "Numbered list"]].forEach(([text, command, title]) => {
-      const tool = button(text, "tool tool-" + command, () => run(command), title);
-      tool.addEventListener("mousedown", (event) => event.preventDefault()); // keeps the selection
-      tools.append(tool);
-    });
-    const linkTool = button("Link", "tool", () => {
-      const chosen = window.getSelection().toString();
-      const link = window.prompt(chosen ? "Where should “" + chosen + "” go?" : "Select some words first, then choose Link.", "https://");
-      if (chosen && link) run("createLink", link);
-    }, "Link");
-    linkTool.addEventListener("mousedown", (event) => event.preventDefault());
-    tools.append(linkTool);
-    area.addEventListener("focus", () => document.execCommand("defaultParagraphSeparator", false, "p"));
-    area.addEventListener("input", () => set(area.innerHTML));
-    area.addEventListener("paste", (event) => { // words only, not the look of the page they came from
-      event.preventDefault();
-      document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
-    });
-    area.addEventListener("drop", (event) => event.preventDefault());
-    let last = null;
-    area.addEventListener("blur", () => { const s = window.getSelection(); if (s.rangeCount && area.contains(s.anchorNode)) last = s.getRangeAt(0).cloneRange(); });
-    box.append(label, tools, area, detailPicker((text) => {
-      area.focus();
-      if (last) { const s = window.getSelection(); s.removeAllRanges(); s.addRange(last); }
-      document.execCommand("insertText", false, text);
-      set(area.innerHTML);
-    }));
+    const insertText = window.Panel.rich(area, tools, set);
+    box.append(label, tools, area, detailPicker(insertText));
     return box;
   }
 

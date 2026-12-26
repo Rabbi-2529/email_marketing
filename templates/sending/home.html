@@ -1,15 +1,15 @@
 {% extends "layouts/panel.html" %}
 {% load ui %}
-{% block title %}Sending{% endblock %}
+{% block title %}Sender Email{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Sending</h1><p class="muted">Your domains, and the addresses your emails come from.</p></div></div>
+<div class="page-head"><div><h1>Sender Email</h1><p class="muted">The addresses your emails come from. Each needs a domain you own.</p></div></div>
 {% if not has_server %}<div class="message message-warning">Sending is not switched on for this platform yet. You can add your domain once it is.</div>{% endif %}
 <div class="stack">
 <div class="card"><div class="page-head"><h2>Domains</h2>{% if has_server %}<a class="btn btn-small" href="{% url 'sending:domain_add' %}">{% icon "plus" %}Add domain</a>{% endif %}</div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Domain</th><th>Status</th><th>Last checked</th></tr></thead><tbody>
 {% for domain in domains %}<tr><td><a class="cell-link" href="{% url 'sending:domain' domain.pk %}">{{ domain }}</a></td><td><span class="badge badge-{{ domain.state.1 }}">{{ domain.state.0 }}</span></td><td>{{ domain.checked_at|date:"j M Y, g:i a"|default:"Never" }}</td></tr>
 {% empty %}<tr><td colspan="3" class="muted">Add the domain you own, such as shop.com, to start sending.</td></tr>{% endfor %}</tbody></table></div></div>
-{% if domains %}<div class="card"><div class="page-head"><h2>From addresses</h2><a class="btn btn-small" href="{% url 'sending:sender_add' %}">{% icon "plus" %}Add address</a></div>
+{% if domains %}<div class="card"><div class="page-head"><h2>Sender emails</h2><a class="btn btn-small" href="{% url 'sending:sender_add' %}">{% icon "plus" %}Add sender email</a></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Address</th><th>Replies go to</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
 {% for sender in senders %}<tr><td><a class="cell-link" href="{% url 'sending:sender_edit' sender.pk %}">{{ sender.name }}</a><span class="sub">{{ sender.email }}</span></td><td>{{ sender.reply_to|default:sender.email }}</td><td class="number">{% if sender.domain.is_ready %}<a class="btn btn-small" href="{% url 'sending:sender_test' sender.pk %}">Send test</a>{% else %}<span class="badge badge-{{ sender.domain.state.1 }}">{{ sender.domain.state.0 }}</span>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="3" class="muted">No addresses yet.</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}

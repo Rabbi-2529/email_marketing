@@ -2,7 +2,7 @@ from django.urls import path
 
 from apps.core.access import company_page, public
 
-from . import views
+from . import compose_views, views
 
 app_name = "campaigns"
 
@@ -14,6 +14,8 @@ def page(route, view, name, permission):
 SEE, EDIT, SEND = "reports.view", "campaigns.edit", "campaigns.send"
 
 urlpatterns = [
+    path("app/send/", company_page(SEND)(compose_views.page), name="compose"),
+    path("app/send/columns/", company_page(SEND)(compose_views.columns), name="columns"),
     page("", views.CampaignsView.as_view(), "campaigns", SEE),
     page("calendar/", views.calendar, "calendar", SEE),
     page("new/", views.campaign_form, "add", EDIT),

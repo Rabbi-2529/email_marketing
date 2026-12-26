@@ -13,13 +13,13 @@
     {% if campaign.is_busy or campaign.status == "paused" %}<form method="post" action="{% url 'campaigns:stop' campaign.pk %}" data-confirm="Stop for good? Those still waiting will never get it.">{% csrf_token %}<button class="btn btn-bad">Stop</button></form>{% endif %}
     {% if campaign.status == "scheduled" %}<form method="post" action="{% url 'campaigns:unschedule' campaign.pk %}">{% csrf_token %}<button class="btn">Back to draft</button></form>{% endif %}{% endif %}
     {% if campaign.started_at %}<a class="btn" href="{% url 'campaigns:pdf' campaign.pk %}">{% icon "download" %}PDF</a>{% endif %}
-    {% if ended and edits %}<form method="post" action="{% url 'campaigns:copy' campaign.pk %}">{% csrf_token %}<button class="btn">Copy</button></form>{% endif %}
+    {% if ended and edits %}<form method="post" action="{% url 'campaigns:copy' campaign.pk %}">{% csrf_token %}<button class="btn">{% if campaign.is_direct %}Send again{% else %}Copy{% endif %}</button></form>{% endif %}
   </div>
 </div>
 <div class="split">
   <div class="stack">
     {% if review %}
-    {% if review.stops %}<div class="card"><h2>Before you can send</h2><ul class="problems">{% for text in review.stops %}<li>{{ text }}</li>{% endfor %}</ul>{% if edits and campaign.email %}<div class="actions"><a class="btn btn-small" href="{% url 'emails:edit' campaign.email.pk %}">Open the design</a></div>{% endif %}</div>
+    {% if review.stops %}<div class="card"><h2>Before you can send</h2><ul class="problems">{% for text in review.stops %}<li>{{ text }}</li>{% endfor %}</ul>{% if edits and campaign.email and not campaign.is_direct %}<div class="actions"><a class="btn btn-small" href="{% url 'emails:edit' campaign.email.pk %}">Open the template</a></div>{% endif %}</div>
     {% else %}<div class="card"><h2>Ready to send to {{ review.people|limit }} {{ review.people|pluralize:"person,people" }}</h2>
       {% if hours %}<p class="muted">At {{ campaign.per_hour|limit }} an hour, this takes about {{ hours|limit }} hours.</p>{% endif %}
       {% if sends %}<div class="send-choices"><form method="post" action="{% url 'campaigns:send' campaign.pk %}" data-confirm="Send to {{ review.people|limit }} {{ review.people|pluralize:'person,people' }} now?">{% csrf_token %}<button class="btn btn-main">{% icon "send" %}Send now</button></form>
@@ -43,7 +43,7 @@
       {% if problems and sees_people %}<div class="table-wrap"><table class="table"><thead><tr><th>Email</th><th>What happened</th></tr></thead><tbody>{% for person in problems %}<tr><td>{{ person.email }}</td><td>{{ person.error }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}</div>{% endif %}
     {% if report.sent and report.links %}<div class="card"><h2>Links</h2><div class="table-wrap"><table class="table"><thead><tr><th>Address</th><th class="number">People</th></tr></thead><tbody>{% for link in report.links %}<tr><td class="long">{{ link.url }}</td><td class="number">{{ link.people|limit }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
     <div class="card"><h2>Details</h2><ul class="facts">
-      <li><span>Design</span><span>{{ campaign.email|default:"Removed" }}</span></li>
+      {% if not campaign.email.is_quick %}<li><span>Template</span><span>{{ campaign.email|default:"Removed" }}</span></li>{% endif %}
       <li><span>From</span><span>{{ campaign.sender|default:"Removed" }}</span></li>
       <li><span>To</span><span>{{ chosen.to|join:", "|default:"Nobody yet" }}</span></li>
       {% if chosen.without %}<li><span>Without</span><span>{{ chosen.without|join:", " }}</span></li>{% endif %}

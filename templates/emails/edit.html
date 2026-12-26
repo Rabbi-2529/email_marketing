@@ -5,7 +5,7 @@
 <div class="builder" data-builder data-csrf="{{ csrf_token }}">
   <div class="builder-head">
     <a class="btn" href="{% url 'emails:emails' %}">Back</a>
-    <input class="builder-name" name="name" value="{{ email.name }}" maxlength="100" aria-label="Name of the design">
+    <input class="builder-name" name="name" value="{{ email.name }}" maxlength="100" aria-label="Name of the template">
     <div class="page-actions"><span class="muted" data-state aria-live="polite"></span><button class="btn" type="button" data-open-test>{% icon "send" %}Send test</button><button class="btn btn-main" type="button" data-save>Save</button></div>
   </div>
   <div class="message message-error" data-error role="alert" hidden></div>
@@ -39,5 +39,6 @@
 {% endblock %}
 {% block page_js %}
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.3/Sortable.min.js" integrity="sha384-/jkFGhPVLS9HIUzX09xB5W3coE5q1X5NXZA/PuOAdOaRxUPczlZmKzYEq9QcJnW0" crossorigin="anonymous"></script>
+<script src="{% static 'js/rich.js' %}"></script>
 <script src="{% static 'js/builder.js' %}"></script>
 {% endblock %}

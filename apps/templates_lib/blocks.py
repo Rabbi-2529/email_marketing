@@ -223,8 +223,9 @@ def clean_link(text):
 class Cleaner:
     """Turns whatever arrives into a safe design, and lists what the writer should fix."""
 
-    def __init__(self):
-        self.known = details.available()
+    def __init__(self, columns=()):
+        """`columns`: more details that only this sending has, from its own file."""
+        self.known = {**details.available(), **dict.fromkeys(columns, "")}
         self.pictures = {}
         self.segments = dict(Segment.objects.values_list("pk", "name"))
         self.problems = []

@@ -87,6 +87,14 @@ Tests: `venv\Scripts\python manage.py test`
 - `CAMPAIGN_LANES` (4) is how many workers one campaign may use at once. Run at least that many.
 - Speed is limited per campaign, per sending server, and per new domain (`sending/warmup.py`).
 
+## Send Email page
+
+- `/app/send/` is the quick way to send: sender, people, subject, text, one button. It makes an
+  ordinary campaign, so every rule of the engine holds (`campaigns/compose*.py`).
+- People who are typed, uploaded or on the team are kept with the campaign (`is_direct`), not added
+  to the contacts. The columns of a Dynamic Email file are kept per person in `Recipient.values`.
+- What is written there is stored as an `EmailTemplate` with `is_quick`, hidden from Templates.
+
 ## Tracking and returned emails
 
 - `/c/` counts a click and goes on to the real page, `/o/` is the invisible picture, `/u/` is the

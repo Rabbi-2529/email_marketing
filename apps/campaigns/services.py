@@ -5,12 +5,14 @@ from urllib.parse import urlparse
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.utils import timezone
 
 from apps.billing.usage import room
 from apps.companies.models import Company
+from apps.contacts.models import Suppression
 from apps.sending.mail import CannotSend, check_sender
+from apps.templates_lib.details import sample_values
 from apps.templates_lib.services import Draft
 
 from . import engine
@@ -27,7 +29,25 @@ class CampaignError(Exception):
 
 def _draft_of(company, campaign):
     email = campaign.email
-    return Draft(company, email.design, email.subject, email.preheader) if email else None
+    return (
+        Draft(company, email.design, email.subject, email.preheader, campaign.columns)
+        if email
+        else None
+    )
+
+
+def sample(company, campaign):
+    """An invented person, with the details the first one in the file has."""
+    first = campaign.recipients.order_by("pk").first() if campaign.columns else None
+    own = {key: value for key, value in (first.values or {}).items() if value} if first else {}
+    return sample_values(company) | own
+
+
+def _people(campaign):
+    if campaign.is_direct:
+        blocked = Suppression.objects.filter(email=OuterRef("email"))
+        return campaign.recipients.filter(~Exists(blocked)).count()
+    return audience_of(campaign).count()
 
 
 def review(company, campaign):
@@ -35,7 +55,7 @@ def review(company, campaign):
     stops, notes, people = [], [], 0
     draft = _draft_of(company, campaign)
     if draft is None:
-        stops.append("Choose a design.")
+        stops.append("Choose a template.")
     else:
         stops += [problem["text"] for problem in draft.problems]
     if campaign.sender is None:
@@ -46,7 +66,7 @@ def review(company, campaign):
         except CannotSend as error:
             stops.append(str(error))
     try:
-        people = audience_of(campaign).count()
+        people = _people(campaign)
         if not people:
             stops.append("Nobody would get this. The chosen people are blocked, or there are none.")
     except AudienceError as error:

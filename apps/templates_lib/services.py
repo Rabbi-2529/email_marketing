@@ -10,9 +10,9 @@ from .render import CLIPPED_AT, Look, compile_email
 class Draft:
     """A design as the browser sent it, or as stored: checked, and ready to show or send."""
 
-    def __init__(self, company, design, subject, preheader):
+    def __init__(self, company, design, subject, preheader, columns=()):
         self.company = company
-        cleaner = Cleaner()
+        cleaner = Cleaner(columns)
         self.subject, self.preheader = clean_subject(cleaner, subject, preheader)
         self.design = cleaner.design(design)
         self.problems, self.pictures = cleaner.problems, cleaner.pictures

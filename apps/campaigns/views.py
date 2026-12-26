@@ -26,7 +26,7 @@ from apps.reports.build import REACTIONS, people
 from apps.reports.figures import LABELS
 from apps.reports.pdf import Paper
 from apps.sending.models import Message, Sender, SendingServer
-from apps.templates_lib.details import fill_text, sample_values, values_for
+from apps.templates_lib.details import fill_text, sample_values
 from apps.templates_lib.models import EmailTemplate
 from apps.templates_lib.services import Draft
 from apps.templates_lib.views import email_page
@@ -83,6 +83,8 @@ def campaign_form(request, pk=None):
     if pk and campaign.status != State.DRAFT:
         messages.info(request, "Only a draft can be changed.")
         return redirect("campaigns:campaign", pk)
+    if campaign.is_direct:
+        return redirect(f"{reverse('campaigns:compose')}?again={pk}")
     first = {}
     if not pk and request.GET.get("email", "").isdecimal():
         email = EmailTemplate.objects.filter(pk=request.GET["email"][:18]).first()
@@ -98,7 +100,7 @@ def campaign_form(request, pk=None):
     context = {
         "form": form,
         "campaign": campaign,
-        "has_emails": EmailTemplate.objects.exists(),
+        "has_emails": EmailTemplate.objects.filter(is_quick=False).exists(),
         "has_senders": Sender.objects.exists(),
     }
     return render(request, "campaigns/form.html", context)
@@ -125,7 +127,7 @@ def campaign_detail(request, pk):
         "counts": counts,
         "subject": fill_text(
             campaign.subject or (campaign.email.subject if campaign.email else ""),
-            sample_values(request.company),
+            services.sample(request.company, campaign),
         ),
         "chosen": names(campaign),
         "ended": campaign.status in (State.SENT, State.STOPPED),
@@ -190,9 +192,11 @@ def campaign_preview(request, pk):
     source = campaign.email if campaign.status == State.DRAFT else campaign
     if source is None:
         raise Http404
-    draft = Draft(request.company, source.design, source.subject, source.preheader)
+    draft = Draft(
+        request.company, source.design, source.subject, source.preheader, campaign.columns
+    )
     compiled = draft.compile(preview=True, dark=False)
-    return email_page(compiled.fill(sample_values(request.company))[1])
+    return email_page(compiled.fill(services.sample(request.company, campaign))[1])
 
 
 DID = {
@@ -334,7 +338,10 @@ def stop(request, pk):
 
 @require_POST
 def copy(request, pk):
-    made = services.copy(get_object_or_404(Campaign, pk=pk), request.user)
+    campaign = get_object_or_404(Campaign, pk=pk)
+    if campaign.is_direct:
+        return redirect(f"{reverse('campaigns:compose')}?again={pk}")
+    made = services.copy(campaign, request.user)
     messages.success(request, "Copied. Check it, then send.")
     return redirect("campaigns:edit", made.pk)
 
@@ -386,9 +393,7 @@ def clicked(request, code, number):
     if not 1 <= number <= len(links):
         raise Http404
     with company_context(company):
-        values = {"company": company.name, "email": person.email}
-        if person.contact:
-            values = values_for(person.contact, company, active_fields(), "")
+        values = person.details(company, active_fields())
         events.record_click(person, number, events.is_machine(request, person))
     return redirect(fill_text(links[number - 1], values))
 

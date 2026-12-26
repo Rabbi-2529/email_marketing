@@ -20,9 +20,9 @@ class CampaignForm(forms.ModelForm):
         choices=[("some", "People I choose"), ("everyone", "Everyone in my contacts")],
         widget=forms.Select(attrs={"data-select": "", "data-who": ""}),
     )
-    lists = _many("In any of these lists")
+    lists = _many("In any of these groups")
     segments = _many("Or in any of these segments")
-    not_lists = _many("But not in these lists")
+    not_lists = _many("But not in these groups")
     not_segments = _many("And not in these segments")
 
     class Meta:
@@ -41,7 +41,9 @@ class CampaignForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["email"].queryset = EmailTemplate.objects.order_by("-updated_at")
+        self.fields["email"].queryset = EmailTemplate.objects.filter(is_quick=False).order_by(
+            "-updated_at"
+        )
         self.fields["sender"].queryset = Sender.objects.all()
         for name in ("email", "sender"):
             self.fields[name].required = True
@@ -56,7 +58,7 @@ class CampaignForm(forms.ModelForm):
         data = super().clean()
         everyone = data.get("who") == "everyone"
         if not everyone and not self.errors and not data.get("lists") and not data.get("segments"):
-            self.add_error("lists", "Choose at least one list or segment.")
+            self.add_error("lists", "Choose at least one group or segment.")
         self.instance.everyone = everyone
         self.instance.audience = {
             name: [row.pk for row in data.get(name) or []]

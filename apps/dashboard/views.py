@@ -27,9 +27,9 @@ def home(request):
         context["steps"] = [
             ("Choose your colours", "branding:edit", look.pk is not None),
             ("Add your logo", "branding:edit", bool(look.logo)),
-            ("Set up your sending domain", "sending:home", any(d.is_ready for d in domains)),
+            ("Set up your sender email", "sending:home", any(d.is_ready for d in domains)),
             ("Add your contacts", "contacts:import_upload", Contact.objects.exists()),
-            ("Send your first campaign", "campaigns:add", sent),
+            ("Send your first email", "campaigns:compose", sent),
             ("Invite your team", "accounts:member_add", User.members.count() > 1),
         ]
         context["team_count"] = team.count()

@@ -159,7 +159,7 @@ class ImportForm(forms.ModelForm):
     lists = forms.ModelMultipleChoiceField(
         None, label="Add everyone to", required=False, widget=forms.SelectMultiple(attrs=MANY)
     )
-    new_list = forms.CharField(label="Or make a new list", max_length=80, required=False)
+    new_list = forms.CharField(label="Or make a new group", max_length=80, required=False)
     agree = forms.BooleanField(
         label=CONSENT, error_messages={"required": "You can only import people who agreed."}
     )

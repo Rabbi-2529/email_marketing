@@ -57,7 +57,7 @@ BUILT_IN = {
     "last_name": ("Last name", "text"),
     "phone": ("Phone", "text"),
     "created_at": ("Added on", "added"),
-    "list": ("List", "group"),
+    "list": ("Group", "group"),
     "tag": ("Tag", "group"),
 }
 

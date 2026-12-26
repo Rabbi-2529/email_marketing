@@ -5,6 +5,7 @@ from django.db import models
 from apps.contacts.models import Contact
 from apps.core.models import CompanyOwnedModel
 from apps.sending.models import Sender
+from apps.templates_lib.details import values_for
 from apps.templates_lib.models import EmailTemplate
 
 
@@ -36,11 +37,19 @@ class Campaign(CompanyOwnedModel):
 
     name = models.CharField(max_length=100)
     email = models.ForeignKey(
-        EmailTemplate, on_delete=models.SET_NULL, null=True, related_name="+", verbose_name="Design"
+        EmailTemplate,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="+",
+        verbose_name="Template",
     )
     sender = models.ForeignKey(
         Sender, on_delete=models.SET_NULL, null=True, related_name="+", verbose_name="From"
     )
+    # Made on the Send Email page from typed addresses or a file: its people are on the list of
+    # recipients from the start, and need not be contacts.
+    is_direct = models.BooleanField(default=False)
+    columns = models.JSONField(default=list)  # details from that file, as {{key}}
     everyone = models.BooleanField(default=False)
     audience = models.JSONField(default=dict)  # ids: see audience.GROUPS
     per_hour = models.PositiveIntegerField(
@@ -115,6 +124,7 @@ class Recipient(CompanyOwnedModel):
     campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name="recipients")
     contact = models.ForeignKey(Contact, on_delete=models.SET_NULL, null=True, related_name="+")
     email = models.EmailField()
+    values = models.JSONField(null=True)  # details of someone who need not be a contact
     status = models.CharField(max_length=10, choices=Status, default=Status.WAITING)
     lane = models.PositiveSmallIntegerField(null=True)  # which worker holds it
     tries = models.PositiveSmallIntegerField(default=0)
@@ -148,6 +158,12 @@ class Recipient(CompanyOwnedModel):
     @property
     def tone(self):
         return self.TONES.get(self.status, "plain")
+
+    def details(self, company, fields, unsubscribe_url=""):
+        """What {{first_name}} and the others become. The file wins over the contact."""
+        contact = self.contact or Contact(email=self.email)
+        own = {key: value for key, value in (self.values or {}).items() if value}
+        return values_for(contact, company, fields, unsubscribe_url) | own
 
 
 class Lane(CompanyOwnedModel):

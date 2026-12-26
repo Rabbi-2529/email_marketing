@@ -19,7 +19,7 @@ def sending(request):
         {
             "domains": Domain.objects.select_related("server"),
             "senders": Sender.objects.select_related("domain__server"),
-            "sent": Message.objects.select_related("by")[:10],
+            "sent": Message.objects.filter(kind=Message.Kind.TEST)[:10],
             "has_server": service.default_server() is not None,
         },
     )

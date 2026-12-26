@@ -71,7 +71,7 @@ class ContactsView(TableView):
     columns = (
         Column("", select_all=True),
         Column("Contact", ("email",), ("email", "first_name", "last_name", "phone")),
-        Column("Lists and tags"),
+        Column("Groups and tags"),
         Column("Status"),
         Column("Added", ("created_at",)),
     )

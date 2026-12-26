@@ -18,7 +18,7 @@ def _found(model, ids):
     email people who were meant to be left out."""
     rows = list(model.objects.filter(pk__in=ids))
     if len(rows) != len(set(ids)):
-        raise AudienceError("A chosen list or segment was removed. Choose the people again.")
+        raise AudienceError("A chosen group or segment was removed. Choose the people again.")
     return rows
 
 
@@ -59,6 +59,10 @@ def names(campaign):
         ]
 
     return {
-        "to": ["Everyone"] if campaign.everyone else of("lists", "segments"),
+        "to": ["The addresses you gave"]
+        if campaign.is_direct
+        else ["Everyone"]
+        if campaign.everyone
+        else of("lists", "segments"),  # fmt: skip
         "without": of("not_lists", "not_segments"),
     }

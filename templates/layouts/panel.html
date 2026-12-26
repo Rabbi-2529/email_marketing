@@ -15,11 +15,13 @@
 <div class="panel">
   <nav class="sidebar" id="sidebar" aria-label="Main">
     {% include "ui/brand.html" %}
+    {% if shows_balance %}<a class="balance" href="{% url 'campaigns:compose' %}">{% icon "mail" %}<span>Emails left<strong>{{ emails_left|limit }}</strong></span></a>{% endif %}
     {% for group in menu %}
-      {% if group.title %}<p class="nav-title">{{ group.title }}</p>{% endif %}
+      {% if group.title %}<details class="nav-group"{% if group.open %} open{% endif %}><summary>{% icon group.icon %}{{ group.title }}{% icon "chevron" %}</summary>{% endif %}
       {% for item in group.items %}
-      <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{% icon item.icon %}{{ item.label }}</a>
+      <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{% if not group.title %}{% icon item.icon %}{% endif %}{{ item.label }}</a>
       {% endfor %}
+      {% if group.title %}</details>{% endif %}
     {% endfor %}
   </nav>
   <div class="nav-shade" data-nav-shade hidden></div>

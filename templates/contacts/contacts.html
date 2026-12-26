@@ -13,7 +13,7 @@
   <form class="bulk" method="post" action="{% url 'contacts:contacts_bulk' %}" data-bulk hidden>
     {% csrf_token %}<strong data-bulk-count></strong>
     <div class="field"><select name="action" data-select aria-label="What to do"><option value="">Choose what to do</option>
-      {% if lists %}<optgroup label="Add to list">{% for g in lists %}<option value="list:{{ g.pk }}">{{ g }}</option>{% endfor %}</optgroup>{% endif %}
+      {% if lists %}<optgroup label="Add to group">{% for g in lists %}<option value="list:{{ g.pk }}">{{ g }}</option>{% endfor %}</optgroup>{% endif %}
       {% if tags %}<optgroup label="Add tag">{% for g in tags %}<option value="tag:{{ g.pk }}">{{ g }}</option>{% endfor %}</optgroup>{% endif %}
       <optgroup label="Other"><option value="block">Stop emailing</option><option value="delete">Delete</option></optgroup></select></div>
     <button class="btn btn-main">Apply</button>
