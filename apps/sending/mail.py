@@ -15,7 +15,7 @@ from apps.billing.access import access_for
 from apps.billing.usage import require_room
 from apps.contacts.models import Suppression, clean_email
 
-from .models import Message, MonthlyEmails, SendingServer
+from .models import Hold, Message, MonthlyEmails, SendingServer
 from .providers import SendError, connect
 from .signing import sign
 
@@ -35,6 +35,7 @@ class Email:
     text: str
     html: str = ""
     headers: dict = field(default_factory=dict)
+    ref: str = ""  # goes into the Message-ID, so a returned email says whose it was
 
 
 def _line(text):
@@ -49,14 +50,16 @@ def build(email, *, from_name, from_email, reply_to="", domain=None):
     message["To"] = Address(addr_spec=email.to)
     message["Subject"] = _line(email.subject)
     message["Date"] = format_datetime(timezone.now())
-    message["Message-ID"] = make_msgid(domain=from_email.rpartition("@")[2])
+    host = from_email.rpartition("@")[2]
+    ident = f"<r.{email.ref}@{host}>" if email.ref else make_msgid(domain=host)
     if reply_to:
         message["Reply-To"] = Address(addr_spec=reply_to)
     message.set_content(email.text)
     if email.html:
         message.add_alternative(email.html, subtype="html")
     # Added by hand: Python would break up a long link, and then inboxes cannot read it.
-    extra = "".join(f"{name}: {_line(value)}\r\n" for name, value in email.headers.items())
+    headers = {"Message-ID": ident, **email.headers}
+    extra = "".join(f"{name}: {_line(value)}\r\n" for name, value in headers.items())
     raw = extra.encode("ascii", "replace") + message.as_bytes()
     return sign(raw, domain) if domain else raw
 
@@ -75,7 +78,9 @@ def raw_for(email, sender):
 
 
 def return_path(domain):
-    return f"bounces@{domain.return_domain}" if domain.server.return_host else ""
+    if domain.server.return_host:
+        return f"bounces@{domain.return_domain}"
+    return domain.server.bounce_address
 
 
 def count_emails(company, number):
@@ -97,6 +102,11 @@ def check_sender(company, sender):
     """The rules every kind of sending shares."""
     if not access_for(company).can_write:
         raise CannotSend("Your package is not active, so emails are paused.")
+    if Hold.objects.filter(lifted_at=None).exists():
+        raise CannotSend(
+            "Sending is stopped, because too many emails bounced or were marked as spam. "
+            "Contact support."
+        )
     if not sender.domain.is_ready:
         raise CannotSend(f"{sender.domain} is not ready for sending. Check its DNS records.")
 

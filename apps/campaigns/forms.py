@@ -27,7 +27,7 @@ class CampaignForm(forms.ModelForm):
 
     class Meta:
         model = Campaign
-        fields = ["name", "email", "sender", "per_hour"]
+        fields = ["name", "email", "sender", "per_hour", "track"]
         widgets = {
             "email": forms.Select(attrs={"data-select": ""}),
             "sender": forms.Select(attrs={"data-select": ""}),
@@ -36,7 +36,7 @@ class CampaignForm(forms.ModelForm):
 
     field_order = [
         "name", "email", "sender", "who", "lists", "segments", "not_lists", "not_segments",
-        "per_hour",
+        "per_hour", "track",
     ]  # fmt: skip
 
     def __init__(self, *args, **kwargs):

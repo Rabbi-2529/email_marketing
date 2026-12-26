@@ -46,7 +46,8 @@ from apps.templates_lib.details import values_for
 from apps.templates_lib.services import Draft
 
 from .audience import AudienceError, audience_of
-from .links import code_for, unsubscribe_headers, unsubscribe_url
+from .events import check_health, is_gone, record_bounce
+from .links import add_tracking, code_for, unsubscribe_headers, unsubscribe_url
 from .models import Campaign, Lane, Recipient
 
 logger = logging.getLogger(__name__)
@@ -306,6 +307,8 @@ class Writer:
         self.company, self.sender = company, batch.sender
         draft = Draft(company, campaign.design, campaign.subject, campaign.preheader)
         self.compiled = draft.compile()
+        if campaign.track:
+            add_tracking(self.compiled, campaign.links)
         self.fields = list(active_fields())
         contacts = [r.contact_id for r in batch.rows if r.contact_id]
         self.segments = {
@@ -326,9 +329,10 @@ class Writer:
     def raw(self, row):
         code = code_for(row)
         values = values_for(row.contact, self.company, self.fields, unsubscribe_url(code))
+        values["_code"] = code
         mine = {pk for pk, members in self.segments.items() if row.contact_id in members}
         subject, html, text = self.compiled.fill(values, mine)
-        email = Email(row.email, subject, text, html, unsubscribe_headers(code))
+        email = Email(row.email, subject, text, html, unsubscribe_headers(code), ref=code)
         return raw_for(email, self.sender)
 
 
@@ -389,6 +393,7 @@ def _send(company, lane, batch):
             _record(*done)
         if unsent:
             _uncount(campaign, unsent)
+            check_health(campaign.pk)
     if campaign.trouble:
         Campaign.objects.filter(pk=campaign.pk).update(trouble=0, note="")
     return 0
@@ -423,6 +428,8 @@ def _refused(row, error):
         )
         return 1
     _record(row, Status.FAILED, error=str(error))
+    if error.kind == "address" and is_gone(str(error)):
+        record_bounce(row, str(error), gone=True)
     return 1
 
 

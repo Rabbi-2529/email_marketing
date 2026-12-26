@@ -29,5 +29,8 @@ urlpatterns = [
     page("<int:pk>/pause/", views.pause, "pause", SEND),
     page("<int:pk>/resume/", views.resume, "resume", SEND),
     page("<int:pk>/stop/", views.stop, "stop", SEND),
+    path("o/<str:code>.gif", public(views.opened), name="opened"),
+    path("c/<str:code>/<int:number>/", public(views.clicked), name="clicked"),
+    path("hooks/ses/<int:pk>/", public(views.amazon_notice), name="amazon"),
     path("u/<str:code>/", public(views.unsubscribe), name="unsubscribe"),
 ]

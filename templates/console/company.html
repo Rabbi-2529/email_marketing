@@ -8,6 +8,7 @@
   <div class="page-actions">{% if sub %}<a class="btn btn-main" href="{% url 'console:add_payment' company.pk %}">Record payment</a>{% else %}<a class="btn btn-main" href="{% url 'console:give_package' company.pk %}">Give a package</a>{% endif %}<a class="btn" href="{% url 'console:company_rename' company.pk %}">Rename</a>
   {% if company.is_active %}<a class="btn btn-bad" href="{% url 'console:suspend' company.pk %}">Suspend</a>{% else %}<form method="post" action="{% url 'console:reactivate' company.pk %}">{% csrf_token %}<button class="btn">Switch back on</button></form>{% endif %}</div>
 </div>
+{% if hold %}<div class="message message-error notice"><span>{{ hold.reason }} <span class="sub">Since {{ hold.created_at|date:"j M Y, g:i a" }}</span></span><form method="post" action="{% url 'console:release' company.pk %}" data-confirm="Let {{ company }} send again? Ask first where these addresses came from.">{% csrf_token %}<button class="btn btn-small">Allow sending again</button></form></div>{% endif %}
 <div class="split">
   <div class="stack">
     <div class="card"><h2>Payments</h2><div class="table-wrap"><table class="table"><thead><tr><th>Payment</th><th>Method</th><th>Covers</th><th class="number">Amount</th></tr></thead><tbody>

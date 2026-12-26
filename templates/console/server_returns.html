@@ -1,0 +1,11 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+{% block title %}Returned emails: {{ server }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Returned emails</h1><p class="muted">{{ server }}. Addresses that no longer exist and people who report spam are blocked by themselves.</p></div></div>
+{% if server.inbox_problem %}<div class="message message-error">{{ server.inbox_problem }}</div>{% endif %}
+<div class="card narrow">
+{% if server.kind == "ses" %}<ol class="how"><li>In Amazon SNS, make a topic (Standard) and paste its ARN below.</li><li>In Amazon SES, make a configuration set. Give it an event destination for Bounces and Complaints that leads to that topic. Save its name here.</li><li>Then add an HTTPS subscription to the topic with this address: <code data-copy>{{ hook }}</code></li></ol>
+{% elif server.inbox_read_at %}<p class="muted">Last read {{ server.inbox_read_at|date:"j M Y, g:i a" }}.</p>{% endif %}
+<form method="post" novalidate>{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">Save</button><a class="btn" href="{% url 'console:servers' %}">Cancel</a></div></form></div>
+{% endblock %}

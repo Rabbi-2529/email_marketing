@@ -3,33 +3,34 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib import messages
 from django.core import signing
-from django.db.models import Count, Q
-from django.http import Http404, JsonResponse
+from django.db.models import Count, OuterRef, Q, Subquery
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.html import format_html
+from django.utils.html import format_html, format_html_join
+from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.contacts.models import Suppression
-from apps.contacts.services import block
+from apps.contacts.services import active_fields
 from apps.core.cells import badge, link, when, when_text
 from apps.core.dates import parse_day
 from apps.core.tables import Column, TableView
 from apps.core.tenancy import company_context
-from apps.sending.models import Sender
-from apps.templates_lib.details import fill_text, sample_values
+from apps.sending.models import Sender, SendingServer
+from apps.templates_lib.details import fill_text, sample_values, values_for
 from apps.templates_lib.models import EmailTemplate
 from apps.templates_lib.services import Draft
 from apps.templates_lib.views import email_page
 
-from . import services
+from . import amazon, events, returns, services
 from .audience import names
 from .forms import CampaignForm, ScheduleForm
 from .links import read_code
-from .models import Campaign, Recipient
+from .models import Campaign, Event, Recipient
 
 State = Campaign.Status
 
@@ -127,6 +128,8 @@ def campaign_detail(request, pk):
             status__in=(Recipient.Status.FAILED, Recipient.Status.UNSURE)
         )[:8],
     }
+    if campaign.started_at:
+        context["report"] = services.report(campaign)
     if campaign.status == State.DRAFT:
         context["review"] = services.review(request.company, campaign)
         context["schedule"] = ScheduleForm()
@@ -147,11 +150,23 @@ def campaign_preview(request, pk):
     return email_page(compiled.fill(sample_values(request.company))[1])
 
 
+DID = {
+    "opened": ("Opened", "info"),
+    "clicked": ("Clicked", "ok"),
+    "not_opened": ("Not opened", "plain"),
+    "unsubscribed": ("Unsubscribed", "warn"),
+    "bounced": ("Bounced", "bad"),
+    "complained": ("Marked as spam", "bad"),
+}
+REPEATED = {"opened": "opens", "clicked": "clicks"}
+
+
 class PeopleView(TableView):
     template_name = "campaigns/people.html"
     columns = (
         Column("Email", ("email",), ("email",)),
         Column("Result", ("status",)),
+        Column("Afterwards", ("clicks", "opens")),
         Column("Sent", ("sent_at",)),
         Column("Details"),
     )
@@ -162,19 +177,30 @@ class PeopleView(TableView):
         return super().get(request)
 
     def get_context(self):
-        return {"campaign": self.campaign, "states": Recipient.Status.choices}
+        return {"campaign": self.campaign, "states": Recipient.Status.choices, "did": DID}
 
     def get_queryset(self):
-        rows = self.campaign.recipients.all()
+        bounce = Event.objects.filter(recipient=OuterRef("pk"), kind=Event.Kind.BOUNCE)
+        rows = self.campaign.recipients.annotate(returned=Subquery(bounce.values("detail")[:1]))
         status = self.filter("status")
-        return rows.filter(status=status) if status in Recipient.Status else rows
+        rows = rows.filter(status=status) if status in Recipient.Status else rows
+        did = self.filter("did")
+        if did == "not_opened":
+            return rows.filter(status=Recipient.Status.SENT, bounced_at=None, opened_at=None)
+        return rows.filter(**{f"{did}_at__isnull": False}) if did in DID else rows
 
     def row(self, person):
+        did = []
+        for name, (label, tone) in DID.items():
+            if name in services.AFTERWARDS and getattr(person, f"{name}_at"):
+                times = getattr(person, REPEATED[name]) if name in REPEATED else 1
+                did.append(badge(f"{label} {times}×" if times > 1 else label, tone))
         return [
             person.email,
             badge(person.get_status_display(), person.tone),
+            format_html_join(" ", "{}", ((one,) for one in did)),
             when(person.sent_at) if person.sent_at else "",
-            person.error,
+            person.error or person.returned or "",
         ]
 
 
@@ -282,28 +308,70 @@ def delete(request, pk):
 # --- For the people who got the email ---------------------------------------
 
 
-@csrf_exempt  # inboxes press the button for the reader; the signed code is the proof
-def unsubscribe(request, code):
-    """GET asks first, because virus scanners open every link in an email."""
+def _person(code):
+    """(company, their Recipient), or 404."""
     try:
         company, recipient_id = read_code(code)
     except signing.BadSignature:
         raise Http404 from None
     with company_context(company):
-        person = Recipient.objects.select_related("campaign").filter(pk=recipient_id).first()
-        if person is None:
-            raise Http404
+        rows = Recipient.objects.select_related("campaign", "contact")
+        return company, get_object_or_404(rows, pk=recipient_id)
+
+
+PIXEL = bytes.fromhex(
+    "47494638396101000100800000000000ffffff21f90401000000002c00000000010001000002024401003b"
+)
+
+
+@never_cache
+def opened(request, code):
+    company, person = _person(code)
+    with company_context(company):
+        events.record_open(person, events.is_machine(request, person))
+    return HttpResponse(PIXEL, content_type="image/gif")
+
+
+@never_cache
+def clicked(request, code, number):
+    """Goes only to addresses the company put in this campaign, so it cannot be abused to
+    send people elsewhere."""
+    company, person = _person(code)
+    links = person.campaign.links
+    if not 1 <= number <= len(links):
+        raise Http404
+    with company_context(company):
+        values = {"company": company.name, "email": person.email}
+        if person.contact:
+            values = values_for(person.contact, company, active_fields(), "")
+        events.record_click(person, number, events.is_machine(request, person))
+    return redirect(fill_text(links[number - 1], values))
+
+
+@csrf_exempt  # the signature inside is the proof
+@require_POST
+def amazon_notice(request, pk):
+    server = get_object_or_404(SendingServer, pk=pk, kind=SendingServer.Kind.SES)
+    try:
+        notice = amazon.read(request.body, server.topic)
+        if notice["Type"] == "SubscriptionConfirmation":
+            amazon.confirm(notice)
+        else:
+            returns.apply(amazon.reports(notice))
+    except amazon.Refused as error:
+        return HttpResponse(str(error), status=403, content_type="text/plain")
+    return HttpResponse("OK", content_type="text/plain")
+
+
+@csrf_exempt  # inboxes press the button for the reader; the signed code is the proof
+def unsubscribe(request, code):
+    """GET asks first, because virus scanners open every link in an email."""
+    company, person = _person(code)
+    with company_context(company):
         request.company = company  # the page wears the company's colours
         blocked = Suppression.objects.filter(email=person.email)
         if request.method == "POST":
-            if request.POST.get("again"):
-                blocked.filter(reason=Suppression.Reason.UNSUBSCRIBED).delete()
-            else:
-                block(
-                    [person.email],
-                    Suppression.Reason.UNSUBSCRIBED,
-                    f"From campaign: {person.campaign.name}"[:200],
-                )
+            (events.subscribe_again if request.POST.get("again") else events.unsubscribe)(person)
         context = {
             "person": person,
             "out": blocked.exists(),

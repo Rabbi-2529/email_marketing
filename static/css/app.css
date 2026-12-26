@@ -130,6 +130,7 @@ a { color: var(--main-text); }
 .btn-main:hover { background: var(--main-hover); }
 .btn-small { min-height: 34px; padding: 4px 12px; font-size: 14px; }
 .btn-wide { width: 100%; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 
 .badge {
@@ -561,3 +562,7 @@ code { padding: 2px 7px; background: var(--page); border: 1px solid var(--line);
 .email-shot iframe { display: block; width: 100%; height: 640px; margin-top: 10px; border: 1px solid var(--line); border-radius: var(--radius); }
 .event-plain { --fc-event-bg-color: var(--card); --fc-event-text-color: var(--text); --fc-event-border-color: var(--field-line); }
 .when { white-space: nowrap; }
+.long { overflow-wrap: anywhere; }
+.figures .figure .sub { display: inline; }
+.how { margin: 0 0 18px; padding-left: 20px; display: grid; gap: 8px; }
+.how code { overflow-wrap: anywhere; }

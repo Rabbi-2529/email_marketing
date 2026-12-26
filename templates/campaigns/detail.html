@@ -34,8 +34,13 @@
     {% endif %}
     {% if campaign.started_at %}<div class="card"><div class="page-head"><h2>Results</h2>{% if sees_people %}<a class="btn btn-small" href="{% url 'campaigns:people' campaign.pk %}">See everyone</a>{% endif %}</div>
       <div class="figures"><div class="figure"><strong>{{ counts.sent|limit }}</strong>Sent</div><div class="figure"><strong>{{ counts.failed|limit }}</strong>Failed</div><div class="figure"><strong>{{ counts.skipped|limit }}</strong>Skipped</div>{% if counts.unsure %}<div class="figure"><strong>{{ counts.unsure|limit }}</strong>Not sure</div>{% endif %}</div>
+      {% if report.sent %}<div class="figures spaced">
+        {% if campaign.track %}<div class="figure"><strong>{{ report.opened_share }}</strong>Opened <span class="sub">{{ report.opened|limit }}</span></div><div class="figure"><strong>{{ report.clicked_share }}</strong>Clicked <span class="sub">{{ report.clicked|limit }}</span></div>{% endif %}
+        <div class="figure"><strong>{{ report.bounced_share }}</strong>Bounced <span class="sub">{{ report.bounced|limit }}</span></div><div class="figure"><strong>{{ report.unsubscribed_share }}</strong>Unsubscribed <span class="sub">{{ report.unsubscribed|limit }}</span></div><div class="figure"><strong>{{ report.complained_share }}</strong>Marked as spam <span class="sub">{{ report.complained|limit }}</span></div></div>
+        {% if campaign.track %}<p class="field-help">Some mail apps hide opens, so more people may have read it. Clicks are exact.</p>{% endif %}{% endif %}
       {% if counts.unsure %}<p class="field-help">Not sure: the server stopped or lost its connection at that moment. The email may have arrived, so it is not sent twice.</p>{% endif %}
       {% if problems and sees_people %}<div class="table-wrap"><table class="table"><thead><tr><th>Email</th><th>What happened</th></tr></thead><tbody>{% for person in problems %}<tr><td>{{ person.email }}</td><td>{{ person.error }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}</div>{% endif %}
+    {% if report.sent and report.links %}<div class="card"><h2>Links</h2><div class="table-wrap"><table class="table"><thead><tr><th>Address</th><th class="number">People</th></tr></thead><tbody>{% for link in report.links %}<tr><td class="long">{{ link.url }}</td><td class="number">{{ link.people|limit }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
     <div class="card"><h2>Details</h2><ul class="facts">
       <li><span>Design</span><span>{{ campaign.email|default:"Removed" }}</span></li>
       <li><span>From</span><span>{{ campaign.sender|default:"Removed" }}</span></li>

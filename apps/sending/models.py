@@ -64,6 +64,27 @@ class SendingServer(TimeStampedModel):
     )
     next_at = models.DateTimeField(null=True, editable=False)  # when it may send again
 
+    # Where returned emails come back to, and how we read them.
+    bounce_address = models.EmailField(
+        "Returned emails go to",
+        blank=True,
+        help_text="A mailbox used for nothing else, for example bounces@example.com.",
+    )
+    inbox_host = models.CharField("IMAP server", max_length=200, blank=True)
+    inbox_port = models.PositiveIntegerField("IMAP port", default=993)
+    inbox_username = models.CharField("Username", max_length=200, blank=True)
+    inbox_password = EncryptedTextField("Password", blank=True)
+    inbox_mark = models.CharField(max_length=40, blank=True, editable=False)  # read up to here
+    inbox_read_at = models.DateTimeField(null=True, editable=False)
+    inbox_problem = models.CharField(max_length=300, blank=True, editable=False)
+    configuration_set = models.CharField(max_length=64, blank=True)
+    topic = models.CharField(
+        "SNS topic ARN",
+        max_length=256,
+        blank=True,
+        help_text="For example arn:aws:sns:ap-south-1:123456789012:email-events.",
+    )
+
     region = models.CharField(max_length=30, blank=True, help_text="For example ap-south-1.")
     access_key = models.CharField(max_length=128, blank=True)
     secret_key = EncryptedTextField(blank=True)
@@ -138,6 +159,25 @@ class Domain(CompanyOwnedModel):
         if self.is_ready:
             return ("Needs attention", "warn") if self.failing_since else ("Ready", "ok")
         return ("Not working", "bad") if self.verified_at else ("Waiting for DNS", "info")
+
+
+class Hold(CompanyOwnedModel):
+    """All sending of a company is stopped, because too many emails bounced or were marked as
+    spam. Only root can lift it. One bad sender would otherwise hurt everyone on the server."""
+
+    reason = models.CharField(max_length=300)
+    lifted_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ["-pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["company"], condition=Q(lifted_at=None), name="one_open_hold"
+            )
+        ]
+
+    def __str__(self):
+        return self.reason
 
 
 class DailyEmails(CompanyOwnedModel):

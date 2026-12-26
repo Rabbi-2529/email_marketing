@@ -113,6 +113,44 @@ class ServerForm(forms.ModelForm):
         return data
 
 
+class ReturnsForm(forms.ModelForm):
+    """How bounces and spam reports come back from a server."""
+
+    SMTP = ("bounce_address", "inbox_host", "inbox_port", "inbox_username", "inbox_password")
+    SES = ("configuration_set", "topic")
+
+    class Meta:
+        model = SendingServer
+        fields = [
+            "bounce_address", "inbox_host", "inbox_port", "inbox_username", "inbox_password",
+            "configuration_set", "topic",
+        ]  # fmt: skip
+        widgets = {"inbox_password": forms.PasswordInput(attrs={"autocomplete": "new-password"})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        is_ses = self.instance.kind == SendingServer.Kind.SES
+        for name in self.SMTP if is_ses else self.SES:
+            del self.fields[name]
+        self.saved = "" if is_ses else self.instance.inbox_password
+        if not is_ses:
+            self.initial.pop("inbox_password", None)
+            self.fields["inbox_password"].help_text = KEPT if self.saved else ""
+            self.fields["inbox_host"].help_text = "Empty switches the reading off."
+
+    def clean(self):
+        data = super().clean()
+        if "inbox_host" in self.fields:
+            data["inbox_password"] = data.get("inbox_password") or self.saved
+            if data.get("inbox_host"):
+                for name in ("bounce_address", "inbox_username", "inbox_password"):
+                    if not data.get(name) and name not in self.errors:
+                        self.add_error(name, "This field is required.")
+        elif bool(data.get("topic")) != bool(data.get("configuration_set")):
+            self.add_error("topic", "Fill in both, or neither.")
+        return data
+
+
 class ServerTestForm(TestForm):
     from_email = forms.EmailField(
         label="From address", help_text="One this mail service allows you to send from."

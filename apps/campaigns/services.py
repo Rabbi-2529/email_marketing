@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.utils import timezone
 
 from apps.billing.usage import room
@@ -15,7 +15,8 @@ from apps.templates_lib.services import Draft
 
 from . import engine
 from .audience import AudienceError, audience_of
-from .models import Campaign, Recipient
+from .links import links_in
+from .models import Campaign, Event, Recipient
 
 State = Campaign.Status
 
@@ -71,12 +72,14 @@ def approve(company, campaign, by, send_at=None):
     if found["stops"]:
         raise CampaignError(found["stops"][0])
     draft = _draft_of(company, campaign)
+    links = links_in(draft.compile()) if campaign.track else []
     with transaction.atomic():
         rows = Campaign.objects.filter(pk=campaign.pk, status=State.DRAFT)
         changed = rows.update(
             subject=draft.subject,
             preheader=draft.preheader,
             design=draft.design,
+            links=links,
             approved_by=by,
             send_at=send_at,
             **({"status": State.SCHEDULED} if send_at else {}),
@@ -139,6 +142,7 @@ def copy(campaign, by):
         everyone=campaign.everyone,
         audience=campaign.audience,
         per_hour=campaign.per_hour,
+        track=campaign.track,
         by=by,
     )
 
@@ -158,3 +162,31 @@ def counts(campaign):
         "total": total,
         "percent": 100 * finished // total if total else 0,
     }
+
+
+AFTERWARDS = ("opened", "clicked", "bounced", "complained", "unsubscribed")
+
+
+def report(campaign):
+    """What people did with it. Shares are of the emails that did not come back."""
+    found = campaign.recipients.aggregate(
+        sent=Count("pk", filter=Q(status=Recipient.Status.SENT)),
+        arrived=Count("pk", filter=Q(status=Recipient.Status.SENT, bounced_at=None)),
+        **{name: Count("pk", filter=Q(**{f"{name}_at__isnull": False})) for name in AFTERWARDS},
+    )
+    for name in AFTERWARDS:
+        # Refused at the door never counted as sent, but it did bounce.
+        base = found["arrived"] + found["bounced"] if name == "bounced" else found["arrived"]
+        found[f"{name}_share"] = f"{100 * found[name] / base:.1f}%" if base else "0%"
+    people = dict(
+        Event.objects.filter(campaign=campaign, kind=Event.Kind.CLICK, is_machine=False)
+        .order_by()
+        .values_list("link")
+        .annotate(n=Count("pk"))
+    )
+    links = [
+        {"url": url, "people": people.get(number, 0)}
+        for number, url in enumerate(campaign.links, 1)
+    ]
+    found["links"] = sorted(links, key=lambda link: -link["people"])
+    return found

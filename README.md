@@ -87,6 +87,19 @@ Tests: `venv\Scripts\python manage.py test`
 - `CAMPAIGN_LANES` (4) is how many workers one campaign may use at once. Run at least that many.
 - Speed is limited per campaign, per sending server, and per new domain (`sending/warmup.py`).
 
+## Tracking and returned emails
+
+- `/c/` counts a click and goes on to the real page, `/o/` is the invisible picture, `/u/` is the
+  unsubscribe page. Every address holds a signed code for one recipient (`campaigns/links.py`).
+- `Event` keeps the first time only. Repeats raise the counters on `Recipient`. Virus scanners and
+  Apple's automatic picture loading are saved as `is_machine` and left out of the figures.
+- Root sets up "Returned emails" per sending server: a mailbox read over IMAP every five minutes, or
+  Amazon SNS for SES. The mailbox is opened read-only.
+- Only addresses that will never work are blocked. A full mailbox is not. `events.is_gone()` decides.
+- `events.check_health()` puts a `Hold` on a company above 5% bounces or 0.3% spam reports, after 100
+  emails. Only root can lift it, on the company's page.
+- All of this needs the worker, the timer and a public `SITE_URL`.
+
 ## Adding a page
 
 1. In `urls.py`, wrap the view in `company_page("permission")`, `root_only`, `signed_in` or

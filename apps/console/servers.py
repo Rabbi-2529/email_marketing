@@ -6,9 +6,11 @@ from django.db import transaction
 from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
+from apps.campaigns.returns import InboxError, check_inbox
 from apps.core.text import plain_email
-from apps.sending.forms import ServerForm, ServerTestForm
+from apps.sending.forms import ReturnsForm, ServerForm, ServerTestForm
 from apps.sending.mail import Email, build
 from apps.sending.models import Domain, SendingServer
 from apps.sending.providers import SendError, connect
@@ -42,6 +44,28 @@ def server_edit(request, pk=None, kind=None):
     label = SendingServer.Kind(kind).label
     return render(
         request, "console/server_form.html", {"form": form, "server": server, "label": label}
+    )
+
+
+def server_returns(request, pk):
+    server = get_object_or_404(SendingServer, pk=pk)
+    form = ReturnsForm(request.POST or None, instance=server)
+    if request.method == "POST" and form.is_valid():
+        try:
+            if form.instance.inbox_host:
+                check_inbox(form.instance)
+        except InboxError as error:
+            form.add_error(None, str(error))
+        else:
+            moved = {"inbox_host", "inbox_username"} & set(form.changed_data)
+            form.instance.inbox_mark = "" if moved else form.instance.inbox_mark
+            form.instance.inbox_problem = ""
+            form.save()
+            messages.success(request, "Saved.")
+            return redirect("console:servers")
+    hook = settings.SITE_URL + reverse("campaigns:amazon", args=[pk])
+    return render(
+        request, "console/server_returns.html", {"form": form, "server": server, "hook": hook}
     )
 
 

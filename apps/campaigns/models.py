@@ -52,6 +52,13 @@ class Campaign(CompanyOwnedModel):
         "Empty means as fast as allowed.",
     )
 
+    track = models.BooleanField(
+        "Count opens and clicks",
+        default=True,
+        help_text="Links pass through this site first, and a tiny invisible picture shows opens.",
+    )
+    links = models.JSONField(default=list)  # where each counted link goes, fixed at approval
+
     subject = models.CharField(max_length=200, blank=True)
     preheader = models.CharField(max_length=200, blank=True)
     design = models.JSONField(default=dict)
@@ -64,6 +71,7 @@ class Campaign(CompanyOwnedModel):
     total = models.PositiveIntegerField(default=0)
     note = models.CharField(max_length=300, blank=True)  # why it is paused or waiting
     trouble = models.PositiveSmallIntegerField(default=0)  # failed tries in a row
+    was_stopped_for_harm = models.BooleanField(default=False)  # see events.check_health
     next_at = models.DateTimeField(null=True)  # with `per_hour`: when it may send again
     by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
@@ -115,6 +123,15 @@ class Recipient(CompanyOwnedModel):
     provider_id = models.CharField(max_length=200, blank=True)
     error = models.CharField(max_length=300, blank=True)
 
+    # What happened afterwards: the first time, and how often. Only people count, not machines.
+    opened_at = models.DateTimeField(null=True)
+    clicked_at = models.DateTimeField(null=True)
+    bounced_at = models.DateTimeField(null=True)
+    complained_at = models.DateTimeField(null=True)
+    unsubscribed_at = models.DateTimeField(null=True)
+    opens = models.PositiveIntegerField(default=0)
+    clicks = models.PositiveIntegerField(default=0)
+
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["campaign", "email"], name="once_per_campaign")
@@ -146,3 +163,33 @@ class Lane(CompanyOwnedModel):
 
     def __str__(self):
         return f"{self.campaign_id}, lane {self.number}"
+
+
+class Event(CompanyOwnedModel):
+    """The first time a person did something with an email. Repeats only raise the counters on
+    the recipient, so opening an email a thousand times does not make a thousand rows."""
+
+    class Kind(models.TextChoices):
+        OPEN = "open", "Opened"
+        CLICK = "click", "Clicked"
+        UNSUBSCRIBE = "unsubscribe", "Unsubscribed"
+        BOUNCE = "bounce", "Bounced"
+        COMPLAINT = "complaint", "Marked as spam"
+
+    campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name="events")
+    recipient = models.ForeignKey(Recipient, on_delete=models.CASCADE, related_name="events")
+    kind = models.CharField(max_length=12, choices=Kind)
+    link = models.PositiveSmallIntegerField(default=0)  # position in campaign.links, from 1
+    is_machine = models.BooleanField(default=False)  # a virus scanner or preview, not a person
+    detail = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["recipient", "kind", "link", "is_machine"], name="first_time_only"
+            )
+        ]
+        indexes = [models.Index(fields=["campaign", "kind", "created_at"])]
+
+    def __str__(self):
+        return f"{self.kind} by {self.recipient_id}"

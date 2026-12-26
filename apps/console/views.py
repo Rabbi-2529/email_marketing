@@ -23,6 +23,7 @@ from apps.core.dates import parse_day
 from apps.core.tables import Column, TableView
 from apps.core.templatetags.ui import money
 from apps.core.tenancy import company_context
+from apps.sending.models import Hold
 
 from . import forms
 from .queries import companies_with_state, ending_soon
@@ -157,6 +158,7 @@ def company_detail(request, pk):
             ],
             "payments": list(Payment.objects.select_related("package")[:12]),
             "events": list(SubscriptionEvent.objects.select_related("by")[:15]),
+            "hold": Hold.objects.filter(lifted_at=None).first(),
             "team": list(User.members.order_by("role", "email")[:50]),
         }
     return render(request, "console/company.html", context)
@@ -309,6 +311,17 @@ def reactivate(request, pk):
     company = get_object_or_404(Company, pk=pk)
     services.set_suspended(company, False, by=request.user)
     messages.success(request, "Company switched back on.")
+    return redirect("console:company", pk)
+
+
+@require_POST
+def release(request, pk):
+    """Let a company send again after bounces or spam reports stopped it."""
+    company = get_object_or_404(Company, pk=pk)
+    with company_context(company), transaction.atomic():
+        if Hold.objects.filter(lifted_at=None).update(lifted_at=timezone.now()):
+            SubscriptionEvent.objects.create(text="Sending allowed again.", by=request.user)
+    messages.success(request, "This company can send again. Its paused campaigns stay paused.")
     return redirect("console:company", pk)
 
 

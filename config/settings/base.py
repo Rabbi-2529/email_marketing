@@ -141,6 +141,10 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
     # Starts campaigns that are due, and picks up those a restart left behind.
     "campaigns": {"task": "apps.campaigns.tasks.wake_campaigns", "schedule": 60},
+    "returned-emails": {
+        "task": "apps.campaigns.tasks.read_returned_emails",
+        "schedule": 300,
+    },
     "recheck-domains": {
         "task": "apps.sending.tasks.recheck_all_domains",
         "schedule": crontab(hour=3, minute=30),

@@ -1,6 +1,7 @@
 """Handing a finished email to a mail service. Everything above this works the same
 whichever service is used."""
 
+import re
 import smtplib
 import ssl
 from contextlib import contextmanager
@@ -156,6 +157,7 @@ def _ses_sender(server):
     def send(raw, from_email, to, return_path):
         try:
             answer = client.send_email(
+                **_ses_labels(server, raw),
                 FromEmailAddress=from_email,
                 Destination={"ToAddresses": [to]},
                 Content={"Raw": {"Data": raw}},
@@ -169,6 +171,15 @@ def _ses_sender(server):
         return answer["MessageId"]
 
     return send
+
+
+def _ses_labels(server, raw):
+    """SES replaces our Message-ID, so what we put in it travels as a tag as well."""
+    if not server.configuration_set:
+        return {}
+    ref = re.search(rb"^Message-ID: <r\.(\d+-\d+)\.([\w-]+)@", raw, re.MULTILINE)
+    tags = [{"Name": "ref", "Value": f"{ref[1].decode()}_{ref[2].decode()}"}] if ref else []
+    return {"ConfigurationSetName": server.configuration_set, "EmailTags": tags}
 
 
 def ses_error(error):
