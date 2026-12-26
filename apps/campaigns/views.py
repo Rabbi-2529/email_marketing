@@ -19,7 +19,7 @@ from apps.contacts.models import Suppression
 from apps.contacts.services import active_fields
 from apps.core.cells import badge, link, when, when_text
 from apps.core.dates import parse_day
-from apps.core.sheets import download, workbook
+from apps.core.sheets import csv_response, download, safe_cell
 from apps.core.tables import Column, TableView
 from apps.core.tenancy import company_context
 from apps.reports.build import REACTIONS, people
@@ -165,18 +165,22 @@ def campaign_pdf(request, pk):
 
 
 @require_GET
-def people_excel(request, pk):
+def people_export(request, pk):
     campaign = get_object_or_404(Campaign, pk=pk)
-    moments = ("sent_at", *(f"{name}_at" for name in services.AFTERWARDS))
-    people = campaign.recipients.order_by("pk").iterator(chunk_size=2000)
-    rows = (
-        [p.email, p.get_status_display(), *(getattr(p, name) for name in moments),
-         p.opens, p.clicks, p.error]
-        for p in people
+    response, writer = csv_response(f"campaign-{pk}")
+    writer.writerow(
+        ["Email", "Result", "Sent", "Opened", "Clicked", "Bounced", "Marked as spam",
+         "Unsubscribed", "Times opened", "Times clicked", "Details"]
     )  # fmt: skip
-    heads = ["Email", "Result", "Sent", "Opened", "Clicked", "Bounced", "Marked as spam",
-             "Unsubscribed", "Times opened", "Times clicked", "Details"]  # fmt: skip
-    return workbook(f"campaign-{pk}.xlsx", [("People", heads, rows)])
+    moments = ("sent_at", *(f"{name}_at" for name in services.AFTERWARDS))
+    labels = dict(Recipient.Status.choices)
+    people = campaign.recipients.order_by("pk")
+    for email, status, *times, opens, clicks, error in people.values_list(
+        "email", "status", *moments, "opens", "clicks", "error"
+    ).iterator(chunk_size=2000):
+        times = [f"{timezone.localtime(t):%Y-%m-%d %H:%M}" if t else "" for t in times]
+        writer.writerow([safe_cell(email), labels[status], *times, opens, clicks, safe_cell(error)])
+    return response
 
 
 @require_GET

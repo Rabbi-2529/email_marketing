@@ -20,7 +20,7 @@ urlpatterns = [
     page("<int:pk>/", views.campaign_detail, "campaign", SEE),
     page("<int:pk>/show/", views.campaign_preview, "show", SEE),
     page("<int:pk>/people/", views.PeopleView.as_view(), "people", "contacts.edit"),
-    page("<int:pk>/people/excel/", views.people_excel, "people_excel", "contacts.edit"),
+    page("<int:pk>/people/export/", views.people_export, "people_export", "contacts.edit"),
     page("<int:pk>/pdf/", views.campaign_pdf, "pdf", SEE),
     page("<int:pk>/edit/", views.campaign_form, "edit", EDIT),
     page("<int:pk>/copy/", views.copy, "copy", EDIT),

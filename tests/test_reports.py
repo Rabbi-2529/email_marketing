@@ -218,8 +218,8 @@ class PageTests(TestCase):
             self.assertEqual(self.client.get("/app/reports/pdf/").status_code, 200)
 
     def test_people_need_permission(self):
-        url = f"/app/campaigns/{self.campaign.pk}/people/excel/"
+        url = f"/app/campaigns/{self.campaign.pk}/people/export/"
         self.assertEqual(self.client.get(url).status_code, 403)
         self.client.force_login(self.manager)
-        rows = list(load_workbook(BytesIO(self.client.get(url).content)).active.values)
+        rows = self.client.get(url).content.decode("utf-8-sig").splitlines()
         self.assertEqual(len(rows) - 1, sum(r.campaign_id == self.campaign.pk for r in self.rows))

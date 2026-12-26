@@ -1,5 +1,6 @@
-"""Excel files, written row by row so a long list does not fill the memory."""
+"""Files to download: Excel for reports, CSV for lists of any length."""
 
+import csv
 from datetime import datetime
 from io import BytesIO
 
@@ -48,3 +49,15 @@ def download(content, kind, name):
     response["Content-Disposition"] = f'attachment; filename="{name}"'
     response["Cache-Control"] = "private, no-store"
     return response
+
+
+def safe_cell(value):
+    """Excel runs a cell that starts with = as a formula, so mark those as text."""
+    text = str(value)
+    return f"'{text}" if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+
+def csv_response(name):
+    response = HttpResponse("\ufeff", content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="{name}.csv"'
+    return response, csv.writer(response)

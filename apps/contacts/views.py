@@ -1,11 +1,10 @@
-import csv
 import json
 from datetime import timedelta
 
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count
-from django.http import HttpResponse, JsonResponse
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -14,6 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from apps.billing.access import LimitReached
 from apps.core.cells import badge, day, edit_button, link
+from apps.core.sheets import csv_response, safe_cell
 from apps.core.tables import Column, TableView
 
 from . import forms, importer, segments
@@ -169,18 +169,6 @@ def contacts_bulk(request):
     else:
         messages.error(request, "Choose what to do.")
     return redirect("contacts:contacts")
-
-
-def safe_cell(value):
-    """Excel runs a cell that starts with = as a formula, so mark those as text."""
-    text = str(value)
-    return f"'{text}" if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
-
-
-def csv_response(name):
-    response = HttpResponse("\ufeff", content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"] = f'attachment; filename="{name}.csv"'
-    return response, csv.writer(response)
 
 
 @require_GET
