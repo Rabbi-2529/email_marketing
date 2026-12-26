@@ -22,5 +22,9 @@ url=${url%/*}/$CHECK
 runuser -u emailapp -- pg_restore --exit-on-error --no-owner --dbname="$url" "$backup/database.dump"
 tar -C "$files" -xzf "$backup/files.tar.gz"
 chown -R emailapp:emailapp "$files"
-runuser -u emailapp -- env -C $APP DJANGO_SETTINGS_MODULE=config.settings.prod DATABASE_URL="$url" \
-  $HOME_DIR/venv/bin/python manage.py check_restore --media "$files/media"
+manage() {
+  runuser -u emailapp -- env -C $APP DJANGO_SETTINGS_MODULE=config.settings.prod DATABASE_URL="$url" \
+    $HOME_DIR/venv/bin/python manage.py "$@"
+}
+manage migrate --noinput -v 0       # as restore.sh does: the backup may be older than the last update
+manage check_restore --media "$files/media"

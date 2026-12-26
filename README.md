@@ -172,6 +172,22 @@ pages are in English. To add texts, mark them with `{% translate %}`, put the Ba
 `locale/bn/LC_MESSAGES/django.po`, then run `python manage.py build_bangla`. A test fails when a
 marked text has no Bangla.
 
+## Running it on a server
+
+[docs/SERVER.md](docs/SERVER.md) has the steps: `deploy/install.sh` sets up a clean Ubuntu 24.04,
+`update.sh` brings a new version, `backup.sh` runs every night, `test-restore.sh` proves every week
+that the backup works, and `restore.sh` puts one back. `deploy/load_test.py` measures the speed.
+
+## Safety
+
+- `tests/test_abuse.py` keeps what the review before launch found from coming back.
+- Text of strangers is read in one pass (`plain_text`, `typed`), and details filled into an email
+  may add 1 MB at most (`MOST_FILLED`).
+- `apps/core/limits.py`: `too_often()` for anything that sends email to an address somebody typed,
+  `plain_name()` for names that end up in emails we send ourselves.
+- `{{unsubscribe_url}}` may only be a whole link. Inside another address, that address would learn it.
+- `SafetyHeadersMiddleware` lists which scripts pages may load. A new CDN file must be added there.
+
 ## Adding a page
 
 1. In `urls.py`, wrap the view in `company_page("permission")`, `root_only`, `signed_in` or

@@ -135,7 +135,7 @@ LOGIN_WINDOW_MINUTES = 15
 LOGIN_MAX_FAILS_PER_EMAIL = 5
 LOGIN_MAX_FAILS_PER_IP = 30
 RESETS_PER_EMAIL, RESETS_PER_IP = 3, 20  # password emails in an hour
-INVITES_A_DAY = 30  # that one company may send
+INVITES_A_DAY = env.int("INVITES_A_DAY", default=30)  # that one company may send
 
 # Protects stored passwords and keys. The first encrypts; older ones can still decrypt.
 ENCRYPTION_KEYS = env.list("ENCRYPTION_KEYS", default=[])

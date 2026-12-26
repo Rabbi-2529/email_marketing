@@ -22,7 +22,7 @@ systemctl daemon-reload
 systemctl restart email-web
 systemctl start email-worker email-quick email-beat
 for _ in $(seq 1 20); do
-  curl -fsS -o /dev/null http://127.0.0.1:8100/healthz && { echo "The new version is live."; exit 0; }
+  curl -fs -o /dev/null http://127.0.0.1:8100/healthz && { echo "The new version is live."; exit 0; }
   sleep 1
 done
 echo "The website does not answer. Look at: journalctl -u email-web -n 50"
