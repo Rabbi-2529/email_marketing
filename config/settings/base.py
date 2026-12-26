@@ -61,7 +61,7 @@ COMPANY_EXEMPT_MODELS = [
     "companies.Company",
     "accounts.User",  # root has no company, and login happens before one is known
     "accounts.LoginActivity",  # includes attempts on unknown emails
-    "sending.SystemEmail",  # which of them carries our own emails
+    "sending.SystemEmail",  # the mailbox for forgotten passwords
     "sending.SendingServer",  # root's mail services, shared by everyone
     "billing.Package",  # the price list, shared by everyone
     "billing.PaymentSetup",  # how everyone can pay
@@ -145,7 +145,7 @@ PDF_FONTS = []  # [(regular.ttf, bold.ttf)] to use before the ones reports/pdf.p
 MAIL_HOSTNAME = env("MAIL_HOSTNAME", default="localhost")  # how we greet SMTP servers
 DNS_SERVERS = env.list("DNS_SERVERS", default=[])  # empty uses the computer's own
 
-# Our own emails go through the server root chose in the panel, else through this one.
+# Our own emails go through root's mailbox under Password emails, else through this one.
 EMAIL_BACKEND = "apps.sending.system.Backend"
 SYSTEM_EMAIL_FALLBACK = "django.core.mail.backends.console.EmailBackend"
 SYSTEM_EMAIL_NEEDED = False  # in production, refuse instead of only writing them to the log

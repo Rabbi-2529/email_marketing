@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}Password emails{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Password emails</h1><p class="muted">The mailbox that sends the link when somebody forgot their password. Campaigns never go through it.</p></div>{% if is_saved %}<span class="badge badge-ok">Working</span>{% else %}<span class="badge badge-warn">Not set up yet</span>{% endif %}</div>
+<div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">Save and send test</button></div></form></div>
+{% endblock %}

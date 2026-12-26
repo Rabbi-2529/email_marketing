@@ -2,7 +2,7 @@ from django import forms
 
 from apps.contacts.models import clean_email
 
-from .models import Domain, Sender, SendingServer
+from .models import Domain, Sender, SendingServer, SystemEmail
 
 
 class DomainForm(forms.Form):
@@ -63,6 +63,12 @@ SMTP_FIELDS = ("host", "port", "security", "username", "password", "spf", "bounc
 SES_FIELDS = ("region", "access_key", "secret_key")
 
 
+def check_security(form, data):
+    local = (data.get("host") or "").strip() in ("localhost", "127.0.0.1", "::1")
+    if data.get("security") == "none" and not local:
+        form.add_error("security", "Without encryption, others could read the emails.")
+
+
 class ServerForm(forms.ModelForm):
     """Secrets are never sent back to the browser. Left empty, the saved one stays."""
 
@@ -105,9 +111,7 @@ class ServerForm(forms.ModelForm):
             if not data.get(name) and name not in self.errors:
                 self.add_error(name, "This field is required.")
         if self.kind == "smtp":
-            local = (data.get("host") or "").strip() in ("localhost", "127.0.0.1", "::1")
-            if data.get("security") == "none" and not local:
-                self.add_error("security", "Without encryption, others could read the emails.")
+            check_security(self, data)
         if data.get("is_default") and not data.get("is_active"):
             self.add_error("is_active", "The server for new domains must be in use.")
         return data
@@ -155,9 +159,43 @@ class ServerTestForm(TestForm):
     from_email = forms.EmailField(
         label="From address", help_text="One this mail service allows you to send from."
     )
-    for_system = forms.BooleanField(
-        label="Also use it for invitations, sign-up links and forgotten passwords",
-        required=False,
-        help_text="From this address, if the test is accepted.",
-    )
-    field_order = ["from_email", "to", "for_system"]
+    field_order = ["from_email", "to"]
+
+
+class MailboxForm(forms.ModelForm):
+    """The mailbox for forgotten passwords, filled in ready for ours: only the password is left."""
+
+    FIRST = {
+        "from_email": "support@iglweb.com",
+        "host": "mail.iglweb.com",
+        "port": 465,
+        "security": "tls",
+        "username": "support@iglweb.com",
+    }
+    to = forms.EmailField(label="Send a test to", help_text="It is saved once this test works.")
+
+    class Meta:
+        model = SystemEmail
+        fields = [
+            "from_email", "host", "port", "security", "username", "password",
+            "invitations", "sign_ups",
+        ]  # fmt: skip
+        widgets = {
+            "security": forms.Select(attrs={"data-select": ""}),
+            "password": forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        }
+
+    def __init__(self, *args, instance=None, initial=None, **kwargs):
+        first = {} if instance else self.FIRST
+        super().__init__(*args, instance=instance, initial={**first, **initial}, **kwargs)
+        self.saved = self.instance.password
+        self.initial.pop("password", None)
+        self.fields["password"].help_text = KEPT if self.saved else ""
+
+    def clean(self):
+        data = super().clean()
+        data["password"] = data.get("password") or self.saved
+        if data.get("username") and not data["password"] and "password" not in self.errors:
+            self.add_error("password", "This field is required.")
+        check_security(self, data)
+        return data

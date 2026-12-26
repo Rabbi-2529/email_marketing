@@ -8,7 +8,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core import signing
-from django.core.mail import send_mail
+from django.core.mail import get_connection, send_mail
 from django.db import IntegrityError, transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -74,7 +74,13 @@ def send_link(data):
         link = settings.SITE_URL + reverse("website:confirm", args=[token])
     # What was typed stays out of the email: the address may be somebody else's.
     text = render_to_string(template, {"link": link, "product_name": product_name()})
-    send_mail(f"{subject} | {product_name()}", text, None, [data["email"]])
+    send_mail(
+        f"{subject} | {product_name()}",
+        text,
+        None,
+        [data["email"]],
+        connection=get_connection(purpose="sign_ups"),
+    )
 
 
 def read(token):

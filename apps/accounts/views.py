@@ -18,6 +18,7 @@ from apps.core.cells import badge, when
 from apps.core.limits import too_often
 from apps.core.net import client_ip
 from apps.core.tables import Column, TableView
+from apps.sending.system import is_ready
 
 from .forms import InviteForm, LoginForm, MemberForm, ProfileForm
 from .models import LoginActivity, User
@@ -123,6 +124,13 @@ class TeamView(TableView):
 
 
 def invite_email(request, user):
+    if settings.SYSTEM_EMAIL_NEEDED and request.user.is_root and not is_ready("invitations"):
+        messages.warning(
+            request,
+            f"{user} is on the team. Invitation emails are off, so copy the link and send it "
+            "yourself, or switch them on under Password emails.",
+        )
+        return
     try:
         send_invitation(request, user)
     except TooManyInvitations:

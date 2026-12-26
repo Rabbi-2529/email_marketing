@@ -68,6 +68,7 @@ ROOT_MENU = [
             Entry("Reports", "console:reports", "chart"),
             Entry("Renewals", "console:calendar", "calendar"),
             Entry("API", "api_pages:root", "key"),
+            Entry("Password emails", "console:mailbox", "key"),
             Entry("Name and logo", "console:application", "palette"),
         ],
     ),

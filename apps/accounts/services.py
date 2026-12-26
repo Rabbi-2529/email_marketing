@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth.tokens import default_token_generator
-from django.core.mail import send_mail
+from django.core.mail import get_connection, send_mail
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
@@ -87,4 +87,5 @@ def send_invitation(request, user):
         render_to_string("accounts/email/invitation.txt", context),
         None,
         [user.email],
+        connection=get_connection(purpose="invitations"),
     )

@@ -297,21 +297,26 @@ class MonthlyEmails(CompanyOwnedModel):
 
 
 class SystemEmail(TimeStampedModel):
-    """Which server carries our own emails: invitations, sign-up links and forgotten passwords.
-    One row. It is set by sending a test that worked, so it is known to work."""
+    """The mailbox for forgotten passwords. One row, saved only after a test through it worked.
 
-    server = models.ForeignKey(SendingServer, on_delete=models.CASCADE, related_name="+")
-    from_email = models.EmailField()
+    It is no SendingServer, so no company can ever send campaigns through it. `connect` takes it
+    all the same."""
+
+    kind = SendingServer.Kind.SMTP
+    Security = SendingServer.Security
+
+    from_email = models.EmailField("From address")
+    host = models.CharField("Mail server", max_length=200)
+    port = models.PositiveIntegerField(default=465)
+    security = models.CharField(max_length=10, choices=Security, default=Security.TLS)
+    username = models.CharField(max_length=200, blank=True)
+    password = EncryptedTextField(blank=True)
+    invitations = models.BooleanField("Also send team invitations", default=False)
+    sign_ups = models.BooleanField("Also send free trial sign-up links", default=False)
 
     def __str__(self):
         return self.from_email
 
     @classmethod
     def current(cls):
-        return cls.objects.select_related("server").first()
-
-    @classmethod
-    def use(cls, server, from_email):
-        row = cls.objects.first() or cls()
-        row.server, row.from_email = server, from_email
-        row.save()
+        return cls.objects.first()

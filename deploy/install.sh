@@ -169,8 +169,8 @@ Done. What is left for you:
   1. Make your root account:
        cd $APP && sudo -u emailapp DJANGO_SETTINGS_MODULE=config.settings.prod \\
          $HOME_DIR/venv/bin/python manage.py createsuperuser
-  2. Sign in and open Sending servers: add your mail server and send a test. Until then,
-     invitations, sign-up links and forgotten passwords cannot be sent.
+  2. Sign in and open Password emails: save the mailbox for forgotten passwords. Invitations
+     and sign-up links are sent only when you tick them there.
   3. Copy $APP/.env somewhere safe, away from this server. Without ENCRYPTION_KEYS, a backup
      cannot open the saved passwords and signing keys.
   4. Set BACKUP_REMOTE in $APP/.env, so backups also leave this server. See docs/SERVER.md.

@@ -27,7 +27,7 @@ CACHES = {
 }
 
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
-# Only used until root chooses a server for our own emails under Sending servers.
+# Only used for emails that root's mailbox under Password emails does not send.
 _mail = env.email_url("EMAIL_URL", default="consolemail://")
 SYSTEM_EMAIL_FALLBACK = _mail.pop("EMAIL_BACKEND")
 SYSTEM_EMAIL_NEEDED = True
@@ -59,6 +59,7 @@ LOGGING = {
         "console": {"class": "logging.StreamHandler", "formatter": "line"},
         "mail": {
             "class": "django.utils.log.AdminEmailHandler",
+            "email_backend": SYSTEM_EMAIL_FALLBACK,  # root's mailbox is for passwords
             "level": "ERROR",
             "filters": ["new"],
         },

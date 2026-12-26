@@ -10,6 +10,7 @@ from aiosmtpd.controller import Controller
 from botocore.stub import ANY, Stubber
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.core.mail import EmailMessage, get_connection
 from django.db import connection
 from django.test import TestCase, override_settings
 from django.utils import timezone
@@ -22,6 +23,7 @@ from apps.sending import dnscheck, domains, mail, providers
 from apps.sending.mail import return_path
 from apps.sending.models import Domain, Message, Sender, SendingServer, SystemEmail
 from apps.sending.tasks import recheck_all_domains
+from apps.website import services as website
 from tests.helpers import make_company, make_sending, make_server
 
 User = get_user_model()
@@ -421,7 +423,9 @@ class ServerTests(SendingCase):
     SYSTEM_EMAIL_NEEDED=True,
 )
 class SystemEmailTests(SendingCase):
-    """Invitations, sign-up links and forgotten passwords, as in production."""
+    """Forgotten passwords, invitations and sign-up links, as in production."""
+
+    URL = "/console/mailbox/"
 
     def setUp(self):
         super().setUp()
@@ -432,53 +436,81 @@ class SystemEmailTests(SendingCase):
         self.company = f"/console/companies/{self.a.pk}/"
 
     def invite(self):
-        url = f"{self.company}invite/{self.guest.pk}/"
-        return self.client.post(url, follow=True)
+        return self.client.post(f"{self.company}invite/{self.guest.pk}/", follow=True)
 
-    def choose(self, **values):
-        inbox, port = self.start_inbox()
-        self.server = make_server(port=port, username="help@x.test", name="Post")
-        self.server.username = ""  # this inbox knows no sign-in
-        self.server.save()
-        form = {"from_email": "help@x.test", "to": "root@x.test", "for_system": "on", **values}
-        self.client.post(f"/console/servers/{self.server.pk}/test/", form)
-        return inbox
+    def save(self, port=None, **values):
+        if port is None:
+            self.inbox, port = self.start_inbox()
+        form = {
+            "from_email": "help@x.test", "host": "127.0.0.1", "port": port, "security": "none",
+            "to": "root@x.test", **values,
+        }  # fmt: skip
+        return self.client.post(self.URL, form, follow=True)
 
-    def test_without_a_server_nobody_is_told_it_was_sent(self):
-        page = self.invite()
-        self.assertContains(page, "could not be sent")
-        self.assertNotContains(page, "Invitation sent")
+    def sent_to(self):
+        return [m.rcpt_tos[0] for m in self.inbox.messages]
+
+    def test_our_mailbox_is_filled_in_already(self):
+        page = self.client.get(self.URL)
+        self.assertContains(page, "Not set up yet")
+        self.assertContains(page, 'value="mail.iglweb.com"')
+        self.assertContains(page, 'value="support@iglweb.com"', count=2)
         self.assertContains(self.client.get("/console/"), "cannot be sent yet")
-        self.assertContains(self.client.get("/console/servers/"), "cannot be sent yet")
 
-    def test_a_test_that_works_switches_them_on(self):
-        inbox = self.choose()
-        self.assertContains(self.invite(), "Invitation sent to guest@x.test")
-        self.client.logout()
+    def test_it_sends_forgotten_passwords_and_nothing_else(self):
+        mail_to_c = EmailMessage("a", "b", to=["c@x.test"])
+        self.assertContains(self.save(), "Working")
+        self.assertNotContains(self.client.get("/console/"), "cannot be sent yet")
+        self.assertContains(self.invite(), "Invitation emails are off")
+        with self.assertRaises(OSError):
+            get_connection(purpose="sign_ups").send_messages(
+                [EmailMessage("a", "b", to=["c@x.test"])]
+            )
         self.guest.set_password("Sundar-bon-77")
         self.guest.save()
+        self.client.logout()
         self.client.post("/password/reset/", {"email": "guest@x.test"})
-        self.assertEqual(
-            [m.rcpt_tos for m in inbox.messages],
-            [["root@x.test"], ["guest@x.test"], ["guest@x.test"]],
+        self.assertEqual(self.sent_to(), ["root@x.test", "guest@x.test"])
+        self.assertIn(b"/password/set/", self.inbox.messages[1].content)
+        self.assertEqual(self.inbox.messages[1].mail_from, "help@x.test")
+        self.assertFalse(SendingServer.objects.exists())  # so no campaign can use it
+
+    def test_root_can_switch_the_others_on(self):
+        self.save(invitations="on", sign_ups="on")
+        self.assertContains(self.invite(), "Invitation sent to guest@x.test")
+        get_connection(purpose="sign_ups").send_messages([EmailMessage("a", "b", to=["c@x.test"])])
+        self.assertEqual(self.sent_to(), ["root@x.test", "guest@x.test", "c@x.test"])
+
+    def test_the_sign_up_page_uses_its_own_switch(self):
+        with mock.patch("apps.website.services.send_mail") as send:
+            data = {"email": "new@x.test", "company": "Shop", "name": "Rina"}
+            data["package"] = mock.Mock(pk=1)
+            website.send_link(data)
+        self.assertEqual(send.call_args.kwargs["connection"].purpose, "sign_ups")
+
+    def test_what_does_not_work_is_not_saved(self):
+        self.assertContains(self.save(port=1), "Not saved")
+        self.assertIsNone(SystemEmail.current())
+        self.assertContains(self.save(port=1, host="mail.x.test"), "Without encryption")
+        page = self.save(port=1, username="help@x.test")
+        self.assertContains(page, "This field is required")
+
+    def test_the_password_is_kept_and_never_shown(self):
+        self.save(password="topsecret")
+        self.assertNotContains(self.client.get(self.URL), "topsecret")
+        self.save(from_email="new@x.test")
+        row = SystemEmail.objects.get()
+        self.assertEqual((row.password, row.from_email), ("topsecret", "new@x.test"))
+
+    def test_a_mailbox_that_stops_working_is_reported(self):
+        SystemEmail.objects.create(
+            from_email="help@x.test", host="127.0.0.1", port=1, security="none", invitations=True
         )
-        self.assertEqual({m.mail_from for m in inbox.messages}, {"help@x.test"})
-        self.assertIn(b"/password/set/", inbox.messages[2].content)
-        self.client.force_login(self.root)
-        self.assertNotContains(self.client.get("/console/"), "cannot be sent yet")
-        self.assertContains(self.client.get("/console/servers/"), "help@x.test")
-
-    def test_the_box_is_a_choice_and_a_failed_test_changes_nothing(self):
-        self.choose(for_system="")
-        self.assertIsNone(SystemEmail.current())
-        broken = make_server(name="Broken", port=1, is_default=False)
-        form = {"from_email": "help@x.test", "to": "root@x.test", "for_system": "on"}
-        self.client.post(f"/console/servers/{broken.pk}/test/", form)
-        self.assertIsNone(SystemEmail.current())
-
-    def test_a_server_that_fails_is_reported(self):
-        SystemEmail.use(make_server(name="Broken", port=1), "help@x.test")
         self.assertContains(self.invite(), "could not be sent")
+
+    def test_only_root(self):
+        self.client.force_login(self.guest)
+        self.assertNotEqual(self.client.get(self.URL).status_code, 200)
 
     def test_root_can_copy_the_link_until_it_is_used(self):
         page = self.client.get(self.company)

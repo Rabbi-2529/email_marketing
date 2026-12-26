@@ -1,6 +1,6 @@
-"""Our own emails: invitations, sign-up links, forgotten passwords and problem reports.
+"""Our own emails: forgotten passwords and, if root ticks them, invitations and sign-up links.
 
-They go through the server root chose in the panel, else through EMAIL_URL."""
+They go through the mailbox root saved under Password emails, else through EMAIL_URL."""
 
 from django.conf import settings
 from django.core.mail import get_connection
@@ -17,34 +17,43 @@ class NotSent(OSError):
     """An OSError like the ones of Django's own SMTP backend, so callers need to know only one."""
 
 
-def is_ready():
-    return bool(SystemEmail.current()) or "console" not in settings.SYSTEM_EMAIL_FALLBACK
+def mailbox_for(purpose=""):
+    """`purpose` is "invitations" or "sign_ups". Empty means a forgotten password."""
+    mailbox = SystemEmail.current()
+    return mailbox if mailbox and (not purpose or getattr(mailbox, purpose)) else None
+
+
+def is_ready(purpose=""):
+    return bool(mailbox_for(purpose)) or "console" not in settings.SYSTEM_EMAIL_FALLBACK
+
+
+def deliver(mailbox, messages):
+    """Send Django emails through this mailbox, or raise NotSent."""
+    try:
+        with connect(mailbox) as send:
+            for message in messages:
+                for to in message.recipients():
+                    email = Email(to, message.subject, message.body)
+                    raw = build(email, from_name=product_name(), from_email=mailbox.from_email)
+                    send(raw, mailbox.from_email, to, "")
+    except (SendError, ValueError) as error:
+        raise NotSent(str(error)) from error
+    return len(messages)
 
 
 class Backend(BaseEmailBackend):
+    def __init__(self, *args, purpose="", **kwargs):
+        super().__init__(*args, **kwargs)
+        self.purpose = purpose
+
     def send_messages(self, messages):
         try:
-            return self._send(messages)
+            if mailbox := mailbox_for(self.purpose):
+                return deliver(mailbox, messages)
+            if settings.SYSTEM_EMAIL_NEEDED and not is_ready(self.purpose):
+                raise NotSent("No mailbox is set for this kind of email.")
+            return get_connection(settings.SYSTEM_EMAIL_FALLBACK).send_messages(messages)
         except OSError:
             if self.fail_silently:
                 return 0
             raise
-
-    def _send(self, messages):
-        chosen = SystemEmail.current()
-        if chosen is None:
-            if settings.SYSTEM_EMAIL_NEEDED and not is_ready():
-                raise NotSent("No mail server is set for our own emails.")
-            return get_connection(settings.SYSTEM_EMAIL_FALLBACK).send_messages(messages)
-        sent = 0
-        try:
-            with connect(chosen.server) as send:
-                for message in messages:
-                    for to in message.recipients():
-                        email = Email(to, message.subject, message.body)
-                        raw = build(email, from_name=product_name(), from_email=chosen.from_email)
-                        send(raw, chosen.from_email, to, "")
-                    sent += 1
-        except (SendError, ValueError) as error:
-            raise NotSent(str(error)) from error
-        return sent
