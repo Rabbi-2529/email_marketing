@@ -11,6 +11,7 @@ from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import User
+from apps.accounts.services import password_link
 from apps.accounts.views import invite_email
 from apps.billing import checkouts, services
 from apps.billing.access import TONES, State, access_for
@@ -36,6 +37,7 @@ from apps.core.templatetags.ui import money
 from apps.core.tenancy import company_context
 from apps.reports.build import report_on
 from apps.reports.figures import Period
+from apps.sending import system
 from apps.sending.models import Hold
 
 from . import forms
@@ -64,6 +66,7 @@ def home(request):
             "ending": ending_soon()[:8],
             "to_confirm": Checkout.all_objects.filter(status=Checkout.Status.CHECK).count(),
             "has_packages": Package.objects.exists(),
+            "mail_ready": system.is_ready(),
             "report": report_on(Recipient.all_objects.all(), Period.of({})),
         },
     )
@@ -160,6 +163,9 @@ def company_detail(request, pk):
             "hold": Hold.objects.filter(lifted_at=None).first(),
             "team": list(User.members.order_by("role", "email")[:50]),
         }
+    for user in context["team"]:  # root can pass the link on, such as by WhatsApp
+        if user.is_invited and user.is_active:
+            user.link = request.build_absolute_uri(password_link(user))
     return render(request, "console/company.html", context)
 
 

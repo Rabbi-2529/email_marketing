@@ -36,7 +36,8 @@ Once HTTPS has worked for a week, add `HSTS_SECONDS=31536000` to `.env`.
 
 ## 3. Before the first customer
 
-- Sign in as root. Make the packages, add the sending server, and send its test.
+- Sign in as root. Make the packages, add the sending server, and send its test. With the box
+  there ticked, it also carries invitations, sign-up links and forgotten passwords.
 - Payments, How companies pay: try a sandbox payment first, then the live store.
 - Open an account yourself on the website, and send an email to Gmail and Outlook addresses.
 - Close the port of your sending server's admin panel, if it has one.

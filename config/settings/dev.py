@@ -3,7 +3,6 @@ import time
 from .base import *
 
 DEBUG = True
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # Without Redis, jobs wait as files in .queue until a local worker picks them up.
 if not CELERY_BROKER_URL:

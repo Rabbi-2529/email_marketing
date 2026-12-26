@@ -108,10 +108,6 @@ REDIS_URL=redis://:$queue@127.0.0.1:$REDIS_PORT/0
 MAIL_HOSTNAME=$DOMAIN
 DEFAULT_FROM_EMAIL=no-reply@$DOMAIN
 ADMIN_EMAILS=$OWNER
-# Your mail server for invitations, sign-ups and password links. Until you fill it in, these
-# emails only appear in the log: journalctl -u email-web
-EMAIL_URL=consolemail://
-# EMAIL_URL=smtp+tls://USER:PASSWORD@smtp.example.com:587
 END
   )
   chown emailapp:emailapp $APP/.env
@@ -173,7 +169,8 @@ Done. What is left for you:
   1. Make your root account:
        cd $APP && sudo -u emailapp DJANGO_SETTINGS_MODULE=config.settings.prod \\
          $HOME_DIR/venv/bin/python manage.py createsuperuser
-  2. Put your mail server in $APP/.env (EMAIL_URL), then: systemctl restart email-web email-worker
+  2. Sign in and open Sending servers: add your mail server and send a test. Until then,
+     invitations, sign-up links and forgotten passwords cannot be sent.
   3. Copy $APP/.env somewhere safe, away from this server. Without ENCRYPTION_KEYS, a backup
      cannot open the saved passwords and signing keys.
   4. Set BACKUP_REMOTE in $APP/.env, so backups also leave this server. See docs/SERVER.md.

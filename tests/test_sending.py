@@ -1,5 +1,6 @@
 import email
 import email.policy
+import re
 import socket
 from datetime import timedelta
 from unittest import mock
@@ -8,8 +9,9 @@ import dkim
 from aiosmtpd.controller import Controller
 from botocore.stub import ANY, Stubber
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.db import connection
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from apps.billing.services import set_end_date
@@ -18,7 +20,7 @@ from apps.contacts.services import block
 from apps.core.tenancy import company_context
 from apps.sending import dnscheck, domains, mail, providers
 from apps.sending.mail import return_path
-from apps.sending.models import Domain, Message, Sender, SendingServer
+from apps.sending.models import Domain, Message, Sender, SendingServer, SystemEmail
 from apps.sending.tasks import recheck_all_domains
 from tests.helpers import make_company, make_sending, make_server
 
@@ -411,3 +413,79 @@ class ServerTests(SendingCase):
         self.assertContains(page, "others could read the emails")
         self.assertContains(page, "must be in use")
         self.assertEqual(self.client.get("/console/servers/add/x/").status_code, 404)
+
+
+@override_settings(
+    EMAIL_BACKEND="apps.sending.system.Backend",
+    SYSTEM_EMAIL_FALLBACK="django.core.mail.backends.console.EmailBackend",
+    SYSTEM_EMAIL_NEEDED=True,
+)
+class SystemEmailTests(SendingCase):
+    """Invitations, sign-up links and forgotten passwords, as in production."""
+
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+        self.root = User.objects.create_superuser("root@x.test", "pw")
+        self.client.force_login(self.root)
+        self.guest = User.objects.create_user("guest@x.test", company=self.a, role="owner")
+        self.company = f"/console/companies/{self.a.pk}/"
+
+    def invite(self):
+        url = f"{self.company}invite/{self.guest.pk}/"
+        return self.client.post(url, follow=True)
+
+    def choose(self, **values):
+        inbox, port = self.start_inbox()
+        self.server = make_server(port=port, username="help@x.test", name="Post")
+        self.server.username = ""  # this inbox knows no sign-in
+        self.server.save()
+        form = {"from_email": "help@x.test", "to": "root@x.test", "for_system": "on", **values}
+        self.client.post(f"/console/servers/{self.server.pk}/test/", form)
+        return inbox
+
+    def test_without_a_server_nobody_is_told_it_was_sent(self):
+        page = self.invite()
+        self.assertContains(page, "could not be sent")
+        self.assertNotContains(page, "Invitation sent")
+        self.assertContains(self.client.get("/console/"), "cannot be sent yet")
+        self.assertContains(self.client.get("/console/servers/"), "cannot be sent yet")
+
+    def test_a_test_that_works_switches_them_on(self):
+        inbox = self.choose()
+        self.assertContains(self.invite(), "Invitation sent to guest@x.test")
+        self.client.logout()
+        self.guest.set_password("Sundar-bon-77")
+        self.guest.save()
+        self.client.post("/password/reset/", {"email": "guest@x.test"})
+        self.assertEqual(
+            [m.rcpt_tos for m in inbox.messages],
+            [["root@x.test"], ["guest@x.test"], ["guest@x.test"]],
+        )
+        self.assertEqual({m.mail_from for m in inbox.messages}, {"help@x.test"})
+        self.assertIn(b"/password/set/", inbox.messages[2].content)
+        self.client.force_login(self.root)
+        self.assertNotContains(self.client.get("/console/"), "cannot be sent yet")
+        self.assertContains(self.client.get("/console/servers/"), "help@x.test")
+
+    def test_the_box_is_a_choice_and_a_failed_test_changes_nothing(self):
+        self.choose(for_system="")
+        self.assertIsNone(SystemEmail.current())
+        broken = make_server(name="Broken", port=1, is_default=False)
+        form = {"from_email": "help@x.test", "to": "root@x.test", "for_system": "on"}
+        self.client.post(f"/console/servers/{broken.pk}/test/", form)
+        self.assertIsNone(SystemEmail.current())
+
+    def test_a_server_that_fails_is_reported(self):
+        SystemEmail.use(make_server(name="Broken", port=1), "help@x.test")
+        self.assertContains(self.invite(), "could not be sent")
+
+    def test_root_can_copy_the_link_until_it_is_used(self):
+        page = self.client.get(self.company)
+        link = re.search(r'data-copy="https?://[^/]+(/password/set/[^"]+)"', page.content.decode())
+        self.client.logout()
+        self.assertContains(self.client.get(link[1], follow=True), "Choose a password")
+        self.guest.set_password("Sundar-bon-77")
+        self.guest.save()
+        self.client.force_login(self.root)
+        self.assertNotContains(self.client.get(self.company), "Copy invitation link")

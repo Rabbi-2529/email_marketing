@@ -11,9 +11,10 @@ from django.urls import reverse
 from apps.branding.services import product_name
 from apps.campaigns.returns import InboxError, check_inbox
 from apps.core.text import plain_email
+from apps.sending import system
 from apps.sending.forms import ReturnsForm, ServerForm, ServerTestForm
 from apps.sending.mail import Email, build
-from apps.sending.models import Domain, SendingServer
+from apps.sending.models import Domain, SendingServer, SystemEmail
 from apps.sending.providers import SendError, connect
 
 
@@ -22,7 +23,8 @@ def servers(request):
     rows = list(SendingServer.objects.all())
     for server in rows:
         server.domain_count = counts.get(server.pk, 0)
-    return render(request, "console/servers.html", {"servers": rows})
+    context = {"servers": rows, "system": SystemEmail.current(), "is_ready": system.is_ready()}
+    return render(request, "console/servers.html", context)
 
 
 def server_edit(request, pk=None, kind=None):
@@ -70,9 +72,19 @@ def server_returns(request, pk):
     )
 
 
+def _first_test(server, user):
+    chosen = SystemEmail.current()
+    known = chosen.from_email if chosen and chosen.server_id == server.pk else ""
+    return {
+        "to": user.email,
+        "from_email": known or (server.username if "@" in server.username else ""),
+        "for_system": chosen is None or chosen.server_id == server.pk,
+    }
+
+
 def server_test(request, pk):
     server = get_object_or_404(SendingServer, pk=pk)
-    form = ServerTestForm(request.POST or None, initial={"to": request.user.email})
+    form = ServerTestForm(request.POST or None, initial=_first_test(server, request.user))
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
         subject, text = "Sending server test", f"{server} can send emails."
@@ -84,6 +96,8 @@ def server_test(request, pk):
         except SendError as error:
             form.add_error(None, str(error))
         else:
+            if data["for_system"]:
+                SystemEmail.use(server, data["from_email"])
             messages.success(request, f"Sent to {data['to']}. Check the spam folder too.")
             return redirect("console:servers")
     return render(request, "console/server_test.html", {"form": form, "server": server})

@@ -294,3 +294,24 @@ class MonthlyEmails(CompanyOwnedModel):
     @staticmethod
     def this_month():
         return timezone.localdate().replace(day=1)
+
+
+class SystemEmail(TimeStampedModel):
+    """Which server carries our own emails: invitations, sign-up links and forgotten passwords.
+    One row. It is set by sending a test that worked, so it is known to work."""
+
+    server = models.ForeignKey(SendingServer, on_delete=models.CASCADE, related_name="+")
+    from_email = models.EmailField()
+
+    def __str__(self):
+        return self.from_email
+
+    @classmethod
+    def current(cls):
+        return cls.objects.select_related("server").first()
+
+    @classmethod
+    def use(cls, server, from_email):
+        row = cls.objects.first() or cls()
+        row.server, row.from_email = server, from_email
+        row.save()

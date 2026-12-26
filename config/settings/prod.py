@@ -27,8 +27,11 @@ CACHES = {
 }
 
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
-# The panel's own mail: invitations and password resets. Campaigns use the root console's servers.
-vars().update(env.email_url("EMAIL_URL"))
+# Only used until root chooses a server for our own emails under Sending servers.
+_mail = env.email_url("EMAIL_URL", default="consolemail://")
+SYSTEM_EMAIL_FALLBACK = _mail.pop("EMAIL_BACKEND")
+SYSTEM_EMAIL_NEEDED = True
+vars().update(_mail)
 
 BEHIND_PROXY = env.bool("BEHIND_PROXY", default=True)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

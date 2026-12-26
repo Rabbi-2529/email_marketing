@@ -3,6 +3,7 @@
 {% block title %}Overview{% endblock %}
 {% block content %}
 <div class="page-head"><h1>Overview</h1><div class="page-actions"><a class="btn btn-main" href="{% if has_packages %}{% url 'console:company_add' %}{% else %}{% url 'console:package_add' %}{% endif %}">{% icon "plus" %}{% if has_packages %}Add company{% else %}Add your first package{% endif %}</a></div></div>
+{% if not mail_ready %}<div class="message message-warning notice"><span>Invitations, sign-up links and forgotten passwords cannot be sent yet.</span><a href="{% url 'console:servers' %}">Set up the mail server</a></div>{% endif %}
 {% if to_confirm %}<div class="message message-warning notice"><span>{{ to_confirm }} payment{{ to_confirm|pluralize:" waits,s wait" }} for you to confirm.</span><a href="{% url 'console:payments' %}">Look</a></div>{% endif %}
 <div class="card">{% include "ui/chart.html" with chart=report.charts.0 %}<p class="field-help">All companies, the last 30 days. <a href="{% url 'console:reports' %}">All reports</a></p></div>
 <div class="split spaced">

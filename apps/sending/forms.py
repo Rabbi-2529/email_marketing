@@ -155,4 +155,9 @@ class ServerTestForm(TestForm):
     from_email = forms.EmailField(
         label="From address", help_text="One this mail service allows you to send from."
     )
-    field_order = ["from_email", "to"]
+    for_system = forms.BooleanField(
+        label="Also use it for invitations, sign-up links and forgotten passwords",
+        required=False,
+        help_text="From this address, if the test is accepted.",
+    )
+    field_order = ["from_email", "to", "for_system"]
