@@ -60,6 +60,16 @@ Tests: `venv\Scripts\python manage.py test`
   domain, the blocked list and the monthly allowance. Do not call a provider directly.
 - Passwords and signing keys use `EncryptedTextField`. Never put them in a page or a log.
 
+## Email designs
+
+- A design is a list of blocks saved as JSON. `templates_lib/blocks.py` says what each block holds and
+  cleans it; `render.py` draws it. The builder makes its forms from the same list, so a new block
+  needs an entry in `BLOCKS` and a method of the same name in `render.py`.
+- Colours and the logo are read from the company's branding when the email is drawn, not saved in it.
+- `Draft(...).compile()` once per campaign, then `.fill(values, segments)` once per person.
+- `SITE_URL` goes into picture and countdown addresses, so it must be reachable from the internet.
+- `unsubscribe_url` leads to an example page until Phase 8.
+
 ## Adding a page
 
 1. In `urls.py`, wrap the view in `company_page("permission")`, `root_only`, `signed_in` or

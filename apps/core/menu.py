@@ -15,6 +15,7 @@ class Entry:
 
 COMPANY_MENU = [
     ("", [Entry("Dashboard", "dashboard:home", "home")]),
+    ("Emails", [Entry("Designs", "emails:emails", "mail", "templates.edit")]),
     (
         "Audience",
         [

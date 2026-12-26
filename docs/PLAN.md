@@ -23,7 +23,7 @@ own contacts, templates, campaigns, branding and API keys, and never sees anothe
 | Database | PostgreSQL |
 | Queue and schedule | Celery with Redis |
 | Panel | Django templates, HTMX, Select2, DataTables (server-side), FullCalendar, Chart.js |
-| Email builder | GrapesJS inside a Django page; HTML cleaned and CSS inlined on the server |
+| Email builder | Our own block builder. Django draws every email as tables with inline styles, because Outlook needs that (this replaced GrapesJS in Phase 6) |
 | Sending | Adapter layer: Amazon SES first, any SMTP server second |
 | Server | Ubuntu, Nginx, Gunicorn, HTTPS |
 

@@ -6,6 +6,8 @@ DATABASES = {"default": env.db("DATABASE_URL")}
 if "postgresql" not in DATABASES["default"]["ENGINE"]:
     raise ImproperlyConfigured("Production requires a PostgreSQL DATABASE_URL.")
 
+if not SITE_URL.startswith("https://"):
+    raise ImproperlyConfigured("Production requires SITE_URL, such as https://mail.example.com.")
 if not ENCRYPTION_KEYS:
     raise ImproperlyConfigured("Production requires ENCRYPTION_KEYS. See .env.example.")
 

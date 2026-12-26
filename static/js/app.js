@@ -52,7 +52,11 @@
 
   function styleSelects(scope) {
     $(scope).find("select[data-select]").each(function () {
-      $(this).select2({ width: "100%", minimumResultsForSearch: 8, placeholder: this.dataset.placeholder });
+      const dialog = this.closest("dialog"); // an open dialog covers a list drawn outside it
+      $(this).select2({
+        width: "100%", minimumResultsForSearch: 8, placeholder: this.dataset.placeholder,
+        dropdownParent: dialog ? $(dialog) : $(document.body),
+      });
     });
   }
   if ($.fn.select2) styleSelects(document);
@@ -60,11 +64,13 @@
   // Every date field gets the themed picker. The form still sends 2026-12-31.
   function styleDates(scope) {
     if (!window.flatpickr) return;
-    scope.querySelectorAll("input[type=date]").forEach((input) => {
+    scope.querySelectorAll("input[type=date], input[type=datetime-local]").forEach((input) => {
       // Read the label first: the picker hides this input, and a hidden one has no labels.
       const label = input.labels[0] ? input.labels[0].textContent : "Date";
+      const withTime = input.type === "datetime-local";
       window.flatpickr(input, {
-        altInput: true, altFormat: "j M Y", dateFormat: "Y-m-d",
+        altInput: true, altFormat: withTime ? "j M Y, h:i K" : "j M Y",
+        dateFormat: withTime ? "Y-m-d\\TH:i" : "Y-m-d", enableTime: withTime,
         allowInput: false, animate: false, disableMobile: true, monthSelectorType: "static",
         onReady(dates, text, picker) {
           picker.altInput.setAttribute("aria-label", label);

@@ -5,7 +5,7 @@ from apps.billing.usage import require_room
 
 from .models import Contact, CustomField, ListMember, Suppression, TagMember, clean_email
 
-RESERVED_KEYS = {"email", "first_name", "last_name", "phone", "company", "unsubscribe"}
+RESERVED_KEYS = {"email", "first_name", "last_name", "phone", "company", "unsubscribe_url"}
 
 
 def active_fields():

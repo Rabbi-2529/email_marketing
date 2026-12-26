@@ -1,0 +1,43 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}{{ email }}{% endblock %}
+{% block content %}
+<div class="builder" data-builder data-csrf="{{ csrf_token }}">
+  <div class="builder-head">
+    <a class="btn" href="{% url 'emails:emails' %}">Back</a>
+    <input class="builder-name" name="name" value="{{ email.name }}" maxlength="100" aria-label="Name of the design">
+    <div class="page-actions"><span class="muted" data-state aria-live="polite"></span><button class="btn" type="button" data-open-test>{% icon "send" %}Send test</button><button class="btn btn-main" type="button" data-save>Save</button></div>
+  </div>
+  <div class="message message-error" data-error role="alert" hidden></div>
+  <div class="builder-body">
+    <div class="builder-side">
+      <div class="card">
+        <div class="field"><label for="b-subject">Subject</label><input id="b-subject" name="subject" value="{{ email.subject }}" maxlength="200" data-details></div>
+        <div class="field"><label for="b-preheader">Preview line</label><input id="b-preheader" name="preheader" value="{{ email.preheader }}" maxlength="200" data-details><div class="field-help">Shown after the subject in most inboxes.</div></div>
+      </div>
+      <h2 class="builder-title">Blocks</h2>
+      <div data-blocks></div>
+      <details class="block-add" data-add><summary class="btn">{% icon "plus" %}Add block</summary><div class="block-kinds" data-kinds></div></details>
+      <details class="card block-look"><summary>Look of this email</summary><div data-look></div><div class="field"><label for="b-kind">Type</label><select id="b-kind" name="kind" data-select>{% for value, label in kinds %}<option value="{{ value }}"{% if value == email.kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div></details>
+      <div class="card" data-problems hidden><h2>Before you send</h2><ul class="problems" data-problem-list></ul></div>
+    </div>
+    <div class="builder-view">
+      <div class="builder-bar"><div class="toggle" role="group" aria-label="Preview size"><button type="button" class="on" data-size="desktop" aria-pressed="true">{% icon "screen" %}Computer</button><button type="button" data-size="phone" aria-pressed="false">{% icon "phone" %}Phone</button></div><button type="button" class="btn btn-small" data-dark aria-pressed="false">{% icon "moon" %}Dark</button><span class="builder-subject" data-subject></span></div>
+      <div class="builder-frame"><iframe data-frame sandbox="allow-same-origin" title="Preview of the email"></iframe></div>
+    </div>
+  </div>
+</div>
+<dialog class="window" data-library><div class="page-head"><h2>Pictures</h2><button class="btn btn-small" type="button" data-close>Close</button></div>
+  <label class="btn btn-main upload">{% icon "upload" %}<span data-upload-label>Upload a picture</span><input type="file" accept="image/png,image/jpeg,image/webp" data-upload></label><p class="field-error" data-library-error role="alert"></p>
+  <div class="library" data-pictures></div><button class="btn btn-small" type="button" data-more hidden>Show more</button></dialog>
+<dialog class="window window-small" data-test><div class="page-head"><h2>Send a test</h2><button class="btn btn-small" type="button" data-close>Close</button></div>
+{% if senders %}<form data-test-form><div class="field"><label for="t-sender">From</label><select id="t-sender" name="sender" data-select>{% for sender in senders %}<option value="{{ sender.pk }}">{{ sender }}{% if not sender.domain.is_ready %} (domain not ready){% endif %}</option>{% endfor %}</select></div>
+<div class="field"><label for="t-to">To</label><input id="t-to" name="to" type="email" value="{{ request.user.email }}"{% if own_address_only %} readonly{% endif %} required><div class="field-help">Personal details are filled with an invented person.</div></div>
+<p data-test-result aria-live="polite"></p><button class="btn btn-main">Send test</button></form>
+{% else %}<p>Nobody has set up a From address yet.{% can "domains.manage" as manages %}{% if manages %} <a href="{% url 'sending:home' %}">Set up sending</a>{% endif %}</p>{% endif %}</dialog>
+{{ setup|json_script:"builder-setup" }}
+{% endblock %}
+{% block page_js %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.3/Sortable.min.js" integrity="sha384-/jkFGhPVLS9HIUzX09xB5W3coE5q1X5NXZA/PuOAdOaRxUPczlZmKzYEq9QcJnW0" crossorigin="anonymous"></script>
+<script src="{% static 'js/builder.js' %}"></script>
+{% endblock %}

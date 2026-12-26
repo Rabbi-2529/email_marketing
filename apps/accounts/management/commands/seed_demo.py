@@ -15,6 +15,7 @@ from apps.companies.models import Company
 from apps.contacts.demo import add_demo_contacts
 from apps.core.tenancy import company_context
 from apps.sending.demo import add_demo_domain, add_demo_server
+from apps.templates_lib.demo import add_demo_emails
 
 COMPANIES = [("Aarong Craft", "craft", "Business"), ("Dhaka Books", "books", "Starter")]
 
@@ -84,6 +85,7 @@ class Command(BaseCommand):
             with company_context(company):
                 add_demo_contacts()
                 add_demo_domain(company)
+                add_demo_emails(company)
             for role in Role:
                 email = f"{role}@{slug}.test"
                 if not User.objects.filter(email=email).exists():

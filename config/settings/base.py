@@ -15,6 +15,8 @@ DEBUG = False
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 PRODUCT_NAME = env("PRODUCT_NAME", default="Email Marketing")
 CURRENCY_SYMBOL = env("CURRENCY_SYMBOL", default="\u09f3")
+# Where this site lives. Pictures and links in emails start with it.
+SITE_URL = env("SITE_URL", default="http://localhost:8010").rstrip("/")
 GRACE_DAYS = env.int("GRACE_DAYS", default=7)  # after a paid package ends, before read-only
 BEHIND_PROXY = env.bool("BEHIND_PROXY", default=False)
 
@@ -32,6 +34,7 @@ INSTALLED_APPS = [
     "apps.branding",
     "apps.contacts",
     "apps.sending",
+    "apps.templates_lib",
     "apps.dashboard",
     "apps.console",
 ]

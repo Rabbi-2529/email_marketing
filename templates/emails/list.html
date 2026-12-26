@@ -1,0 +1,17 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}Email designs{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Email designs</h1><p class="muted">Make an email once, use it in as many campaigns as you like.</p></div><a class="btn btn-main" href="{% url 'emails:choose' %}">{% icon "plus" %}New design</a></div>
+{% if page.paginator.count or kind or search %}
+<form class="card filters filters-line" method="get"><div class="field"><label for="f-q">Name</label><input id="f-q" name="q" value="{{ search }}" type="search"></div><div class="field"><label for="f-kind">Type</label><select id="f-kind" name="kind" data-select><option value="">Any type</option>{% for value, label in kinds %}<option value="{{ value }}"{% if value == kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div><button class="btn">Show</button></form>
+{% endif %}
+<div class="designs">
+{% for email in page %}<article class="design">
+  <a class="design-view" href="{% url 'emails:edit' email.pk %}" aria-label="Edit {{ email }}"><iframe src="{% url 'emails:show' email.pk %}?v={{ email.revision }}" loading="lazy" sandbox="allow-same-origin" tabindex="-1" title="{{ email }}"></iframe></a>
+  <div class="design-text"><strong>{{ email }}</strong><span class="sub">{{ email.get_kind_display }}, {{ email.updated_at|date:"j M Y" }}</span>
+  <div class="design-actions"><a class="btn btn-small" href="{% url 'emails:edit' email.pk %}">Edit</a><form method="post" action="{% url 'emails:copy' email.pk %}">{% csrf_token %}<button class="btn btn-small">Copy</button></form><form method="post" action="{% url 'emails:delete' email.pk %}" data-confirm="Delete this design? This cannot be undone.">{% csrf_token %}<button class="btn btn-small btn-bad">Delete</button></form></div></div>
+</article>{% empty %}<div class="card"><h2>{% if kind or search %}Nothing matches{% else %}No designs yet{% endif %}</h2><p class="muted">{% if kind or search %}Try another name or type.{% else %}Start from one of 12 ready designs. They already have your colours and logo.{% endif %}</p></div>{% endfor %}
+</div>
+{% if page.paginator.num_pages > 1 %}<nav class="pages" aria-label="Pages">{% if page.has_previous %}<a class="btn btn-small" href="?q={{ search|urlencode }}&amp;kind={{ kind }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}<span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="btn btn-small" href="?q={{ search|urlencode }}&amp;kind={{ kind }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
+{% endblock %}

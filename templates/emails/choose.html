@@ -1,0 +1,12 @@
+{% extends "layouts/panel.html" %}
+{% load static ui %}
+{% block title %}New design{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>What would you like to send?</h1><p class="muted">Each one starts in your colours, and every part of it can be changed.</p></div></div>
+<div class="designs">
+{% for kind, label, help in kinds %}<form class="design" method="post">{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}">
+  <button class="design-view" aria-label="Start with {{ label }}"><iframe src="{% url 'emails:starter' kind %}" loading="lazy" sandbox="allow-same-origin" tabindex="-1" title="{{ label }}"></iframe></button>
+  <div class="design-text"><strong>{{ label }}</strong><span class="sub">{{ help }}</span></div>
+</form>{% endfor %}
+</div>
+{% endblock %}

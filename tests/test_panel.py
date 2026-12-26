@@ -15,6 +15,8 @@ from apps.companies.models import Company
 from apps.contacts.models import Contact, ContactList, ImportJob, Segment, Suppression, Tag
 from apps.contacts.services import add_field
 from apps.core.tenancy import company_context
+from apps.templates_lib.blocks import new_block
+from apps.templates_lib.models import EmailTemplate
 from tests.helpers import make_company, make_sending
 
 User = get_user_model()
@@ -67,6 +69,9 @@ class AccessTests(PanelCase):
         if name.startswith("contacts:"):
             kind = name.removeprefix("contacts:").split("_")[0]
             return [self.contact_things[kind].pk]
+        if name.startswith("emails:"):
+            own = {"emails:starter": "offer", "emails:countdown": "x"}
+            return [own.get(name, self.email.pk)]
         if name.startswith("sending:"):
             return [self.sending_things[name.removeprefix("sending:").split("_")[0]].pk]
         if name.startswith("console:server"):
@@ -93,6 +98,8 @@ class AccessTests(PanelCase):
                 "unblock": Suppression.objects.create(email="b@x.test"),
                 "import": job,
             }
+            design = {"blocks": [new_block("text")]}
+            self.email = EmailTemplate.objects.create(name="E", kind="offer", design=design)
             self.sending_things = make_sending(self.a)
         people = {"visitor": None, "root": self.root, **self.users}
         checked = 0
