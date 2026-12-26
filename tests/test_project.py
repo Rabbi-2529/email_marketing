@@ -29,15 +29,15 @@ class GuardTests(SimpleTestCase):
         ]
         self.assertEqual(found, [])
 
-    def test_colours_live_only_in_tokens(self):
+    def test_colours_live_only_in_the_engine(self):
         colour = re.compile(r"(?<!&)#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(")
-        files = [*(ROOT / "static/css").glob("*.css"), *(ROOT / "templates").rglob("*.html")]
-        self.assertGreater(len(files), 2)
-        found = [
-            f.name
-            for f in files
-            if f.name != "tokens.css" and colour.search(f.read_text(encoding="utf8"))
+        files = [
+            *(ROOT / "static").rglob("*.css"),
+            *(ROOT / "static").rglob("*.js"),
+            *(ROOT / "templates").rglob("*.html"),
         ]
+        self.assertGreater(len(files), 2)
+        found = [f.name for f in files if colour.search(f.read_text(encoding="utf8"))]
         self.assertEqual(found, [])
 
 

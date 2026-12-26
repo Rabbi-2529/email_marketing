@@ -33,3 +33,8 @@ Tests: `venv\Scripts\python manage.py test`
    `public` from `apps/core/access.py`. Tests fail for a page without one.
 2. Add it to `apps/core/menu.py` with the same permission.
 3. For lists, subclass `TableView` and include `ui/table.html`. For forms, include `ui/form.html`.
+
+## Colours
+
+All colours come from `apps/branding/palettes.py`, as CSS variables such as `var(--main)`. Never
+write a colour in a template, stylesheet or script: a test refuses it.

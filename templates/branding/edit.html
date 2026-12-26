@@ -1,0 +1,55 @@
+{% extends "layouts/panel.html" %}
+{% load static %}
+{% block title %}Branding{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Branding</h1><p class="muted">Choices show across the whole panel at once. Nothing changes for your team until you save.</p></div></div>
+<div class="brand-grid">
+  <form class="card" method="post" enctype="multipart/form-data" novalidate data-branding data-preview-url="{% url 'branding:preview' %}">
+    {% csrf_token %}
+    {% if form.errors %}<div class="message message-error" role="alert">Not saved yet. Please fix the points marked below.</div>{% endif %}
+
+    <fieldset>
+      <legend>Colours</legend>
+      <div class="palettes">
+        {% for key, item in palettes.items %}{% with colours=item.1 %}
+        <label class="palette"><input type="radio" name="palette" value="{{ key }}"{% if form.palette.value == key %} checked{% endif %}><span class="palette-body"><span class="swatches"><span style="background:{{ colours.side }}"></span><span style="background:{{ colours.main }}"></span><span style="background:{{ colours.soft }}"></span></span>{{ item.0 }}</span></label>
+        {% endwith %}{% endfor %}
+        <label class="palette"><input type="radio" name="palette" value="custom"{% if form.palette.value == 'custom' %} checked{% endif %}><span class="palette-body"><span class="swatches" data-own-swatches><span></span><span></span><span></span></span>Your own</span></label>
+      </div>
+      {% for error in form.palette.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </fieldset>
+
+    <fieldset data-own-colours>
+      <legend>Your own colours</legend>
+      <div class="own-colours">{% for field in form.colour_fields %}{% include "ui/field.html" %}{% endfor %}</div>
+      <p class="field-help">Text is adjusted automatically so it stays readable on every colour.</p>
+    </fieldset>
+    <div class="field-error" data-preview-error aria-live="polite"></div>
+
+    <div class="pair">
+      {% include "ui/field.html" with field=form.font %}
+      {% include "ui/field.html" with field=form.corners %}
+    </div>
+    {% include "ui/field.html" with field=form.display_name %}
+    {% include "ui/field.html" with field=form.logo %}
+    {% if has_logo %}{% include "ui/field.html" with field=form.remove_logo %}{% endif %}
+    <div class="actions"><button class="btn btn-main">Save branding</button><a class="btn" href="{% url 'branding:edit' %}">Undo changes</a></div>
+  </form>
+
+  <aside aria-label="Email sample">
+    <div class="sample-frame always-light"><div class="sample">
+      <div class="airmail"></div>
+      <div class="sample-head" data-sample-name>{{ brand_name }}</div>
+      <div class="sample-hero">20% off until Friday</div>
+      <div class="sample-body">
+        <p>Hi Nadia, your code is FRIDAY20. It works on everything in the shop.</p>
+        <span class="btn btn-main">Shop the offer</span>
+        <p>Questions? <a href="#content">Reply to this email</a>.</p>
+      </div>
+      <div class="sample-foot">You get this because you joined our list. Unsubscribe</div>
+    </div></div>
+    <p class="field-help">A sample of how your emails will use these colours.</p>
+  </aside>
+</div>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/branding.js' %}"></script>{% endblock %}

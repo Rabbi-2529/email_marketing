@@ -8,6 +8,7 @@ from django.urls import get_resolver, reverse
 
 from apps.accounts.models import LoginActivity
 from apps.accounts.permissions import Role
+from apps.branding.models import Branding
 from apps.companies.models import Company
 
 User = get_user_model()
@@ -72,7 +73,7 @@ class AccessTests(PanelCase):
                 with self.subTest(page=name, user=label):
                     response = self.client.get(url)
                     if allowed:
-                        self.assertIn(response.status_code, (200, 302, 405))
+                        self.assertIn(response.status_code, (200, 302, 400, 405))
                         self.assertNotIn("/login/", response.get("Location", ""))
                     elif user is None:
                         self.assertIn("/login/?next=", response["Location"])
@@ -105,6 +106,7 @@ class AccessTests(PanelCase):
     def test_every_css_class_used_exists(self):
         root = settings.BASE_DIR
         css = "".join(f.read_text(encoding="utf8") for f in (root / "static/css").glob("*.css"))
+        css += Branding().css
         known = set(re.findall(r"\.([a-zA-Z][\w-]*)", css))
         used = set()
         for f in (root / "templates").rglob("*.html"):

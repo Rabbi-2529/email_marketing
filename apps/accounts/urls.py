@@ -24,6 +24,7 @@ urlpatterns = [
         name="password_reset_confirm",
     ),
     path("profile/", signed_in(views.profile), name="profile"),
+    path("profile/theme/", signed_in(views.set_theme), name="theme"),
     path(
         "profile/password/", signed_in(views.PasswordChangeView.as_view()), name="password_change"
     ),

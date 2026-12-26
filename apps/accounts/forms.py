@@ -76,4 +76,5 @@ class MemberForm(forms.ModelForm):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ["full_name"]
+        fields = ["full_name", "theme"]
+        widgets = {"theme": forms.Select(attrs={"data-select": ""})}

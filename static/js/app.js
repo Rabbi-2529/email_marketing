@@ -25,6 +25,28 @@
     if (document.body.classList.contains("nav-open")) { setNav(false); button.focus(); }
   });
 
+  // Light and dark. The choice is saved to the person's profile.
+  const themeButton = document.querySelector("[data-theme-url]");
+  const root = document.documentElement;
+  const deviceDark = window.matchMedia("(prefers-color-scheme: dark)");
+  function isDark() {
+    return root.dataset.theme === "dark" || (root.dataset.theme === "system" && deviceDark.matches);
+  }
+  function markTheme() { root.classList.toggle("is-dark", isDark()); }
+  markTheme();
+  deviceDark.addEventListener("change", markTheme);
+  if (themeButton) {
+    themeButton.addEventListener("click", () => {
+      root.dataset.theme = isDark() ? "light" : "dark";
+      markTheme();
+      fetch(themeButton.dataset.themeUrl, {
+        method: "POST",
+        headers: { "X-CSRFToken": themeButton.dataset.csrf },
+        body: new URLSearchParams({ theme: root.dataset.theme }),
+      });
+    });
+  }
+
   if (!window.jQuery) return;
   const $ = window.jQuery;
 

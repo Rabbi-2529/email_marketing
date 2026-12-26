@@ -22,6 +22,12 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
     role = models.CharField(max_length=10, choices=Role, blank=True)
     is_root = models.BooleanField(default=False, editable=False)
+    theme = models.CharField(
+        "Light or dark",
+        max_length=10,
+        default="system",
+        choices=[("system", "Same as my device"), ("light", "Light"), ("dark", "Dark")],
+    )
     is_active = models.BooleanField(default=True)
     date_joined = models.DateTimeField(default=timezone.now, editable=False)
 

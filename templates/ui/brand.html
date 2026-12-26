@@ -1,3 +1,1 @@
-{% with name=request.company.name|default:product_name %}
-<a class="brand" href="{% url 'core:start' %}"><span class="brand-mark">{{ name|slice:":1" }}</span>{{ name }}</a>
-{% endwith %}
+<a class="brand" href="{% url 'core:start' %}">{% if branding.logo %}<span class="brand-logo"><img src="{{ branding.logo.url }}" alt="{{ brand_name }}"></span>{% else %}<span class="brand-mark" data-brand-letter>{{ brand_name|slice:":1" }}</span><span data-brand-name>{{ brand_name }}</span>{% endif %}</a>

@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -60,6 +61,17 @@ def profile(request):
         messages.success(request, "Profile saved.")
         return redirect("accounts:profile")
     return render(request, "accounts/profile.html", {"form": form})
+
+
+@require_POST
+def set_theme(request):
+    """The sun and moon button."""
+    theme = request.POST.get("theme")
+    if theme not in ("light", "dark"):
+        return HttpResponseBadRequest()
+    request.user.theme = theme
+    request.user.save(update_fields=["theme"])
+    return HttpResponse(status=204)
 
 
 def when(moment):

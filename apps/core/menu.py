@@ -19,6 +19,7 @@ COMPANY_MENU = [
         "Company",
         [
             Entry("Team", "accounts:team", "users", "team.manage"),
+            Entry("Branding", "branding:edit", "palette", "branding.manage"),
             Entry("Sign-in activity", "accounts:activity", "shield", "activity.view"),
         ],
     ),

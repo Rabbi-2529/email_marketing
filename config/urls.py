@@ -1,8 +1,14 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.urls import include, path
 
 urlpatterns = [
     path("", include("apps.core.urls")),
     path("", include("apps.accounts.urls")),
     path("app/", include("apps.dashboard.urls")),
+    path("app/branding/", include("apps.branding.urls")),
     path("console/", include("apps.console.urls")),
 ]
+
+# Uploaded files in local development. In production Nginx serves them.
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

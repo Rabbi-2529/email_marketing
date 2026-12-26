@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.companies",
     "apps.accounts",
+    "apps.branding",
     "apps.dashboard",
     "apps.console",
 ]
@@ -65,6 +66,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.product",
                 "apps.core.context_processors.panel",
+                "apps.branding.context_processors.branding",
             ],
         },
     },

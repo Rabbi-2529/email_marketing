@@ -25,7 +25,7 @@
     <header class="topbar">
       <button class="icon-button menu-button" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Menu">{% icon "menu" %}</button>
       <span class="topbar-space"></span>
-      {% block topbar_tools %}{% endblock %}
+      <button class="icon-button" type="button" data-theme-url="{% url 'accounts:theme' %}" data-csrf="{{ csrf_token }}" aria-label="Switch between light and dark"><span class="when-light">{% icon "moon" %}</span><span class="when-dark">{% icon "sun" %}</span></button>
       <details class="user-menu">
         <summary><span class="avatar">{{ request.user|initials }}</span><span class="user-name">{{ request.user }}</span>{% icon "chevron" %}</summary>
         <div class="user-menu-list">
