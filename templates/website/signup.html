@@ -1,0 +1,13 @@
+{% extends "layouts/gate.html" %}
+{% load i18n %}
+{% block title %}{% translate "Open your account" %}{% endblock %}
+{% block gate %}
+<h1>{% translate "Open your account" %}</h1>
+<p class="muted">{% translate "Free to try. No card needed." %}</p>
+<form method="post" novalidate>{% csrf_token %}{% for error in form.non_field_errors %}<div class="message message-error" role="alert">{% translate error %}</div>{% endfor %}
+{% include "ui/field.html" with field=form.company %}{% include "ui/field.html" with field=form.name %}{% include "ui/field.html" with field=form.email %}{% include "ui/field.html" with field=form.package %}
+<div class="unseen" aria-hidden="true"><label>Website {{ form.website }}</label></div>
+{% include "ui/field.html" with field=form.agree %}<p class="field-help spaced"><a href="{% url 'website:rules' %}" target="_blank" rel="noopener">{% translate "Read the sending rules" %}</a></p>
+<button class="btn btn-main btn-wide spaced">{% translate "Go on" %}</button></form>
+<p class="gate-foot">{% translate "Do you have an account?" %} <a href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a></p>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "layouts/gate.html" %}
+{% load i18n %}
+{% block title %}{% translate "Accounts are opened by us" %}{% endblock %}
+{% block gate %}
+<h1>{% translate "Accounts are opened by us" %}</h1>
+<p>{% translate "Please contact us, and we set up your company." %}</p>
+<p class="gate-foot"><a href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a></p>
+{% endblock %}

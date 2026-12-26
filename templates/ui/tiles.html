@@ -1,1 +1,1 @@
-<div class="tiles">{% for label, value, small in tiles %}<div class="tile"><span class="muted">{{ label }}</span><strong>{{ value }}</strong><span class="sub">{{ small }}</span></div>{% endfor %}</div>
+{% load i18n %}<div class="tiles">{% for label, value, small in tiles %}<div class="tile"><span class="muted">{% translate label %}</span><strong>{{ value }}</strong><span class="sub">{{ small }}</span></div>{% endfor %}</div>

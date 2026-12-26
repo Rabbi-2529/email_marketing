@@ -1,0 +1,9 @@
+{% load i18n ui %}<ul class="ticks">
+<li>{% icon "check" %}<span>{% blocktranslate with emails=package.emails|limit %}{{ emails }} emails a month{% endblocktranslate %}</span></li>
+<li>{% icon "check" %}<span>{% blocktranslate with contacts=package.contacts|limit %}{{ contacts }} contacts{% endblocktranslate %}</span></li>
+<li>{% icon "check" %}<span>{% if package.users == 1 %}{% translate "1 person" %}{% else %}{% blocktranslate with users=package.users|limit %}{{ users }} team members{% endblocktranslate %}{% endif %}</span></li>
+{% if package.automations != 0 %}<li>{% icon "check" %}<span>{% blocktranslate with automations=package.automations|limit %}{{ automations }} automations{% endblocktranslate %}</span></li>{% endif %}
+{% if package.api %}<li>{% icon "check" %}<span>{% translate "API and webhooks" %}</span></li>{% endif %}
+{% if package.ab_testing %}<li>{% icon "check" %}<span>{% translate "A/B testing" %}</span></li>{% endif %}
+{% if package.no_footer %}<li>{% icon "check" %}<span>{% translate "Emails without our footer" %}</span></li>{% endif %}
+</ul>

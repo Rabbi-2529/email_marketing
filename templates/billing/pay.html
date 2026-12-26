@@ -1,0 +1,14 @@
+{% extends "layouts/panel.html" %}
+{% load i18n static ui %}
+{% block title %}{% translate "Pay" %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ package.name }}</h1></div>
+<div class="split"><div class="card"><form method="post" novalidate data-pay>{% csrf_token %}
+{% for error in form.non_field_errors %}<div class="message message-error" role="alert">{% translate error %}</div>{% endfor %}
+<div class="field"><div class="field-label" id="way-label">{% translate "How would you like to pay?" %}</div><div class="choices choices-tall" role="radiogroup" aria-labelledby="way-label">{% for value, label in form.fields.way.choices %}<label><input type="radio" name="way" value="{{ value }}"{% if form.way.value == value %} checked{% endif %}>{% translate label %}</label>{% endfor %}</div>{% for error in form.way.errors %}<div class="field-error">{% translate error %}</div>{% endfor %}</div>
+<div data-way="online">{% include "ui/field.html" with field=form.phone %}<p class="muted">{% translate "You pay on the secure page of SSLCommerz and come back here." %}</p></div>
+<div data-way="manual"><div class="message">{{ setup.manual|linebreaksbr }}</div>{% include "ui/field.html" with field=form.method %}{% include "ui/field.html" with field=form.reference %}</div>
+<div class="actions"><button class="btn btn-main"><span data-way="online">{% blocktranslate with price=package.price|money %}Pay {{ price }}{% endblocktranslate %}</span><span data-way="manual">{% blocktranslate with price=package.price|money %}I have paid {{ price }}{% endblocktranslate %}</span></button><a class="btn" href="{% url 'billing:home' %}">{% translate "Cancel" %}</a></div></form></div>
+<div class="card"><h2>{% translate "Your order" %}</h2><ul class="facts spaced"><li><span>{% translate "Package" %}</span><span>{{ package.name }}</span></li><li><span>{% translate "Price" %}</span><span>{{ package.price|money }}</span></li><li><span>{% translate "From" %}</span><span>{{ start|date:"j M Y" }}</span></li><li><span>{% translate "Until" %}</span><span>{{ end|date:"j M Y" }}</span></li></ul>{% if moves %}<p class="field-help spaced">{% translate "What is left of your present package is turned into extra days." %}</p>{% endif %}</div></div>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/pay.js' %}"></script>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "layouts/gate.html" %}
+{% load i18n %}
+{% block title %}{% translate "Almost done" %}{% endblock %}
+{% block gate %}
+<h1>{% translate "Almost done" %}</h1>
+<p class="muted">{{ data.company }}, {{ data.email }}</p>
+<form method="post" novalidate>{% include "ui/form.html" %}<button class="btn btn-main btn-wide">{% translate "Open my panel" %}</button></form>
+{% endblock %}

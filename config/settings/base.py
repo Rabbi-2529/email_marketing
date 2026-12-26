@@ -18,6 +18,11 @@ PRODUCT_NAME = env("PRODUCT_NAME", default="Email Marketing")
 CURRENCY_SYMBOL = env("CURRENCY_SYMBOL", default="\u09f3")
 # Where this site lives. Pictures and links in emails start with it.
 SITE_URL = env("SITE_URL", default="http://localhost:8010").rstrip("/")
+SIGNUP_OPEN = env.bool("SIGNUP_OPEN", default=True)  # may visitors open an account themselves?
+TRIAL_DAYS = env.int("TRIAL_DAYS", default=14)
+TRIAL_EMAILS = env.int("TRIAL_EMAILS", default=500)  # a month, however large the package is
+SSLCOMMERZ_LIVE = env("SSLCOMMERZ_LIVE", default="https://securepay.sslcommerz.com")
+SSLCOMMERZ_TEST = env("SSLCOMMERZ_TEST", default="https://sandbox.sslcommerz.com")
 GRACE_DAYS = env.int("GRACE_DAYS", default=7)  # after a paid package ends, before read-only
 BEHIND_PROXY = env.bool("BEHIND_PROXY", default=False)
 
@@ -43,6 +48,7 @@ INSTALLED_APPS = [
     "apps.automations",
     "apps.reports",
     "apps.api",
+    "apps.website",
     "apps.dashboard",
     "apps.console",
 ]
@@ -56,12 +62,14 @@ COMPANY_EXEMPT_MODELS = [
     "accounts.LoginActivity",  # includes attempts on unknown emails
     "sending.SendingServer",  # root's mail services, shared by everyone
     "billing.Package",  # the price list, shared by everyone
+    "billing.PaymentSetup",  # how everyone can pay
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -135,6 +143,8 @@ DNS_SERVERS = env.list("DNS_SERVERS", default=[])  # empty uses the computer's o
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="no-reply@localhost")
 
 LANGUAGE_CODE = "en"
+LANGUAGES = [("en", "English"), ("bn", "বাংলা")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = env("TIME_ZONE", default="Asia/Dhaka")
 USE_I18N = True
 USE_TZ = True
@@ -157,6 +167,8 @@ CELERY_BEAT_SCHEDULE = {
     "campaigns": {"task": "apps.campaigns.tasks.wake_campaigns", "schedule": 60},
     # Moves people through automations, and lets new ones in.
     "automations": {"task": "apps.automations.tasks.wake_automations", "schedule": 60},
+    # Asks the gateway about payments whose answer never reached us.
+    "payments": {"task": "apps.billing.tasks.wake_checkouts", "schedule": 600},
     "single-emails": {"task": "apps.api.tasks.wake_messages", "schedule": 60},
     "webhooks": {"task": "apps.webhooks.tasks.wake_webhooks", "schedule": 60},
     "clean-up": {"task": "apps.webhooks.tasks.clean_webhooks", "schedule": crontab(hour=4)},

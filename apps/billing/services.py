@@ -117,13 +117,42 @@ def next_period(company, months):
     return start, add_months(start, months) - timedelta(days=1)
 
 
-def record_payment(company, *, amount, method, paid_on, months, reference="", note="", by=None):
-    """Record money received and extend the package."""
+def credit_days(package, months):
+    """What is left of paid periods, as days of another package. Needs the company's context."""
+    today, left = timezone.localdate(), 0
+    for payment in Payment.objects.filter(voided_at=None, covers_to__gte=today):
+        whole = (payment.covers_to - payment.covers_from).days + 1
+        unused = (payment.covers_to - max(payment.covers_from, today)).days
+        left += payment.amount * unused / whole
+    days = (add_months(today, months) - today).days
+    return int(left * days / package.price) if package.price else 0
+
+
+def quote(company, package):
+    """The dates a payment for `package` would cover now."""
+    access = access_for(company)
+    subscription = access.subscription
+    if subscription is None or subscription.package_id == package.pk or subscription.is_trial:
+        return next_period(company, package.months)
+    with company_context(company):
+        extra = credit_days(package, package.months)
+    start = timezone.localdate()
+    return start, add_months(start, package.months) + timedelta(days=extra - 1)
+
+
+def record_payment(
+    company, *, amount, method, paid_on, months, reference="", note="", by=None, package=None
+):
+    """Record money received and extend the package, or move to another `package`."""
     with _change(company):
         subscription = _current()
-        if subscription.ends_on is None and not subscription.is_trial:
+        moves = package is not None and package.pk != subscription.package_id
+        if subscription.ends_on is None and not subscription.is_trial and not moves:
             raise BillingError("This package has no end date, so there is nothing to extend.")
-        start, end = next_period(company, months)
+        start, end = quote(company, package) if moves else next_period(company, months)
+        if moves:
+            _log(f"Package changed from {subscription.package} to {package}", by)
+            subscription.package = package
         try:
             with transaction.atomic():
                 payment = Payment.objects.create(

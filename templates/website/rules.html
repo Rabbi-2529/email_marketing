@@ -1,0 +1,11 @@
+{% extends "website/layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Sending rules" %}{% endblock %}
+{% block page %}
+<section class="site-wide part prose"><h1>{% translate "Sending rules" %}</h1><p class="lead">{% translate "They keep your emails out of the spam folder, and everyone else's too." %}</p>
+<h2>{% translate "Only people who agreed" %}</h2><p>{% translate "They gave you their address themselves and know that you will write to them. Bought, rented and collected lists are not allowed." %}</p>
+<h2>{% translate "Say who you are" %}</h2><p>{% translate "Use your real company name, an address at your own domain, and your postal address at the end of each email." %}</p>
+<h2>{% translate "Let people go" %}</h2><p>{% translate "Every email has an unsubscribe link. Whoever uses it gets nothing more from you, and we make sure of that." %}</p>
+<h2>{% translate "No harm" %}</h2><p>{% translate "No fraud, no false names, no viruses, and nothing the law forbids." %}</p>
+<h2>{% translate "When it goes wrong" %}</h2><p>{% translate "If more than one in twenty emails comes back, or people mark them as spam, sending stops by itself. We look at it together with you before it goes on." %}</p></section>
+{% endblock %}

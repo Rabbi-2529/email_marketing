@@ -1,1 +1,1 @@
-{% for message in messages %}<div class="message message-{{ message.level_tag }}" role="status">{{ message }}</div>{% endfor %}
+{% load i18n %}{% for message in messages %}<div class="message message-{{ message.level_tag }}" role="status">{% translate message.message %}</div>{% endfor %}

@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Hello {{ name }},
+
+press this link to choose your password and open your account:{% endblocktranslate %}
+
+{{ link }}
+
+{% translate "The link works for 3 days. If you did not ask for this, you can ignore this email." %}
+
+{{ product_name }}
+{% endautoescape %}

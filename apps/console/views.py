@@ -12,9 +12,17 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.models import User
 from apps.accounts.views import invite_email
-from apps.billing import services
+from apps.billing import checkouts, services
 from apps.billing.access import TONES, State, access_for
-from apps.billing.models import FEATURES, Package, Payment, Subscription, SubscriptionEvent
+from apps.billing.models import (
+    FEATURES,
+    Checkout,
+    Package,
+    Payment,
+    PaymentSetup,
+    Subscription,
+    SubscriptionEvent,
+)
 from apps.billing.usage import usage_table
 from apps.campaigns.models import Recipient
 from apps.companies.models import Company
@@ -51,6 +59,7 @@ def home(request):
             "income": income or 0,
             "month": month,
             "ending": ending_soon()[:8],
+            "to_confirm": Checkout.all_objects.filter(status=Checkout.Status.CHECK).count(),
             "has_packages": Package.objects.exists(),
             "report": report_on(Recipient.all_objects.all(), Period.of({})),
         },
@@ -336,7 +345,11 @@ class PaymentsView(TableView):
     )
 
     def get_context(self):
-        return {"methods": Payment.Method.choices}
+        waiting = Checkout.all_objects.filter(status=Checkout.Status.CHECK)
+        return {
+            "methods": Payment.Method.choices,
+            "waiting": waiting.select_related("company", "package", "by"),
+        }
 
     def get_queryset(self):
         payments = Payment.all_objects.select_related("company", "package")
@@ -370,6 +383,36 @@ class PaymentsView(TableView):
                 reverse("console:void_payment", args=[payment.pk]),
             ),
         ]
+
+
+def payment_setup(request):
+    """How companies pay by themselves."""
+    form = forms.PaymentSetupForm(request.POST or None, instance=PaymentSetup.current())
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Saved.")
+        return redirect("console:payments")
+    return render(request, "console/payment_setup.html", {"form": form})
+
+
+@require_POST
+def answer_checkout(request, pk):
+    """Root looked in the bank or bKash account: the money is there, or it is not."""
+    checkout = get_object_or_404(
+        Checkout.all_objects.select_related("company", "package"),
+        pk=pk, status=Checkout.Status.CHECK,
+    )  # fmt: skip
+    if request.POST.get("answer") == "yes":
+        try:
+            checkouts.settle(checkout.company, checkout, note=checkout.note, by=request.user)
+        except services.BillingError as error:
+            messages.error(request, str(error))
+        else:
+            messages.success(request, f"Confirmed. {checkout.company} goes on.")
+    else:
+        checkouts.refuse(checkout.company, checkout, "We could not find this payment.")
+        messages.success(request, "Declined.")
+    return redirect("console:payments")
 
 
 def void_payment(request, pk):

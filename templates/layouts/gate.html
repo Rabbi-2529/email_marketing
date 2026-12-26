@@ -6,6 +6,7 @@
     <div class="gate-inner">
       <a class="brand" href="{% url 'core:home' %}"><span class="brand-mark">{{ product_name|slice:":1" }}</span>{{ product_name }}</a>
       {% include "ui/messages.html" %}
+      {% include "ui/language.html" %}
       {% block gate %}{% endblock %}
     </div>
   </div>

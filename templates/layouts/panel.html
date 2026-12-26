@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n ui %}
 {% block vendor_css %}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" integrity="sha384-OXVF05DQEe311p6ohU11NwlnX08FzMCsyoXzGOaL+83dKAb3qS17yZJxESl8YrJQ" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" integrity="sha384-RkASv+6KfBMW9eknReJIJ6b3UnjKOKC5bOUaNgIY778NFbQ8MtWq9Lr/khUgqtTt" crossorigin="anonymous">
@@ -11,15 +11,15 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js" integrity="sha384-5JqMv4L/Xa0hfvtF06qboNdhvuYXUku9ZrhZh3bSk8VXF0A/RuSLHpLsSV9Zqhl6" crossorigin="anonymous"></script>
 {% endblock %}
 {% block body %}
-<a class="skip" href="#content">Skip to content</a>
+<a class="skip" href="#content">{% translate "Skip to content" %}</a>
 <div class="panel">
-  <nav class="sidebar" id="sidebar" aria-label="Main">
+  <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main' %}">
     {% include "ui/brand.html" %}
-    {% if shows_balance %}<a class="balance" href="{% url 'campaigns:compose' %}">{% icon "mail" %}<span>Emails left<strong>{{ emails_left|limit }}</strong></span></a>{% endif %}
+    {% if shows_balance %}<a class="balance" href="{% url 'campaigns:compose' %}">{% icon "mail" %}<span>{% translate "Emails left" %}<strong>{{ emails_left|limit }}</strong></span></a>{% endif %}
     {% for group in menu %}
-      {% if group.title %}<details class="nav-group"{% if group.open %} open{% endif %}><summary>{% icon group.icon %}{{ group.title }}{% icon "chevron" %}</summary>{% endif %}
+      {% if group.title %}<details class="nav-group"{% if group.open %} open{% endif %}><summary>{% icon group.icon %}{% translate group.title %}{% icon "chevron" %}</summary>{% endif %}
       {% for item in group.items %}
-      <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{% if not group.title %}{% icon item.icon %}{% endif %}{{ item.label }}</a>
+      <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{% if not group.title %}{% icon item.icon %}{% endif %}{% translate item.label %}</a>
       {% endfor %}
       {% if group.title %}</details>{% endif %}
     {% endfor %}
@@ -27,15 +27,16 @@
   <div class="nav-shade" data-nav-shade hidden></div>
   <div>
     <header class="topbar">
-      <button class="icon-button menu-button" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Menu">{% icon "menu" %}</button>
+      <button class="icon-button menu-button" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="{% translate 'Menu' %}">{% icon "menu" %}</button>
       <span class="topbar-space"></span>
-      <button class="icon-button" type="button" data-theme-url="{% url 'accounts:theme' %}" data-csrf="{{ csrf_token }}" aria-label="Switch between light and dark"><span class="when-light">{% icon "moon" %}</span><span class="when-dark">{% icon "sun" %}</span></button>
+      {% include "ui/language.html" %}
+      <button class="icon-button" type="button" data-theme-url="{% url 'accounts:theme' %}" data-csrf="{{ csrf_token }}" aria-label="{% translate 'Switch between light and dark' %}"><span class="when-light">{% icon "moon" %}</span><span class="when-dark">{% icon "sun" %}</span></button>
       <details class="user-menu">
         <summary><span class="avatar">{{ request.user|initials }}</span><span class="user-name">{{ request.user }}</span>{% icon "chevron" %}</summary>
         <div class="user-menu-list">
-          <div class="user-menu-who">{{ request.user.email }}<span class="sub">{% if request.user.is_root %}Root{% else %}{{ request.user.get_role_display }} at {{ request.company }}{% endif %}</span></div>
-          <a href="{% url 'accounts:profile' %}">{% icon "user" %}Profile</a>
-          <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>{% icon "logout" %}Sign out</button></form>
+          <div class="user-menu-who">{{ request.user.email }}<span class="sub">{% if request.user.is_root %}{% translate "Root" %}{% else %}{% blocktranslate with get_role_display=request.user.get_role_display company=request.company %}{{ get_role_display }} at {{ company }}{% endblocktranslate %}{% endif %}</span></div>
+          <a href="{% url 'accounts:profile' %}">{% icon "user" %}{% translate "Profile" %}</a>
+          <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>{% icon "logout" %}{% translate "Sign out" %}</button></form>
         </div>
       </details>
     </header>

@@ -1,7 +1,8 @@
 {% extends "layouts/gate.html" %}
-{% block title %}You cannot open this page{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "You cannot open this page" %}{% endblock %}
 {% block gate %}
-<h1>You cannot open this page</h1>
-<p class="muted">Your role does not include it. Ask your company owner if you need it.</p>
-<a class="btn btn-main btn-wide" href="{% url 'core:home' %}">Go to the start page</a>
+<h1>{% translate "You cannot open this page" %}</h1>
+<p class="muted">{% translate "Your role does not include it. Ask your company owner if you need it." %}</p>
+<a class="btn btn-main btn-wide" href="{% url 'core:home' %}">{% translate "Go to the start page" %}</a>
 {% endblock %}

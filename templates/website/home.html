@@ -1,0 +1,38 @@
+{% extends "website/layout.html" %}
+{% load i18n static ui %}
+{% block title %}{% translate "Bulk email for your company" %}{% endblock %}
+{% block page %}
+<section class="hero"><div class="site-wide hero-in">
+  <div class="hero-text"><h1>{% translate "One email to all your customers, in your own colours." %}</h1>
+  <p>{% translate "Add your contacts, write once, press send. You see who opened it, who clicked, and who never wants another one." %}</p>
+  <div class="hero-do">{% if is_open %}<a class="btn btn-main btn-big" href="{% url 'website:signup' %}">{% translate "Start free" %}</a>{% endif %}<a class="hero-link" href="#prices">{% translate "See the prices" %}</a></div>
+  {% if is_open %}<p class="hero-note">{% blocktranslate with trial_days=trial_days %}Try it {{ trial_days }} days for free. No card needed.{% endblocktranslate %}</p>{% endif %}</div>
+  <div class="hero-mail" aria-hidden="true"><div class="letter letter-back"><iframe scrolling="no" src="{% url 'website:example' 'festival' %}" tabindex="-1" sandbox="allow-same-origin" title="{% translate 'Festival greeting' %}"></iframe></div><div class="letter letter-front"><iframe scrolling="no" src="{% url 'website:example' 'offer' %}" tabindex="-1" sandbox="allow-same-origin" title="{% translate 'Offer' %}"></iframe></div></div>
+</div><div class="airmail"></div></section>
+
+<section class="site-wide part" id="how"><h2>{% translate "From a list of addresses to a sent email" %}</h2>
+<ol class="ways"><li><h3>{% translate "Say who gets it" %}</h3><p>{% translate "Type addresses, upload an Excel file, or choose a contact group. Each person can get their own name, amount or date in the text." %}</p></li>
+<li><h3>{% translate "Write it, or start from a ready email" %}</h3><p>{% translate "Your logo and colours are already in it. Send yourself a test and look at it on a phone." %}</p></li>
+<li><h3>{% translate "Send now, or at the right moment" %}</h3><p>{% translate "Large sendings leave at a safe speed. Nobody gets the same email twice, even if a server stops halfway." %}</p></li></ol></section>
+
+<section class="part part-soft"><div class="site-wide"><h2>{% translate "Ready emails for every occasion" %}</h2><p class="lead">{% translate "These are real emails from the editor. Every word, picture and colour can be changed." %}</p></div>
+<div class="strip" tabindex="0" role="region" aria-label="{% translate 'Examples' %}">{% for kind, label in examples %}<figure class="letter"><iframe scrolling="no" src="{% url 'website:example' kind %}" loading="lazy" tabindex="-1" sandbox="allow-same-origin" title="{% translate label %}"></iframe><figcaption>{% translate label %}</figcaption></figure>{% endfor %}</div></section>
+
+<section class="site-wide part"><h2>{% translate "It keeps working after you press send" %}</h2>
+<div class="gains"><div><h3>{% icon "bolt" %}{% translate "Automations" %}</h3><p>{% translate "A welcome series for new people, a wish on their birthday, a reminder for a cart they left." %}</p></div>
+<div><h3>{% icon "chart" %}{% translate "Reports" %}</h3><p>{% translate "Opens, clicks and returned emails, day by day. Take them with you as Excel or PDF." %}</p></div>
+<div><h3>{% icon "filter" %}{% translate "A/B tests" %}</h3><p>{% translate "Try two subjects on a few people. The better one goes to the rest by itself." %}</p></div>
+<div><h3>{% icon "shield" %}{% translate "Your good name" %}</h3><p>{% translate "People who unsubscribe or bounce are left out from then on, in every sending." %}</p></div>
+<div><h3>{% icon "team" %}{% translate "Your team" %}</h3><p>{% translate "Some write, some send, some only look. You decide who may do what." %}</p></div>
+<div><h3>{% icon "key" %}{% translate "API" %}</h3><p>{% translate "Send order emails from your own website or app, and hear back when they arrive." %}</p></div></div></section>
+
+{% if packages %}<section class="part part-soft" id="prices"><div class="site-wide"><h2>{% translate "Prices" %}</h2><p class="lead">{% if is_open %}{% blocktranslate with trial_days=trial_days trial_emails=trial_emails|limit %}Every paid package starts with {{ trial_days }} free days and up to {{ trial_emails }} emails.{% endblocktranslate %}{% else %}{% translate "Choose what fits your list." %}{% endif %}</p>
+<div class="plans">{% for package in packages %}<div class="card plan"><h3>{{ package.name }}</h3><p class="plan-sum">{% if package.price %}{{ package.price|money }}<span class="muted"> {% if package.months == 1 %}{% translate "a month" %}{% else %}{% blocktranslate with months=package.months %}for {{ months }} months{% endblocktranslate %}{% endif %}</span>{% else %}{% translate "Free" %}{% endif %}</p>{% if package.description %}<p class="muted">{{ package.description }}</p>{% endif %}{% include "ui/package_facts.html" %}{% if is_open %}<a class="btn btn-main" href="{% url 'website:signup' %}?package={{ package.pk }}">{% if package.price %}{% translate "Try it free" %}{% else %}{% translate "Start free" %}{% endif %}</a>{% endif %}</div>{% endfor %}</div></div></section>{% endif %}
+
+<section class="site-wide part asks"><h2>{% translate "Good to know" %}</h2>
+<details><summary>{% translate "Do I need my own domain?" %}</summary><p>{% translate "Yes. Your emails come from an address such as hello@yourshop.com. We show you the few lines to add at your domain company, and check them for you." %}</p></details>
+<details><summary>{% translate "Can I use a list I bought?" %}</summary><p>{% translate "No. People who never heard of you mark your email as spam, and then nobody gets your emails. Only write to people who agreed." %}</p></details>
+<details><summary>{% translate "How can I pay?" %}</summary><p>{% translate "By card, bKash, Nagad or bank, for the time you choose. Nothing is taken from your account by itself." %}</p></details>
+<details><summary>{% translate "What happens when my package ends?" %}</summary><p>{% translate "You can still see everything, but not send or change anything until you pay. Nothing is deleted." %}</p></details></section>
+{% if is_open and not request.user.is_authenticated %}<section class="part last"><div class="site-wide"><h2>{% translate "Your first email can go out today." %}</h2><a class="btn btn-main btn-big" href="{% url 'website:signup' %}">{% translate "Start free" %}</a></div></section>{% endif %}
+{% endblock %}

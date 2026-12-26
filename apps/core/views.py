@@ -1,10 +1,6 @@
 from django.db import connection
 from django.http import JsonResponse
-from django.shortcuts import redirect, render
-
-
-def home(request):
-    return render(request, "home.html")
+from django.shortcuts import redirect
 
 
 def start(request):

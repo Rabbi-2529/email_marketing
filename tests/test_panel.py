@@ -11,6 +11,8 @@ from apps.accounts.models import LoginActivity
 from apps.accounts.permissions import Role
 from apps.api.models import ApiKey
 from apps.automations.services import make as make_automation
+from apps.billing.checkouts import open_checkout
+from apps.billing.models import Package
 from apps.billing.services import record_payment, set_end_date
 from apps.branding.models import Branding
 from apps.campaigns.models import Campaign
@@ -66,6 +68,10 @@ class AccessTests(PanelCase):
         viewer = self.users[Role.VIEWER].pk
         if name == "console:void_payment":
             return [self.payment.pk]
+        if name == "console:answer_checkout":
+            return [self.checkout.pk]
+        if name in ("billing:pay", "billing:result"):
+            return [self.payment.package_id if name == "billing:pay" else self.checkout.number]
         if name == "console:package_edit":
             return [self.payment.package_id]
         if name == "console:invite_again":
@@ -97,7 +103,10 @@ class AccessTests(PanelCase):
         self.payment = record_payment(
             self.a, amount=1, method="cash", paid_on=timezone.localdate(), months=1
         )
+        package = self.payment.package
+        Package.objects.filter(pk=package.pk).update(price=100, status="public")
         with company_context(self.a):
+            self.checkout = open_checkout(self.a, package, self.owner, "bkash", status="check")
             job = ImportJob.objects.create(kind="csv", file_name="x", status="done")
             group = ContactList.objects.create(name="L")
             self.contact_things = {

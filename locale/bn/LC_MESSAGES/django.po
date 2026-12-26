@@ -1,0 +1,1624 @@
+#
+msgid ""
+msgstr ""
+"Language: bn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: templates/website/closed.html
+msgid "Accounts are opened by us"
+msgstr "অ্যাকাউন্ট আমরা খুলে দিই"
+
+#: templates/website/closed.html
+msgid "Please contact us, and we set up your company."
+msgstr ""
+"আমাদের সঙ্গে যোগাযোগ করুন, আমরা আপনার কোম্পানির অ্যাকাউন্ট তৈরি করে দেব।"
+
+#: templates/accounts/login.html templates/website/closed.html
+#: templates/website/layout.html templates/website/signup.html
+msgid "Sign in"
+msgstr "সাইন ইন"
+
+#: templates/website/confirm.html
+msgid "Almost done"
+msgstr "আর একটু বাকি"
+
+#: templates/website/confirm.html
+msgid "Open my panel"
+msgstr "আমার প্যানেল খুলুন"
+
+#: templates/website/expired.html
+msgid "This link does not work any more"
+msgstr "লিংকটি আর কাজ করছে না"
+
+#: templates/website/expired.html
+msgid ""
+"It is older than 3 days, or not complete. Start again, it takes a minute."
+msgstr ""
+"লিংকটি ৩ দিনের বেশি পুরোনো, অথবা অসম্পূর্ণ। আবার শুরু করুন, এক মিনিট লাগবে।"
+
+#: templates/website/expired.html
+msgid "Start again"
+msgstr "আবার শুরু করুন"
+
+#: templates/website/home.html
+msgid "Bulk email for your company"
+msgstr "আপনার কোম্পানির জন্য বাল্ক ইমেইল"
+
+#: templates/website/home.html
+msgid "One email to all your customers, in your own colours."
+msgstr "একটি ইমেইলে সব গ্রাহকের কাছে, আপনার নিজের রঙে।"
+
+#: templates/website/home.html
+msgid ""
+"Add your contacts, write once, press send. You see who opened it, who "
+"clicked, and who never wants another one."
+msgstr ""
+"কন্টাক্ট যোগ করুন, একবার লিখুন, পাঠিয়ে দিন। কে খুলেছেন, কে ক্লিক করেছেন আর "
+"কে আর ইমেইল চান না, সবই দেখতে পাবেন।"
+
+#: templates/website/home.html templates/website/layout.html
+msgid "Start free"
+msgstr "ফ্রি শুরু করুন"
+
+#: templates/website/home.html
+msgid "See the prices"
+msgstr "দাম দেখুন"
+
+#: templates/website/home.html
+#, python-format
+msgid "Try it %(trial_days)s days for free. No card needed."
+msgstr "%(trial_days)s দিন ফ্রি ব্যবহার করে দেখুন। কার্ড লাগবে না।"
+
+#: templates/website/home.html
+msgid "Festival greeting"
+msgstr "উৎসবের শুভেচ্ছা"
+
+#: templates/website/home.html
+msgid "Offer"
+msgstr "অফার"
+
+msgid "Welcome"
+msgstr "স্বাগতম"
+
+msgid "Product launch"
+msgstr "নতুন পণ্য"
+
+msgid "Event invitation"
+msgstr "অনুষ্ঠানের আমন্ত্রণ"
+
+msgid "Newsletter"
+msgstr "নিউজলেটার"
+
+#: templates/website/home.html
+msgid "From a list of addresses to a sent email"
+msgstr "ঠিকানার তালিকা থেকে ইমেইল পাঠানো পর্যন্ত"
+
+#: templates/website/home.html
+msgid "Say who gets it"
+msgstr "কারা পাবেন ঠিক করুন"
+
+#: templates/website/home.html
+msgid ""
+"Type addresses, upload an Excel file, or choose a contact group. Each person"
+" can get their own name, amount or date in the text."
+msgstr ""
+"ঠিকানা লিখুন, এক্সেল ফাইল আপলোড করুন, অথবা কন্টাক্ট গ্রুপ বেছে নিন। "
+"প্রত্যেকের নিজের নাম, টাকার পরিমাণ বা তারিখ লেখার মধ্যে বসানো যায়।"
+
+#: templates/website/home.html
+msgid "Write it, or start from a ready email"
+msgstr "নিজে লিখুন, অথবা তৈরি ইমেইল থেকে শুরু করুন"
+
+#: templates/website/home.html
+msgid ""
+"Your logo and colours are already in it. Send yourself a test and look at it"
+" on a phone."
+msgstr ""
+"আপনার লোগো আর রং আগে থেকেই বসানো থাকে। নিজেকে একটি টেস্ট পাঠিয়ে ফোনে দেখে "
+"নিন।"
+
+#: templates/website/home.html
+msgid "Send now, or at the right moment"
+msgstr "এখনই পাঠান, অথবা ঠিক সময়ে"
+
+#: templates/website/home.html
+msgid ""
+"Large sendings leave at a safe speed. Nobody gets the same email twice, even"
+" if a server stops halfway."
+msgstr ""
+"বড় তালিকায় ইমেইল নিরাপদ গতিতে যায়। মাঝপথে সার্ভার থেমে গেলেও কেউ একই "
+"ইমেইল দুবার পান না।"
+
+#: templates/website/home.html
+msgid "Ready emails for every occasion"
+msgstr "প্রতিটি উপলক্ষের জন্য তৈরি ইমেইল"
+
+#: templates/website/home.html
+msgid ""
+"These are real emails from the editor. Every word, picture and colour can be"
+" changed."
+msgstr "এগুলো এডিটরের আসল ইমেইল। প্রতিটি লেখা, ছবি ও রং বদলানো যায়।"
+
+#: templates/website/home.html
+msgid "Examples"
+msgstr "নমুনা"
+
+#: templates/website/home.html
+msgid "It keeps working after you press send"
+msgstr "পাঠানোর পরেও কাজ চলতে থাকে"
+
+#: templates/website/home.html
+msgid "Automations"
+msgstr "অটোমেশন"
+
+#: templates/website/home.html
+msgid ""
+"A welcome series for new people, a wish on their birthday, a reminder for a "
+"cart they left."
+msgstr ""
+"নতুনদের জন্য স্বাগত ইমেইল, জন্মদিনে শুভেচ্ছা, আর ফেলে রাখা কার্টের কথা মনে "
+"করিয়ে দেওয়া।"
+
+#: templates/website/home.html
+msgid "Reports"
+msgstr "রিপোর্ট"
+
+#: templates/website/home.html
+msgid ""
+"Opens, clicks and returned emails, day by day. Take them with you as Excel "
+"or PDF."
+msgstr ""
+"প্রতিদিনের ওপেন, ক্লিক ও ফেরত আসা ইমেইল। এক্সেল বা পিডিএফ হিসেবে নামিয়ে "
+"নিন।"
+
+#: templates/website/home.html
+msgid "A/B tests"
+msgstr "এ/বি টেস্ট"
+
+#: templates/website/home.html
+msgid ""
+"Try two subjects on a few people. The better one goes to the rest by itself."
+msgstr ""
+"অল্প কয়েকজনের কাছে দুটি বিষয় পাঠিয়ে দেখুন। ভালোটি বাকিদের কাছে নিজে থেকেই"
+" যাবে।"
+
+#: templates/website/home.html
+msgid "Your good name"
+msgstr "আপনার সুনাম"
+
+#: templates/website/home.html
+msgid ""
+"People who unsubscribe or bounce are left out from then on, in every "
+"sending."
+msgstr ""
+"যাঁরা আনসাবস্ক্রাইব করেন বা যাঁদের ইমেইল ফেরত আসে, তাঁরা এরপর সব পাঠানো থেকে"
+" বাদ থাকেন।"
+
+#: templates/website/home.html
+msgid "Your team"
+msgstr "আপনার টিম"
+
+#: templates/website/home.html
+msgid "Some write, some send, some only look. You decide who may do what."
+msgstr ""
+"কেউ লিখবেন, কেউ পাঠাবেন, কেউ শুধু দেখবেন। কে কী করতে পারবেন তা আপনিই ঠিক "
+"করবেন।"
+
+#: templates/website/home.html
+msgid "API"
+msgstr "এপিআই"
+
+#: templates/website/home.html
+msgid ""
+"Send order emails from your own website or app, and hear back when they "
+"arrive."
+msgstr ""
+"নিজের ওয়েবসাইট বা অ্যাপ থেকে অর্ডারের ইমেইল পাঠান, আর পৌঁছালে খবর পান।"
+
+#: templates/website/home.html templates/website/layout.html
+msgid "Prices"
+msgstr "দাম"
+
+#: templates/website/home.html
+#, python-format
+msgid ""
+"Every paid package starts with %(trial_days)s free days and up to "
+"%(trial_emails)s emails."
+msgstr ""
+"প্রতিটি পেইড প্যাকেজে প্রথম %(trial_days)s দিন ফ্রি, সঙ্গে সর্বোচ্চ "
+"%(trial_emails)sটি ইমেইল।"
+
+#: templates/website/home.html
+msgid "Choose what fits your list."
+msgstr "আপনার তালিকার জন্য যেটি মানায় সেটি বেছে নিন।"
+
+#: templates/billing/home.html templates/website/home.html
+msgid "a month"
+msgstr "প্রতি মাসে"
+
+#: templates/billing/home.html templates/website/home.html
+#, python-format
+msgid "for %(months)s months"
+msgstr "%(months)s মাসের জন্য"
+
+#: templates/website/home.html
+msgid "Free"
+msgstr "ফ্রি"
+
+#: templates/website/home.html
+msgid "Try it free"
+msgstr "ফ্রি ব্যবহার করে দেখুন"
+
+#: templates/campaigns/compose.html templates/website/home.html
+msgid "Good to know"
+msgstr "জেনে রাখুন"
+
+#: templates/website/home.html
+msgid "Do I need my own domain?"
+msgstr "আমার কি নিজের ডোমেইন লাগবে?"
+
+#: templates/website/home.html
+msgid ""
+"Yes. Your emails come from an address such as hello@yourshop.com. We show "
+"you the few lines to add at your domain company, and check them for you."
+msgstr ""
+"হ্যাঁ। আপনার ইমেইল hello@yourshop.com-এর মতো ঠিকানা থেকে যায়। ডোমেইন "
+"কোম্পানিতে যে কয়েকটি লাইন যোগ করতে হবে তা আমরা দেখিয়ে দিই এবং ঠিক আছে কি "
+"না যাচাই করি।"
+
+#: templates/website/home.html
+msgid "Can I use a list I bought?"
+msgstr "কেনা তালিকা কি ব্যবহার করতে পারি?"
+
+#: templates/website/home.html
+msgid ""
+"No. People who never heard of you mark your email as spam, and then nobody "
+"gets your emails. Only write to people who agreed."
+msgstr ""
+"না। যাঁরা আপনাকে চেনেন না তাঁরা ইমেইল স্প্যাম হিসেবে চিহ্নিত করেন, তখন কেউই "
+"আপনার ইমেইল পান না। শুধু যাঁরা রাজি হয়েছেন তাঁদের লিখুন।"
+
+#: templates/website/home.html
+msgid "How can I pay?"
+msgstr "কীভাবে টাকা দেব?"
+
+#: templates/website/home.html
+msgid ""
+"By card, bKash, Nagad or bank, for the time you choose. Nothing is taken "
+"from your account by itself."
+msgstr ""
+"কার্ড, বিকাশ, নগদ বা ব্যাংকে, যত দিনের জন্য চান। আপনার অ্যাকাউন্ট থেকে নিজে "
+"থেকে কোনো টাকা কাটা হয় না।"
+
+#: templates/website/home.html
+msgid "What happens when my package ends?"
+msgstr "প্যাকেজ শেষ হলে কী হবে?"
+
+#: templates/website/home.html
+msgid ""
+"You can still see everything, but not send or change anything until you pay."
+" Nothing is deleted."
+msgstr ""
+"সবকিছু দেখতে পারবেন, তবে টাকা না দেওয়া পর্যন্ত পাঠাতে বা বদলাতে পারবেন না। "
+"কিছুই মুছে যায় না।"
+
+#: templates/website/home.html
+msgid "Your first email can go out today."
+msgstr "আপনার প্রথম ইমেইল আজই যেতে পারে।"
+
+#: templates/layouts/panel.html templates/website/layout.html
+msgid "Skip to content"
+msgstr "মূল অংশে যান"
+
+#: templates/layouts/panel.html templates/website/layout.html
+msgid "Main"
+msgstr "প্রধান"
+
+#: templates/website/layout.html
+msgid "How it works"
+msgstr "কীভাবে কাজ করে"
+
+#: templates/website/layout.html templates/website/rules.html
+msgid "Sending rules"
+msgstr "পাঠানোর নিয়ম"
+
+#: templates/website/layout.html
+msgid "Open your panel"
+msgstr "আপনার প্যানেল খুলুন"
+
+#: templates/website/layout.html
+msgid "More"
+msgstr "আরও"
+
+#: templates/website/layout.html
+msgid "API guide"
+msgstr "এপিআই গাইড"
+
+#: templates/website/rules.html
+msgid "They keep your emails out of the spam folder, and everyone else's too."
+msgstr "এই নিয়মগুলো আপনার এবং সবার ইমেইলকে স্প্যাম ফোল্ডার থেকে দূরে রাখে।"
+
+#: templates/website/rules.html
+msgid "Only people who agreed"
+msgstr "শুধু যাঁরা রাজি হয়েছেন"
+
+#: templates/website/rules.html
+msgid ""
+"They gave you their address themselves and know that you will write to them."
+" Bought, rented and collected lists are not allowed."
+msgstr ""
+"তাঁরা নিজেরাই আপনাকে ঠিকানা দিয়েছেন এবং জানেন যে আপনি লিখবেন। কেনা, ভাড়া "
+"নেওয়া বা সংগ্রহ করা তালিকা ব্যবহার করা যাবে না।"
+
+#: templates/website/rules.html
+msgid "Say who you are"
+msgstr "নিজের পরিচয় দিন"
+
+#: templates/website/rules.html
+msgid ""
+"Use your real company name, an address at your own domain, and your postal "
+"address at the end of each email."
+msgstr ""
+"কোম্পানির আসল নাম, নিজের ডোমেইনের ঠিকানা এবং প্রতিটি ইমেইলের শেষে ডাক ঠিকানা"
+" দিন।"
+
+#: templates/website/rules.html
+msgid "Let people go"
+msgstr "কেউ না চাইলে যেতে দিন"
+
+#: templates/website/rules.html
+msgid ""
+"Every email has an unsubscribe link. Whoever uses it gets nothing more from "
+"you, and we make sure of that."
+msgstr ""
+"প্রতিটি ইমেইলে আনসাবস্ক্রাইব লিংক থাকে। কেউ সেটি ব্যবহার করলে আপনার কাছ থেকে"
+" আর কিছু পান না, আমরা তা নিশ্চিত করি।"
+
+#: templates/website/rules.html
+msgid "No harm"
+msgstr "কোনো ক্ষতি নয়"
+
+#: templates/website/rules.html
+msgid "No fraud, no false names, no viruses, and nothing the law forbids."
+msgstr "প্রতারণা, ভুয়া নাম, ভাইরাস বা আইনে নিষিদ্ধ কিছু চলবে না।"
+
+#: templates/website/rules.html
+msgid "When it goes wrong"
+msgstr "সমস্যা হলে"
+
+#: templates/website/rules.html
+msgid ""
+"If more than one in twenty emails comes back, or people mark them as spam, "
+"sending stops by itself. We look at it together with you before it goes on."
+msgstr ""
+"বিশটির মধ্যে একটির বেশি ইমেইল ফেরত এলে, বা লোকেরা স্প্যাম বললে, পাঠানো নিজে "
+"থেকেই থেমে যায়। আবার শুরুর আগে আমরা একসঙ্গে বিষয়টি দেখি।"
+
+#: templates/website/sent.html
+msgid "Look in your inbox"
+msgstr "আপনার ইনবক্স দেখুন"
+
+#: templates/website/sent.html
+msgid "We sent an email to"
+msgstr "আমরা এই ঠিকানায় ইমেইল পাঠিয়েছি:"
+
+#: templates/website/sent.html
+msgid ". Press the link in it to go on."
+msgstr "। এগিয়ে যেতে ইমেইলের লিংকে চাপুন।"
+
+#: templates/website/sent.html
+msgid "Nothing there after a few minutes? Look in the spam folder."
+msgstr "কয়েক মিনিট পরেও আসেনি? স্প্যাম ফোল্ডার দেখুন।"
+
+#: templates/website/sent.html
+msgid "Use another address"
+msgstr "অন্য ঠিকানা দিন"
+
+#: templates/website/signup.html
+msgid "Open your account"
+msgstr "আপনার অ্যাকাউন্ট খুলুন"
+
+#: templates/website/signup.html
+msgid "Free to try. No card needed."
+msgstr "ফ্রি ব্যবহার করে দেখুন। কার্ড লাগবে না।"
+
+#: templates/website/signup.html
+msgid "Read the sending rules"
+msgstr "পাঠানোর নিয়ম পড়ুন"
+
+#: templates/website/signup.html
+msgid "Go on"
+msgstr "এগিয়ে যান"
+
+#: templates/website/signup.html
+msgid "Do you have an account?"
+msgstr "অ্যাকাউন্ট আছে?"
+
+#: templates/layouts/panel.html
+msgid "Emails left"
+msgstr "বাকি ইমেইল"
+
+#: templates/layouts/panel.html
+msgid "Menu"
+msgstr "মেনু"
+
+#: templates/layouts/panel.html
+msgid "Switch between light and dark"
+msgstr "আলো ও অন্ধকার থিম বদলান"
+
+#: templates/layouts/panel.html
+msgid "Root"
+msgstr "রুট"
+
+#: templates/layouts/panel.html
+#, python-format
+msgid "%(get_role_display)s at %(company)s"
+msgstr "%(company)s"
+
+#: templates/accounts/profile.html templates/layouts/panel.html
+msgid "Profile"
+msgstr "প্রোফাইল"
+
+#: templates/errors/company_inactive.html templates/layouts/panel.html
+msgid "Sign out"
+msgstr "সাইন আউট"
+
+#: templates/accounts/login.html
+msgid "Use the email your account was made with."
+msgstr "যে ইমেইল দিয়ে অ্যাকাউন্ট খোলা হয়েছে সেটি দিন।"
+
+#: templates/accounts/login.html
+msgid "Forgot your password?"
+msgstr "পাসওয়ার্ড ভুলে গেছেন?"
+
+#: templates/accounts/login.html
+msgid "New here?"
+msgstr "নতুন এসেছেন?"
+
+#: templates/accounts/login.html
+msgid "Open an account"
+msgstr "অ্যাকাউন্ট খুলুন"
+
+#: templates/accounts/password_change.html templates/accounts/profile.html
+msgid "Change password"
+msgstr "পাসওয়ার্ড বদলান"
+
+#: templates/accounts/password_change.html templates/billing/pay.html
+msgid "Cancel"
+msgstr "বাতিল"
+
+#: templates/accounts/password_reset.html
+msgid "Reset your password"
+msgstr "নতুন পাসওয়ার্ড নিন"
+
+#: templates/accounts/password_reset.html
+msgid "We will email you a link to choose a new one."
+msgstr "নতুন পাসওয়ার্ড দেওয়ার জন্য আপনাকে ইমেইলে একটি লিংক পাঠাব।"
+
+#: templates/accounts/password_reset.html
+msgid "Send the link"
+msgstr "লিংক পাঠান"
+
+#: templates/accounts/password_reset.html
+#: templates/accounts/password_reset_done.html
+msgid "Back to sign in"
+msgstr "সাইন ইনে ফিরে যান"
+
+#: templates/accounts/password_reset_confirm.html
+msgid "Choose a password"
+msgstr "একটি পাসওয়ার্ড দিন"
+
+#: templates/accounts/password_reset_confirm.html
+msgid "You will use it with your email to sign in."
+msgstr "এই পাসওয়ার্ড আর আপনার ইমেইল দিয়ে সাইন ইন করবেন।"
+
+#: templates/accounts/password_reset_confirm.html
+msgid "Save password"
+msgstr "পাসওয়ার্ড সেভ করুন"
+
+#: templates/accounts/password_reset_confirm.html
+msgid "This link has expired"
+msgstr "লিংকটির মেয়াদ শেষ"
+
+#: templates/accounts/password_reset_confirm.html
+msgid ""
+"It was already used, or is more than 3 days old. If you were invited, ask "
+"your company to send a new invitation."
+msgstr ""
+"লিংকটি আগেই ব্যবহার হয়েছে, অথবা ৩ দিনের বেশি পুরোনো। আমন্ত্রণ পেয়ে থাকলে "
+"কোম্পানিকে আবার পাঠাতে বলুন।"
+
+#: templates/accounts/password_reset_confirm.html
+msgid "Get a new link"
+msgstr "নতুন লিংক নিন"
+
+#: templates/accounts/password_reset_done.html
+msgid "Check your email"
+msgstr "আপনার ইমেইল দেখুন"
+
+#: templates/accounts/password_reset_done.html
+msgid ""
+"If that address has an account, a link is on its way. It works for 3 days."
+msgstr "ওই ঠিকানায় অ্যাকাউন্ট থাকলে একটি লিংক যাচ্ছে। লিংকটি ৩ দিন কাজ করবে।"
+
+#: templates/accounts/profile.html
+msgid "Email"
+msgstr "ইমেইল"
+
+msgid "Password"
+msgstr "পাসওয়ার্ড"
+
+#: templates/accounts/profile.html
+msgid "Save"
+msgstr "সেভ করুন"
+
+#: templates/billing/home.html templates/billing/pay.html
+msgid "Package"
+msgstr "প্যাকেজ"
+
+#: templates/billing/home.html
+#, python-format
+msgid "We are checking your payment of %(amount)s for %(package)s."
+msgstr "%(package)s প্যাকেজের জন্য আপনার %(amount)s পেমেন্ট আমরা যাচাই করছি।"
+
+#: templates/billing/home.html
+msgid "Renew"
+msgstr "নবায়ন করুন"
+
+#: templates/billing/home.html
+msgid "Choose"
+msgstr "বেছে নিন"
+
+#: templates/billing/home.html
+msgid "What you use"
+msgstr "আপনার ব্যবহার"
+
+#: templates/billing/home.html
+msgid "Payments"
+msgstr "পেমেন্ট"
+
+#: templates/billing/home.html
+msgid "Payment"
+msgstr "পেমেন্ট"
+
+#: templates/billing/home.html
+msgid "Received"
+msgstr "পাওয়া গেছে"
+
+#: templates/billing/home.html
+msgid "Covers"
+msgstr "মেয়াদ"
+
+#: templates/billing/home.html
+msgid "Amount"
+msgstr "পরিমাণ"
+
+#: templates/billing/home.html
+#, python-format
+msgid "%(covers_from)s to %(covers_to)s"
+msgstr "%(covers_from)s থেকে %(covers_to)s"
+
+#: templates/billing/home.html
+msgid "No payments yet."
+msgstr "এখনো কোনো পেমেন্ট নেই।"
+
+#: templates/billing/home.html
+msgid "Runs until"
+msgstr "মেয়াদ শেষ"
+
+#: templates/billing/home.html
+msgid "Yes"
+msgstr "হ্যাঁ"
+
+#: templates/billing/home.html
+msgid "No"
+msgstr "না"
+
+#: templates/billing/home.html
+msgid "No package"
+msgstr "প্যাকেজ নেই"
+
+#: templates/billing/home.html
+msgid "No end date"
+msgstr "শেষ তারিখ নেই"
+
+#: templates/billing/home.html
+#, python-format
+msgid "To renew or change your package, contact %(product_name)s support."
+msgstr "প্যাকেজ নবায়ন বা বদলাতে %(product_name)s সাপোর্টে যোগাযোগ করুন।"
+
+#: templates/billing/pay.html
+msgid "Pay"
+msgstr "টাকা দিন"
+
+#: templates/billing/pay.html
+msgid "How would you like to pay?"
+msgstr "কীভাবে টাকা দিতে চান?"
+
+#: templates/billing/pay.html
+msgid "You pay on the secure page of SSLCommerz and come back here."
+msgstr "SSLCommerz-এর নিরাপদ পেজে টাকা দিয়ে এখানে ফিরে আসবেন।"
+
+#: templates/billing/pay.html
+#, python-format
+msgid "Pay %(price)s"
+msgstr "%(price)s দিন"
+
+#: templates/billing/pay.html
+#, python-format
+msgid "I have paid %(price)s"
+msgstr "আমি %(price)s দিয়েছি"
+
+#: templates/billing/pay.html
+msgid "Your order"
+msgstr "আপনার অর্ডার"
+
+#: templates/billing/pay.html
+msgid "Price"
+msgstr "দাম"
+
+#: templates/billing/pay.html
+msgid "From"
+msgstr "শুরু"
+
+#: templates/billing/pay.html
+msgid "Until"
+msgstr "শেষ"
+
+#: templates/billing/pay.html
+msgid "What is left of your present package is turned into extra days."
+msgstr "বর্তমান প্যাকেজের যা বাকি আছে তা বাড়তি দিন হিসেবে যোগ হয়।"
+
+#: templates/dashboard/home.html
+msgid "Dashboard"
+msgstr "ড্যাশবোর্ড"
+
+#: templates/dashboard/home.html
+#, python-format
+msgid "Hello, %(user)s"
+msgstr "স্বাগতম, %(user)s"
+
+#: templates/campaigns/compose.html templates/dashboard/home.html
+msgid "Send Email"
+msgstr "ইমেইল পাঠান"
+
+#: templates/dashboard/home.html
+msgid "The last 30 days."
+msgstr "গত ৩০ দিন।"
+
+#: templates/dashboard/home.html
+msgid "All reports"
+msgstr "সব রিপোর্ট"
+
+#: templates/dashboard/home.html
+msgid "Coming up"
+msgstr "সামনে আছে"
+
+#: templates/dashboard/home.html
+msgid "Latest campaigns"
+msgstr "সাম্প্রতিক ক্যাম্পেইন"
+
+#: templates/dashboard/home.html
+msgid "Latest sign-ins"
+msgstr "সাম্প্রতিক সাইন ইন"
+
+#: templates/dashboard/home.html
+#, python-format
+msgid "%(created_at)s ago"
+msgstr "%(created_at)s আগে"
+
+#: templates/dashboard/home.html
+msgid "Signed in"
+msgstr "সফল"
+
+#: templates/dashboard/home.html
+msgid "Failed"
+msgstr "ব্যর্থ"
+
+#: templates/dashboard/home.html
+msgid "No sign-ins yet."
+msgstr "এখনো কেউ সাইন ইন করেননি।"
+
+#: templates/dashboard/home.html
+msgid "Set up your company"
+msgstr "কোম্পানি গুছিয়ে নিন"
+
+#: templates/dashboard/home.html
+msgid "(done)"
+msgstr "(হয়েছে)"
+
+#: templates/dashboard/home.html
+msgid "Your role"
+msgstr "আপনার ভূমিকা"
+
+#: templates/dashboard/home.html
+#, python-format
+msgid "%(team_count)s active %(team_count_word)s on your team."
+msgstr "আপনার টিমে সক্রিয় সদস্য %(team_count)s জন।"
+
+#: templates/dashboard/home.html
+msgid "Manage team"
+msgstr "টিম দেখুন"
+
+#: templates/ui/access_notice.html
+#, python-format
+msgid "Free trial: %(days_left)s day%(days_left_word)s left."
+msgstr "ফ্রি ট্রায়াল: %(days_left)s দিন বাকি।"
+
+#: templates/ui/access_notice.html
+msgid "See your package"
+msgstr "আপনার প্যাকেজ দেখুন"
+
+#: templates/ui/access_notice.html
+#, python-format
+msgid "Your package ends in %(days_left)s day%(days_left_word)s."
+msgstr "আপনার প্যাকেজ শেষ হতে %(days_left)s দিন বাকি।"
+
+#: templates/ui/access_notice.html
+#, python-format
+msgid ""
+"Payment is due. Without it, this panel becomes read-only in "
+"%(grace_days_left)s day%(grace_days_left_word)s."
+msgstr ""
+"পেমেন্ট বাকি আছে। টাকা না দিলে %(grace_days_left)s দিন পর এই প্যানেলে শুধু "
+"দেখা যাবে।"
+
+#: templates/ui/access_notice.html
+msgid "Pay now"
+msgstr "এখনই টাকা দিন"
+
+#: templates/ui/access_notice.html
+msgid "Your company has no package yet."
+msgstr "আপনার কোম্পানির এখনো কোনো প্যাকেজ নেই।"
+
+#: templates/ui/access_notice.html
+msgid "Your package has ended."
+msgstr "আপনার প্যাকেজের মেয়াদ শেষ।"
+
+#: templates/ui/access_notice.html
+msgid "You can look at everything, but not change or send."
+msgstr "সবকিছু দেখতে পারবেন, কিন্তু বদলাতে বা পাঠাতে পারবেন না।"
+
+#: templates/ui/package_facts.html
+#, python-format
+msgid "%(emails)s emails a month"
+msgstr "মাসে %(emails)s ইমেইল"
+
+#: templates/ui/package_facts.html
+#, python-format
+msgid "%(contacts)s contacts"
+msgstr "%(contacts)s কন্টাক্ট"
+
+#: templates/ui/package_facts.html
+#, python-format
+msgid "%(users)s team members"
+msgstr "%(users)s টিম সদস্য"
+
+#: templates/ui/package_facts.html
+#, python-format
+msgid "%(automations)s automations"
+msgstr "%(automations)s অটোমেশন"
+
+#: templates/ui/package_facts.html
+msgid "API and webhooks"
+msgstr "এপিআই ও ওয়েবহুক"
+
+#: templates/ui/package_facts.html
+msgid "A/B testing"
+msgstr "এ/বি টেস্ট"
+
+#: templates/ui/package_facts.html
+msgid "Emails without our footer"
+msgstr "আমাদের ফুটার ছাড়া ইমেইল"
+
+#: templates/ui/usage.html
+msgid "Own limit"
+msgstr "নিজস্ব সীমা"
+
+#: templates/ui/usage.html
+#, python-format
+msgid "%(used)s of"
+msgstr "%(used)s /"
+
+msgid "Unlimited"
+msgstr "আনলিমিটেড"
+
+#: templates/ui/table.html
+msgid "The list could not be loaded. Reload the page to try again."
+msgstr "তালিকা আনা যায়নি। পেজটি আবার লোড করুন।"
+
+#: templates/ui/table.html
+msgid "Choose all on this page"
+msgstr "এই পেজের সব বেছে নিন"
+
+#: templates/ui/table.html
+msgid "Actions"
+msgstr "কাজ"
+
+#: templates/campaigns/compose.html
+msgid ""
+"You need a sender email before you can send. It takes one step in your "
+"domain's DNS."
+msgstr ""
+"পাঠানোর আগে একটি প্রেরক ইমেইল লাগবে। আপনার ডোমেইনের ডিএনএসে একটি ধাপ করলেই "
+"হয়।"
+
+#: templates/campaigns/compose.html
+msgid "Set up sender email"
+msgstr "প্রেরক ইমেইল ঠিক করুন"
+
+#: templates/campaigns/compose.html
+msgid "Ask your company owner."
+msgstr "কোম্পানির মালিককে বলুন।"
+
+#: templates/campaigns/compose.html
+msgid "Who gets it"
+msgstr "কারা পাবেন"
+
+#: templates/campaigns/compose.html
+msgid "Not sent yet. Please correct the fields marked below."
+msgstr "এখনো পাঠানো হয়নি। নিচে চিহ্নিত ঘরগুলো ঠিক করুন।"
+
+#: templates/campaigns/compose.html
+msgid "Sender email"
+msgstr "প্রেরক ইমেইল"
+
+#: templates/campaigns/compose.html
+#, python-format
+msgid ""
+"The same %(earlier_people)s %(earlier_people_word)s as “%(earlier)s” get "
+"this. You can add more below."
+msgstr ""
+"“%(earlier)s” যে %(earlier_people)s জন পেয়েছেন তাঁরাই এটি পাবেন। নিচে আরও "
+"যোগ করতে পারেন।"
+
+#: templates/campaigns/compose.html
+msgid "Email addresses"
+msgstr "ইমেইল ঠিকানা"
+
+#: templates/campaigns/compose.html
+msgid "One address on each line"
+msgstr "প্রতি লাইনে একটি ঠিকানা"
+
+#: templates/campaigns/compose.html
+msgid "Select your email column"
+msgstr "ইমেইলের কলাম বেছে নিন"
+
+#: templates/campaigns/compose.html
+msgid "Manage groups"
+msgstr "গ্রুপ দেখুন"
+
+#: templates/campaigns/compose.html
+msgid "or"
+msgstr "অথবা"
+
+#: templates/campaigns/compose.html
+msgid "import a file into a group"
+msgstr "একটি গ্রুপে ফাইল ইমপোর্ট করুন"
+
+#: templates/campaigns/compose.html
+msgid "Select email type"
+msgstr "ইমেইলের ধরন বেছে নিন"
+
+#: templates/campaigns/compose.html
+msgid "Subject"
+msgstr "বিষয়"
+
+#: templates/campaigns/compose.html
+msgid "Enter email content"
+msgstr "ইমেইলের লেখা"
+
+#: templates/campaigns/compose.html
+msgid "Use template"
+msgstr "টেমপ্লেট ব্যবহার করুন"
+
+#: templates/campaigns/compose.html
+msgid "The chosen template"
+msgstr "বেছে নেওয়া টেমপ্লেট"
+
+#: templates/campaigns/compose.html
+msgid "The email looks like this template."
+msgstr "ইমেইলটি এই টেমপ্লেটের মতো দেখাবে।"
+
+#: templates/campaigns/compose.html
+msgid "Write my own instead"
+msgstr "এর বদলে নিজে লিখব"
+
+#: templates/campaigns/compose.html
+msgid "Add"
+msgstr "যোগ করুন"
+
+#: templates/campaigns/compose.html
+msgid "A/B test: try two subjects"
+msgstr "এ/বি টেস্ট: দুটি বিষয় পরীক্ষা করুন"
+
+#: templates/campaigns/compose.html
+msgid "Schedule email"
+msgstr "ইমেইলের সময়"
+
+#: templates/campaigns/compose.html
+msgid "Preview"
+msgstr "প্রিভিউ"
+
+#: templates/campaigns/compose.html
+msgid "Send a test to me"
+msgstr "আমাকে টেস্ট পাঠান"
+
+#: templates/campaigns/compose.html
+msgid "Reset"
+msgstr "মুছে নতুন করুন"
+
+#: templates/campaigns/compose.html
+msgid "Before you send"
+msgstr "পাঠানোর আগে"
+
+#: templates/campaigns/compose.html
+msgid ""
+"Send a test to yourself first, and see that the sender email works and the "
+"text looks right."
+msgstr ""
+"আগে নিজেকে একটি টেস্ট পাঠিয়ে দেখুন প্রেরক ইমেইল কাজ করছে কি না এবং লেখা ঠিক"
+" দেখাচ্ছে কি না।"
+
+#: templates/campaigns/compose.html
+msgid "Address format"
+msgstr "ঠিকানা লেখার নিয়ম"
+
+#: templates/campaigns/compose.html
+msgid "with a name in front, this shows the name."
+msgstr "সামনে নাম লিখলে এখানে সেই নাম বসে।"
+
+#: templates/campaigns/compose.html
+msgid "becomes"
+msgstr "হয়ে যায়"
+
+#: templates/campaigns/compose.html
+msgid "Your file"
+msgstr "আপনার ফাইল"
+
+#: templates/campaigns/compose.html
+msgid ""
+"The first row holds the column names, and one column holds the email "
+"addresses. Up to 50,000 rows."
+msgstr ""
+"প্রথম সারিতে কলামের নাম এবং একটি কলামে ইমেইল ঠিকানা থাকবে। সর্বোচ্চ ৫০,০০০ "
+"সারি।"
+
+#: templates/campaigns/compose.html
+msgid "Dynamic email"
+msgstr "ডাইনামিক ইমেইল"
+
+#: templates/campaigns/compose.html
+msgid ""
+"Every person gets their own text. Choose an Excel or CSV file, then press "
+"the name of a column to put it in your email."
+msgstr ""
+"প্রত্যেকে নিজের মতো লেখা পান। এক্সেল বা সিএসভি ফাইল দিন, তারপর কলামের নামে "
+"চাপলে সেটি ইমেইলে বসে যাবে।"
+
+#: templates/campaigns/compose.html
+msgid "Contact groups"
+msgstr "কন্টাক্ট গ্রুপ"
+
+#: templates/campaigns/compose.html
+msgid ""
+"Everyone in the groups you choose gets it once, even if they are in two of "
+"them."
+msgstr "বেছে নেওয়া গ্রুপের সবাই একবার করে পাবেন, কেউ দুই গ্রুপে থাকলেও।"
+
+#: templates/campaigns/compose.html
+msgid "Employees"
+msgstr "কর্মী"
+
+#: templates/campaigns/compose.html
+msgid ""
+"For notices to your own team. People outside this panel can go in a contact "
+"group named Employees."
+msgstr ""
+"নিজের টিমকে নোটিশ দেওয়ার জন্য। এই প্যানেলের বাইরের কর্মীদের Employees নামে "
+"একটি কন্টাক্ট গ্রুপে রাখতে পারেন।"
+
+#: templates/campaigns/compose.html
+msgid "One email to one person counts as one."
+msgstr "একজনকে একটি ইমেইল মানে একটি হিসাব।"
+
+#: templates/campaigns/compose.html
+msgid "Your package has no monthly limit."
+msgstr "আপনার প্যাকেজে মাসিক কোনো সীমা নেই।"
+
+#: templates/campaigns/compose.html
+#, python-format
+msgid "You can send %(left)s more this month."
+msgstr "এ মাসে আরও %(left)sটি পাঠাতে পারবেন।"
+
+#: templates/campaigns/compose.html
+msgid ""
+"Every email gets an unsubscribe link. People who used it are left out by "
+"themselves."
+msgstr ""
+"প্রতিটি ইমেইলে আনসাবস্ক্রাইব লিংক থাকে। যাঁরা সেটি ব্যবহার করেছেন তাঁরা নিজে"
+" থেকেই বাদ যান।"
+
+#: templates/campaigns/compose.html
+msgid "Templates"
+msgstr "টেমপ্লেট"
+
+#: templates/campaigns/compose.html
+msgid "Close"
+msgstr "বন্ধ করুন"
+
+#: templates/campaigns/compose.html
+msgid "You have no templates yet."
+msgstr "আপনার এখনো কোনো টেমপ্লেট নেই।"
+
+#: templates/campaigns/compose.html
+msgid "Make a new template"
+msgstr "নতুন টেমপ্লেট বানান"
+
+#: templates/errors/company_inactive.html
+msgid "This company is not active"
+msgstr "এই কোম্পানিটি সক্রিয় নয়"
+
+#: templates/errors/company_inactive.html
+msgid ""
+"Your data is kept. Please contact support to switch the account back on."
+msgstr "আপনার তথ্য রাখা আছে। অ্যাকাউন্ট আবার চালু করতে সাপোর্টে যোগাযোগ করুন।"
+
+#: templates/errors/read_only.html
+msgid "Read only"
+msgstr "শুধু দেখা যাবে"
+
+#: templates/errors/read_only.html
+msgid "Nothing was changed"
+msgstr "কিছুই বদলানো হয়নি"
+
+#: templates/errors/read_only.html
+msgid ""
+"Your company needs an active package before anything can be added, changed "
+"or sent."
+msgstr "কিছু যোগ করতে, বদলাতে বা পাঠাতে কোম্পানির একটি সক্রিয় প্যাকেজ লাগবে।"
+
+#: templates/errors/read_only.html
+msgid "Back to the dashboard"
+msgstr "ড্যাশবোর্ডে ফিরে যান"
+
+#: templates/403.html
+msgid "You cannot open this page"
+msgstr "আপনি এই পেজ খুলতে পারবেন না"
+
+#: templates/403.html
+msgid "Your role does not include it. Ask your company owner if you need it."
+msgstr "আপনার ভূমিকায় এই অনুমতি নেই। দরকার হলে কোম্পানির মালিককে বলুন।"
+
+#: templates/403.html templates/404.html
+msgid "Go to the start page"
+msgstr "শুরুর পেজে যান"
+
+#: templates/404.html
+msgid "Page not found"
+msgstr "পেজটি পাওয়া যায়নি"
+
+#: templates/404.html
+msgid "The address is wrong, or the page was removed."
+msgstr "ঠিকানাটি ভুল, অথবা পেজটি সরিয়ে ফেলা হয়েছে।"
+
+#: templates/ui/chart.html
+msgid "Nothing in this period."
+msgstr "এই সময়ে কিছু নেই।"
+
+#: templates/website/email/confirm.txt
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"press this link to choose your password and open your account:"
+msgstr ""
+"%(name)s,\n"
+"\n"
+"পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলতে এই লিংকে চাপুন:"
+
+#: templates/website/email/known.txt
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"somebody, probably you, wanted to open an account with this email address. You have one already. Sign in here:"
+msgstr ""
+"%(name)s,\n"
+"\n"
+"কেউ, সম্ভবত আপনি নিজেই, এই ইমেইল দিয়ে অ্যাকাউন্ট খুলতে চেয়েছেন। আপনার অ্যাকাউন্ট আগে থেকেই আছে। এখানে সাইন ইন করুন:"
+
+#: templates/website/email/confirm.txt
+msgid ""
+"The link works for 3 days. If you did not ask for this, you can ignore this "
+"email."
+msgstr "লিংকটি ৩ দিন কাজ করবে। আপনি না চেয়ে থাকলে এই ইমেইলটি বাদ দিন।"
+
+#: templates/website/email/known.txt
+msgid "Forgot your password? The sign-in page has a link for that."
+msgstr "পাসওয়ার্ড ভুলে গেছেন? সাইন ইন পেজে তার জন্য লিংক আছে।"
+
+msgid "You already have an account"
+msgstr "আপনার অ্যাকাউন্ট আগে থেকেই আছে"
+
+msgid "Finish your account"
+msgstr "আপনার অ্যাকাউন্ট সম্পূর্ণ করুন"
+
+msgid "This link was used already. Please sign in."
+msgstr "লিংকটি আগেই ব্যবহার হয়েছে। সাইন ইন করুন।"
+
+msgid "Welcome! Follow the steps to send your first email."
+msgstr "স্বাগতম! প্রথম ইমেইল পাঠাতে ধাপগুলো অনুসরণ করুন।"
+
+msgid "Too many tries. Please wait an hour."
+msgstr "অনেকবার চেষ্টা হয়েছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।"
+
+msgid "The email could not be sent. Please try again later."
+msgstr "ইমেইল পাঠানো যায়নি। পরে আবার চেষ্টা করুন।"
+
+msgid "Company name"
+msgstr "কোম্পানির নাম"
+
+msgid "Your name"
+msgstr "আপনার নাম"
+
+msgid "Your email"
+msgstr "আপনার ইমেইল"
+
+msgid "We send a link there to finish."
+msgstr "অ্যাকাউন্ট সম্পূর্ণ করার লিংক সেখানে পাঠাব।"
+
+msgid "I only email people who agreed to it, and I follow the sending rules."
+msgstr "আমি শুধু যাঁরা রাজি হয়েছেন তাঁদের ইমেইল করব এবং পাঠানোর নিয়ম মানব।"
+
+msgid "You need to agree to this."
+msgstr "এতে রাজি হতে হবে।"
+
+msgid "At least 8 characters."
+msgstr "কমপক্ষে ৮টি অক্ষর।"
+
+msgid "That email and password do not match."
+msgstr "ইমেইল ও পাসওয়ার্ড মিলছে না।"
+
+msgid "Too many failed tries. Wait 15 minutes and try again."
+msgstr "অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।"
+
+msgid "Your company's account is not active. Please contact support."
+msgstr "আপনার কোম্পানির অ্যাকাউন্ট সক্রিয় নয়। সাপোর্টে যোগাযোগ করুন।"
+
+msgid "Full name"
+msgstr "পুরো নাম"
+
+msgid "Light or dark"
+msgstr "আলো বা অন্ধকার"
+
+msgid "Profile saved."
+msgstr "প্রোফাইল সেভ হয়েছে।"
+
+msgid "Messaging"
+msgstr "মেসেজিং"
+
+msgid "Campaign"
+msgstr "ক্যাম্পেইন"
+
+msgid "Schedule"
+msgstr "সময়সূচি"
+
+msgid "Sender Email"
+msgstr "প্রেরক ইমেইল"
+
+msgid "Contacts"
+msgstr "কন্টাক্ট"
+
+msgid "All Contacts"
+msgstr "সব কন্টাক্ট"
+
+msgid "Groups"
+msgstr "গ্রুপ"
+
+msgid "Import File"
+msgstr "ফাইল ইমপোর্ট"
+
+msgid "Blocked"
+msgstr "ব্লক করা"
+
+msgid "Tags"
+msgstr "ট্যাগ"
+
+msgid "Segments"
+msgstr "সেগমেন্ট"
+
+msgid "Extra Fields"
+msgstr "বাড়তি ঘর"
+
+msgid "Developer API"
+msgstr "ডেভেলপার এপিআই"
+
+msgid "Settings"
+msgstr "সেটিংস"
+
+msgid "Team"
+msgstr "টিম"
+
+msgid "Branding"
+msgstr "ব্র্যান্ডিং"
+
+msgid "Sign-in activity"
+msgstr "সাইন ইনের ইতিহাস"
+
+msgid "Overview"
+msgstr "সারসংক্ষেপ"
+
+msgid "Companies"
+msgstr "কোম্পানি"
+
+msgid "Packages"
+msgstr "প্যাকেজ"
+
+msgid "Sending servers"
+msgstr "পাঠানোর সার্ভার"
+
+msgid "Renewals"
+msgstr "নবায়ন"
+
+msgid "Choose your colours"
+msgstr "আপনার রং বেছে নিন"
+
+msgid "Add your logo"
+msgstr "আপনার লোগো যোগ করুন"
+
+msgid "Set up your sender email"
+msgstr "আপনার প্রেরক ইমেইল ঠিক করুন"
+
+msgid "Add your contacts"
+msgstr "আপনার কন্টাক্ট যোগ করুন"
+
+msgid "Send your first email"
+msgstr "প্রথম ইমেইল পাঠান"
+
+msgid "Invite your team"
+msgstr "টিমকে আমন্ত্রণ জানান"
+
+msgid "Owner"
+msgstr "মালিক"
+
+msgid "Manager"
+msgstr "ম্যানেজার"
+
+msgid "Editor"
+msgstr "এডিটর"
+
+msgid "Viewer"
+msgstr "দর্শক"
+
+msgid "Everything, including team, branding, billing and API keys."
+msgstr "সবকিছু, টিম, ব্র্যান্ডিং, বিল ও এপিআই কী-সহ।"
+
+msgid "Contacts, templates, campaigns, automations and reports."
+msgstr "কন্টাক্ট, টেমপ্লেট, ক্যাম্পেইন, অটোমেশন ও রিপোর্ট।"
+
+msgid "Templates and draft campaigns. Cannot send."
+msgstr "টেমপ্লেট ও খসড়া ক্যাম্পেইন। পাঠাতে পারবেন না।"
+
+msgid "Reports only."
+msgstr "শুধু রিপোর্ট।"
+
+msgid "Trial"
+msgstr "ট্রায়াল"
+
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgid "Payment due"
+msgstr "পেমেন্ট বাকি"
+
+msgid "Expired"
+msgstr "মেয়াদ শেষ"
+
+msgid "Suspended"
+msgstr "স্থগিত"
+
+msgid "Draft"
+msgstr "খসড়া"
+
+msgid "Scheduled"
+msgstr "সময় দেওয়া"
+
+msgid "Getting ready"
+msgstr "তৈরি হচ্ছে"
+
+msgid "Sending"
+msgstr "পাঠানো হচ্ছে"
+
+msgid "Paused"
+msgstr "থামানো"
+
+msgid "Sent"
+msgstr "পাঠানো হয়েছে"
+
+msgid "Stopped"
+msgstr "বন্ধ করা"
+
+msgid "Emails sent"
+msgstr "পাঠানো ইমেইল"
+
+msgid "Clicks"
+msgstr "ক্লিক"
+
+msgid "Opens"
+msgstr "ওপেন"
+
+msgid "Emails per month"
+msgstr "মাসে ইমেইল"
+
+msgid "Team members"
+msgstr "টিম সদস্য"
+
+msgid "Sending domains"
+msgstr "পাঠানোর ডোমেইন"
+
+msgid "Upload File"
+msgstr "ফাইল আপলোড"
+
+msgid "Group Contact"
+msgstr "গ্রুপ কন্টাক্ট"
+
+msgid "Dynamic Email"
+msgstr "ডাইনামিক ইমেইল"
+
+msgid "Employee"
+msgstr "কর্মী"
+
+msgid "The address people see this email come from."
+msgstr "যে ঠিকানা থেকে ইমেইল এসেছে বলে সবাই দেখবেন।"
+
+msgid "Select file (xlsx, csv, txt)"
+msgstr "ফাইল বেছে নিন (xlsx, csv, txt)"
+
+msgid "Select contact group"
+msgstr "কন্টাক্ট গ্রুপ বেছে নিন"
+
+msgid "Select employees"
+msgstr "কর্মী বেছে নিন"
+
+msgid "The people on your team in this panel."
+msgstr "এই প্যানেলে আপনার টিমের সদস্যরা।"
+
+msgid "With logo and colours"
+msgstr "লোগো ও রংসহ"
+
+msgid "Plain text"
+msgstr "সাধারণ লেখা"
+
+msgid "Button text"
+msgstr "বাটনের লেখা"
+
+msgid "Button link"
+msgstr "বাটনের লিংক"
+
+msgid "Your postal address"
+msgstr "আপনার ডাক ঠিকানা"
+
+msgid "Shown small at the end. We remember it for next time."
+msgstr "শেষে ছোট করে দেখানো হয়। পরের বারের জন্য মনে রাখা হয়।"
+
+msgid "Send now"
+msgstr "এখনই পাঠান"
+
+msgid "Send later"
+msgstr "পরে পাঠান"
+
+msgid "Send at"
+msgstr "পাঠানোর সময়"
+
+msgid "Campaign title"
+msgstr "ক্যাম্পেইনের নাম"
+
+msgid ""
+"These people agreed to get emails from us. It is not a bought or collected "
+"list."
+msgstr ""
+"এঁরা আমাদের ইমেইল পেতে রাজি হয়েছেন। এটি কেনা বা সংগ্রহ করা তালিকা নয়।"
+
+msgid "Enter a web address, such as https://example.com."
+msgstr "একটি ওয়েব ঠিকানা দিন, যেমন https://example.com।"
+
+msgid "Write your email, or use a template."
+msgstr "ইমেইল লিখুন, অথবা টেমপ্লেট ব্যবহার করুন।"
+
+msgid "Where should the button go?"
+msgstr "বাটনটি কোথায় নিয়ে যাবে?"
+
+msgid "Enter your postal address. Inboxes expect one."
+msgstr "আপনার ডাক ঠিকানা দিন। ইনবক্স সেবাগুলো এটি চায়।"
+
+msgid "Choose a day and time."
+msgstr "দিন ও সময় বেছে নিন।"
+
+msgid "Choose a time in the future."
+msgstr "সামনের কোনো সময় বেছে নিন।"
+
+msgid "Enter at least one address."
+msgstr "কমপক্ষে একটি ঠিকানা দিন।"
+
+msgid "Choose a file."
+msgstr "একটি ফাইল বেছে নিন।"
+
+msgid "Choose which column holds the email address."
+msgstr "কোন কলামে ইমেইল ঠিকানা আছে তা বেছে নিন।"
+
+msgid "That column has no email addresses."
+msgstr "ওই কলামে কোনো ইমেইল ঠিকানা নেই।"
+
+msgid "Choose a group."
+msgstr "একটি গ্রুপ বেছে নিন।"
+
+msgid "Choose at least one person."
+msgstr "কমপক্ষে একজনকে বেছে নিন।"
+
+msgid "You can only email people who agreed."
+msgstr "শুধু যাঁরা রাজি হয়েছেন তাঁদেরই ইমেইল করা যায়।"
+
+msgid "The first row must hold the column names."
+msgstr "প্রথম সারিতে কলামের নাম থাকতে হবে।"
+
+msgid "The file has column names but no rows below them."
+msgstr "ফাইলে কলামের নাম আছে, কিন্তু নিচে কোনো সারি নেই।"
+
+#, python-format
+msgid "It goes out on %(when)s."
+msgstr "ইমেইলটি যাবে %(when)s।"
+
+msgid "Your email is on its way."
+msgstr "আপনার ইমেইল যাচ্ছে।"
+
+#, python-format
+msgid "Test sent to %(email)s."
+msgstr "%(email)s ঠিকানায় টেস্ট পাঠানো হয়েছে।"
+
+msgid "Card, bKash, Nagad or bank, online"
+msgstr "কার্ড, বিকাশ, নগদ বা ব্যাংক, অনলাইনে"
+
+msgid "Send the money yourself"
+msgstr "নিজে টাকা পাঠাব"
+
+msgid "Your phone number"
+msgstr "আপনার ফোন নম্বর"
+
+msgid "Paid with"
+msgstr "যেভাবে দিয়েছেন"
+
+msgid "Transaction number"
+msgstr "ট্রানজেকশন নম্বর"
+
+msgid "Enter your phone number. The payment page needs it."
+msgstr "ফোন নম্বর দিন। পেমেন্ট পেজে এটি লাগে।"
+
+msgid "Choose how you paid."
+msgstr "কীভাবে টাকা দিয়েছেন বেছে নিন।"
+
+msgid "Enter the transaction number of your payment."
+msgstr "আপনার পেমেন্টের ট্রানজেকশন নম্বর দিন।"
+
+msgid "Thank you. We check your payment, and then your package goes on."
+msgstr "ধন্যবাদ। পেমেন্ট যাচাই করার পর আপনার প্যাকেজ চালু হবে।"
+
+msgid "Payment received, thank you. Your package is active."
+msgstr "পেমেন্ট পেয়েছি, ধন্যবাদ। আপনার প্যাকেজ চালু আছে।"
+
+msgid "We received your payment and are checking it."
+msgstr "আপনার পেমেন্ট পেয়েছি, যাচাই করছি।"
+
+msgid ""
+"The payment did not go through. If you did pay, it shows up here in a few "
+"minutes."
+msgstr "পেমেন্ট হয়নি। টাকা দিয়ে থাকলে কয়েক মিনিটের মধ্যে এখানে দেখা যাবে।"
+
+msgid "The payment page cannot be reached just now. Try again in a minute."
+msgstr "এখন পেমেন্ট পেজে যাওয়া যাচ্ছে না। এক মিনিট পরে আবার চেষ্টা করুন।"
+
+msgid "The payment could not be started. Try again, or pay another way."
+msgstr "পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন, অথবা অন্যভাবে টাকা দিন।"
+
+msgid "Online payment is not set up yet. Please contact support."
+msgstr "অনলাইন পেমেন্ট এখনো চালু হয়নি। সাপোর্টে যোগাযোগ করুন।"
+
+msgid "First name"
+msgstr "নামের প্রথম অংশ"
+
+msgid "Last name"
+msgstr "নামের শেষ অংশ"
+
+msgid "Phone"
+msgstr "ফোন"
+
+msgid "Reading the file"
+msgstr "ফাইল পড়া হচ্ছে"
+
+msgid "The file could not be read."
+msgstr "ফাইলটি পড়া যায়নি।"
+
+msgid "{n} row found"
+msgstr "{n}টি সারি পাওয়া গেছে"
+
+msgid "{n} rows found"
+msgstr "{n}টি সারি পাওয়া গেছে"
+
+msgid "Search"
+msgstr "খুঁজুন"
+
+msgid "Nothing to show"
+msgstr "দেখানোর কিছু নেই"
+
+msgid "Nothing here yet."
+msgstr "এখানে এখনো কিছু নেই।"
+
+msgid "No match. Try a shorter search."
+msgstr "কিছু মেলেনি। ছোট করে লিখে খুঁজুন।"
+
+msgid "{start} to {end} of {total}"
+msgstr "{total}টির মধ্যে {start} থেকে {end}"
+
+msgid "{menu} per page"
+msgstr "প্রতি পেজে {menu}"
+
+msgid "Loading"
+msgstr "লোড হচ্ছে"
+
+msgid "Copied"
+msgstr "কপি হয়েছে"
+
+msgid "Select and copy"
+msgstr "বেছে নিয়ে কপি করুন"
+
+msgid "That did not work. Check your connection and try again."
+msgstr "কাজ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।"
+
+msgid ""
+"We could not tell if it was sent. Look under Campaign before you try again."
+msgstr "পাঠানো হয়েছে কি না বোঝা যায়নি। আবার চেষ্টার আগে ক্যাম্পেইন দেখুন।"
+
+msgid "Schedule this email for {who}?"
+msgstr "{who}-এর জন্য ইমেইলটির সময় ঠিক করবেন?"
+
+msgid "Send this email to {who} now?"
+msgstr "{who}-এর কাছে এখনই পাঠাবেন?"
+
+msgid "the chosen groups"
+msgstr "বেছে নেওয়া গ্রুপ"
+
+msgid "the chosen employees"
+msgstr "বেছে নেওয়া কর্মী"
+
+msgid "these people"
+msgstr "এই ব্যক্তিরা"
+
+msgid "up to {n} person"
+msgstr "সর্বোচ্চ {n} জন"
+
+msgid "up to {n} people"
+msgstr "সর্বোচ্চ {n} জন"
+
+msgid "Opened"
+msgstr "ওপেন"
+
+msgid "Clicked"
+msgstr "ক্লিক"
+
+msgid "Bounced"
+msgstr "ফেরত এসেছে"
+
+msgid "Unsubscribed"
+msgstr "আনসাবস্ক্রাইব"
+
+msgid "Marked as spam"
+msgstr "স্প্যাম বলেছেন"
+
+msgid "Use Dynamic Email"
+msgstr "ডাইনামিক ইমেইল ব্যবহার করুন"
+
+#: templates/ui/package_facts.html
+msgid "1 person"
+msgstr "১ জন"

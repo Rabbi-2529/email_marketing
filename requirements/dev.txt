@@ -2,3 +2,4 @@
 ruff>=0.6
 aiosmtpd>=1.4,<2  # a real mail server for the tests
 pywin32>=306; sys_platform == "win32"  # lets the local file queue work on Windows
+polib>=1.2,<2  # builds the Bangla texts, see README

@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.accounts.models import User
-from apps.billing.models import FEATURES, LIMITS, Package, Payment
+from apps.billing.models import FEATURES, LIMITS, Package, Payment, PaymentSetup
 from apps.companies.models import Company
 
 
@@ -213,3 +213,30 @@ class OverridesForm(forms.Form):
             if data.get(key):
                 self.values[key] = int(data[key])
         return data
+
+
+class PaymentSetupForm(forms.ModelForm):
+    password = forms.CharField(
+        label="Store password",
+        required=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "off"}),
+        help_text="Leave empty to keep the saved one. It is stored encrypted.",
+    )
+
+    class Meta:
+        model = PaymentSetup
+        fields = ["store_id", "is_test", "manual"]
+        widgets = {"manual": forms.Textarea(attrs={"rows": 5})}
+
+    field_order = ["store_id", "password", "is_test", "manual"]
+
+    def clean(self):
+        data = super().clean()
+        if data.get("store_id") and not (data.get("password") or self.instance.store_password):
+            self.add_error("password", "Enter the store password too.")
+        return data
+
+    def save(self, commit=True):
+        if self.cleaned_data["password"]:
+            self.instance.store_password = self.cleaned_data["password"]
+        return super().save(commit)

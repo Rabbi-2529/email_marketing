@@ -1,7 +1,0 @@
-{% extends "layouts/gate.html" %}
-{% block title %}Bulk email for your company{% endblock %}
-{% block gate %}
-<h1>Bulk email for your company</h1>
-<p class="muted">Contacts, campaigns and reports in one place, in your own colours.</p>
-<a class="btn btn-main btn-wide" href="{% if request.user.is_authenticated %}{% url 'core:start' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% if request.user.is_authenticated %}Open your panel{% else %}Sign in{% endif %}</a>
-{% endblock %}

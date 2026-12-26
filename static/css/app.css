@@ -721,3 +721,21 @@ input[type=radio]:checked { border: 6px solid var(--main); }
 .flow-tools form { display: flex; gap: 4px; }
 .flow-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 @media (max-width: 700px) { .flow-tools { width: 100%; padding-left: 56px; } }
+
+/* ---------- Packages to choose from, on the website and in the panel ---------- */
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-bottom: 18px; }
+.plans .plan { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.plan .btn { margin-top: auto; justify-content: center; }
+.plan-main { border-color: var(--main-text); }
+.plan-sum { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.plan-sum .muted { font-size: 14px; font-weight: 400; }
+.ticks { display: grid; gap: 7px; margin: 4px 0 14px; padding: 0; list-style: none; }
+.ticks li { display: flex; gap: 8px; }
+.ticks .icon { width: 18px; height: 18px; margin-top: 3px; color: var(--ok); }
+.choices-tall { display: grid; }
+.language button { padding: 6px 8px; background: none; color: inherit; border: 0; font: inherit; cursor: pointer; }
+.language button:hover { text-decoration: underline; }
+.gate-inner { position: relative; }
+.gate-inner > .language { position: absolute; top: 30px; right: 24px; }
+.plain-select { width: 100%; }
+.unseen { position: absolute; left: -9999px; }

@@ -1,7 +1,9 @@
 {% extends "layouts/panel.html" %}
+{% load ui %}
 {% block title %}Payments{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Payments</h1><p class="muted">To add one, open the company and choose Record payment.</p></div></div>
+<div class="page-head"><div><h1>Payments</h1><p class="muted">To add one, open the company and choose Record payment.</p></div><a class="btn" href="{% url 'console:payment_setup' %}">How companies pay</a></div>
+{% if waiting %}<div class="card"><h2>Waiting for you</h2><div class="table-wrap"><table class="table"><thead><tr><th>Company</th><th>Package</th><th class="number">Amount</th><th>Paid with</th><th></th></tr></thead><tbody>{% for one in waiting %}<tr><td><a href="{% url 'console:company' one.company_id %}">{{ one.company }}</a><span class="sub">{{ one.created_at|date:"j M, g:i a" }}</span></td><td>{{ one.package }}</td><td class="number">{{ one.amount|money }}</td><td>{{ one.get_method_display }}<span class="sub">{{ one.reference|default:one.number }}</span>{% if one.note %}<span class="sub">{{ one.note }}</span>{% endif %}</td><td><div class="row-actions"><form method="post" action="{% url 'console:answer_checkout' one.pk %}" data-confirm="Is the money in your account? The package goes on at once.">{% csrf_token %}<button class="btn btn-small btn-main" name="answer" value="yes">The money is here</button></form><form method="post" action="{% url 'console:answer_checkout' one.pk %}" data-confirm="Decline this payment?">{% csrf_token %}<button class="btn btn-small" name="answer" value="no">Not found</button></form></div></td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
 <div class="card">
   <form class="filters" data-filters>
     <div class="field"><label for="f-method">Method</label><select id="f-method" name="method" data-select><option value="">Any method</option>{% for value, label in methods %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>

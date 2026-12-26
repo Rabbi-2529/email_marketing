@@ -1,12 +1,43 @@
 from django.conf import settings
+from django.utils.translation import get_language, gettext
 
 from apps.billing.usage import room
 
 from .menu import build_menu
 
+# What the scripts say. They look their words up in the page.
+SCRIPT_WORDS = (
+    "Reading the file",
+    "The file could not be read.",
+    "{n} row found",
+    "{n} rows found",
+    "Choose",
+    "Search",
+    "Nothing to show",
+    "Nothing here yet.",
+    "No match. Try a shorter search.",
+    "{start} to {end} of {total}",
+    "{menu} per page",
+    "Loading",
+    "Copied",
+    "Select and copy",
+    "That did not work. Check your connection and try again.",
+    "We could not tell if it was sent. Look under Campaign before you try again.",
+    "Schedule this email for {who}?",
+    "Send this email to {who} now?",
+    "the chosen groups",
+    "the chosen employees",
+    "these people",
+    "up to {n} person",
+    "up to {n} people",
+)
+
 
 def product(request):
-    return {"product_name": settings.PRODUCT_NAME}
+    context = {"product_name": settings.PRODUCT_NAME}
+    if get_language() != settings.LANGUAGE_CODE:
+        context["script_words"] = {text: gettext(text) for text in SCRIPT_WORDS}
+    return context
 
 
 def panel(request):

@@ -1,26 +1,28 @@
 {% extends "layouts/panel.html" %}
-{% load ui %}
-{% block title %}Package{% endblock %}
+{% load i18n ui %}
+{% block title %}{% translate "Package" %}{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Package</h1></div>
+<div class="page-head"><h1>{% translate "Package" %}</h1></div>
+{% for one in waiting %}<div class="message message-warning">{% blocktranslate with amount=one.amount|money package=one.package %}We are checking your payment of {{ amount }} for {{ package }}.{% endblocktranslate %}</div>{% endfor %}
+{% if can_pay and packages %}<div class="plans">{% for package in packages %}<div class="card plan{% if package.pk == current %} plan-main{% endif %}"><h2>{{ package.name }}</h2><p class="plan-sum">{{ package.price|money }}<span class="muted"> {% if package.months == 1 %}{% translate "a month" %}{% else %}{% blocktranslate with months=package.months %}for {{ months }} months{% endblocktranslate %}{% endif %}</span></p><p class="muted">{{ package.description }}</p>{% include "ui/package_facts.html" %}<a class="btn{% if package.pk == current %} btn-main{% endif %}" href="{% url 'billing:pay' package.pk %}">{% if package.pk == current %}{% translate "Renew" %}{% else %}{% translate "Choose" %}{% endif %}</a></div>{% endfor %}</div>{% endif %}
 <div class="split">
   <div class="stack">
-    <div class="card"><h2>What you use</h2>{% include "ui/usage.html" %}</div>
-    <div class="card"><h2>Payments</h2>
-      <div class="table-wrap"><table class="table"><thead><tr><th>Payment</th><th>Received</th><th>Covers</th><th class="number">Amount</th></tr></thead><tbody>
-      {% for payment in payments %}<tr><td>{{ payment.number }}</td><td>{{ payment.paid_on|date:"j M Y" }}</td><td>{{ payment.covers_from|date:"j M Y" }} to {{ payment.covers_to|date:"j M Y" }}</td><td class="number">{{ payment.amount|money }}</td></tr>
-      {% empty %}<tr><td colspan="4" class="muted">No payments yet.</td></tr>{% endfor %}</tbody></table></div>
+    <div class="card"><h2>{% translate "What you use" %}</h2>{% include "ui/usage.html" %}</div>
+    <div class="card"><h2>{% translate "Payments" %}</h2>
+      <div class="table-wrap"><table class="table"><thead><tr><th>{% translate "Payment" %}</th><th>{% translate "Received" %}</th><th>{% translate "Covers" %}</th><th class="number">{% translate "Amount" %}</th></tr></thead><tbody>
+      {% for payment in payments %}<tr><td>{{ payment.number }}</td><td>{{ payment.paid_on|date:"j M Y" }}</td><td>{% blocktranslate with covers_from=payment.covers_from|date:"j M Y" covers_to=payment.covers_to|date:"j M Y" %}{{ covers_from }} to {{ covers_to }}{% endblocktranslate %}</td><td class="number">{{ payment.amount|money }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">{% translate "No payments yet." %}</td></tr>{% endfor %}</tbody></table></div>
     </div>
   </div>
   <div class="card">
-    <div class="title-line"><h2>{{ access.subscription.package|default:"No package" }}</h2><span class="badge badge-{{ access.tone }}">{{ access.state.label }}</span></div>
+    <div class="title-line"><h2>{{ access.subscription.package|default:_("No package") }}</h2><span class="badge badge-{{ access.tone }}">{% translate access.state.label %}</span></div>
     {% if access.subscription %}
     <ul class="facts spaced">
-      <li><span>Runs until</span><span>{{ access.subscription.ends_on|date:"j M Y"|default:"No end date" }}</span></li>
-      {% for label, on in features %}<li><span>{{ label }}</span><span>{% if on %}Yes{% else %}No{% endif %}</span></li>{% endfor %}
+      <li><span>{% translate "Runs until" %}</span><span>{{ access.subscription.ends_on|date:"j M Y"|default:_("No end date") }}</span></li>
+      {% for label, on in features %}<li><span>{% translate label %}</span><span>{% if on %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</span></li>{% endfor %}
     </ul>
     {% endif %}
-    <p class="muted spaced">To renew or change your package, contact {{ product_name }} support.</p>
+    {% if not can_pay or not packages %}<p class="muted spaced">{% blocktranslate with product_name=product_name %}To renew or change your package, contact {{ product_name }} support.{% endblocktranslate %}</p>{% endif %}
   </div>
 </div>
 {% endblock %}

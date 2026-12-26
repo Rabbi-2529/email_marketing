@@ -1,0 +1,9 @@
+{% extends "layouts/gate.html" %}
+{% load i18n %}
+{% block title %}{% translate "Look in your inbox" %}{% endblock %}
+{% block gate %}
+<h1>{% translate "Look in your inbox" %}</h1>
+<p>{% translate "We sent an email to" %} <strong>{{ email }}</strong>{% translate ". Press the link in it to go on." %}</p>
+<p class="field-help spaced">{% translate "Nothing there after a few minutes? Look in the spam folder." %}</p>
+<p class="gate-foot"><a href="{% url 'website:signup' %}">{% translate "Use another address" %}</a></p>
+{% endblock %}

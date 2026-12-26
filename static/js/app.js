@@ -1,6 +1,12 @@
 (function () {
   "use strict";
 
+  // say("{n} rows found", { n: 3 }) in the language of the page.
+  const words = JSON.parse((document.getElementById("words") || { textContent: "{}" }).textContent);
+  function say(text, values) {
+    return (words[text] || text).replace(/\{(\w+)\}/g, (all, name) => (values && name in values ? values[name] : all));
+  }
+
   // Sidebar drawer on small screens.
   const button = document.querySelector("[data-nav-toggle]");
   const shade = document.querySelector("[data-nav-shade]");
@@ -83,7 +89,7 @@
     });
   }
   styleDates(document);
-  window.Panel = { styleSelects, styleDates };
+  window.Panel = { styleSelects, styleDates, say };
 
   // <button data-copy="text"> copies that text.
   document.addEventListener("click", async (event) => {
@@ -92,9 +98,9 @@
     const label = button.textContent;
     try {
       await navigator.clipboard.writeText(button.dataset.copy);
-      button.textContent = "Copied";
+      button.textContent = say("Copied");
     } catch (error) {
-      button.textContent = "Select and copy";
+      button.textContent = say("Select and copy");
     }
     setTimeout(() => { button.textContent = label; }, 1500);
   });
@@ -136,14 +142,14 @@
           columns: heads.map((th) => ({ orderable: th.hasAttribute("data-sort") })),
           language: {
             search: "",
-            searchPlaceholder: table.dataset.search || "Search",
-            lengthMenu: "_MENU_ per page",
-            info: "_START_ to _END_ of _TOTAL_",
-            infoEmpty: "Nothing to show",
+            searchPlaceholder: table.dataset.search || say("Search"),
+            lengthMenu: say("{menu} per page", { menu: "_MENU_" }),
+            info: say("{start} to {end} of {total}", { start: "_START_", end: "_END_", total: "_TOTAL_" }),
+            infoEmpty: say("Nothing to show"),
             infoFiltered: "(from _MAX_)",
-            emptyTable: table.dataset.empty || "Nothing here yet.",
-            zeroRecords: "No match. Try a shorter search.",
-            processing: "Loading",
+            emptyTable: table.dataset.empty || say("Nothing here yet."),
+            zeroRecords: say("No match. Try a shorter search."),
+            processing: say("Loading"),
           },
         });
       if (filters) {

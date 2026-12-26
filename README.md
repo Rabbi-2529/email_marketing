@@ -146,6 +146,32 @@ Companies whose package includes the API make keys under **API** in the panel. T
 - `API_PER_MINUTE` (600) is how many requests one key may make.
 - In production give single emails and webhooks a worker of their own, so a big campaign never delays them: `celery -A config worker -Q quick` beside `celery -A config worker -Q celery`. Without `-Q`, a worker does both.
 
+## Website, sign-up and payment
+
+`/` is the public website, with the prices of the public packages. `/signup/` lets a visitor open
+an account: nothing is stored until they use the link in the email, and then they get a trial.
+
+| Setting in `.env` | Meaning |
+|---|---|
+| `SIGNUP_OPEN=False` | Only root makes companies |
+| `TRIAL_DAYS`, `TRIAL_EMAILS` | How long a trial is, and how many emails a month it may send |
+
+Companies pay under Settings, Package. Root decides how under Payments, How companies pay:
+
+- **Online** needs an SSLCommerz store ID and password. They are stored encrypted. Keep "Test store"
+  on until a sandbox payment has worked. SSLCommerz must be able to reach `SITE_URL`.
+- **By hand**: the customer sends money and types the transaction number, root confirms it.
+
+A payment counts only when SSLCommerz itself says so, for our number, amount and currency. What a
+browser or a notice claims is never believed. Lost answers are asked for again every ten minutes.
+
+## Languages
+
+The website, sign-in, menu, dashboard, Send Email and Package are in English and Bangla. The other
+pages are in English. To add texts, mark them with `{% translate %}`, put the Bangla in
+`locale/bn/LC_MESSAGES/django.po`, then run `python manage.py build_bangla`. A test fails when a
+marked text has no Bangla.
+
 ## Adding a page
 
 1. In `urls.py`, wrap the view in `company_page("permission")`, `root_only`, `signed_in` or

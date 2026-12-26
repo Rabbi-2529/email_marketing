@@ -37,6 +37,8 @@ urlpatterns = [
     page("servers/<int:pk>/returns/", servers.server_returns, "server_returns"),
     page("servers/<int:pk>/test/", servers.server_test, "server_test"),
     page("payments/", views.PaymentsView.as_view(), "payments"),
+    page("payments/setup/", views.payment_setup, "payment_setup"),
+    page("payments/<int:pk>/answer/", views.answer_checkout, "answer_checkout"),
     page("payments/<int:pk>/void/", views.void_payment, "void_payment"),
     page("calendar/", views.calendar, "calendar"),
 ]

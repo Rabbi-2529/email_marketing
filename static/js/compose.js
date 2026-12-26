@@ -65,7 +65,7 @@
     rows = 0;
     if (!file.files.length) { note.textContent = ""; return; }
     note.className = "field-help";
-    note.textContent = "Reading the file";
+    note.textContent = Panel.say("Reading the file");
     const body = new FormData();
     body.append("file", file.files[0]);
     body.append("csrfmiddlewaretoken", field("csrfmiddlewaretoken").value);
@@ -74,9 +74,9 @@
       const data = await answer.json();
       if (!answer.ok) throw new Error(data.error);
       rows = data.rows;
-      note.textContent = rows.toLocaleString() + (rows === 1 ? " row found" : " rows found");
+      note.textContent = Panel.say(rows === 1 ? "{n} row found" : "{n} rows found", { n: rows.toLocaleString() });
       pick.replaceChildren(...data.columns.map((one, i) => new Option(one.title + (one.sample ? " (" + one.sample + ")" : ""), i, false, i === data.email)));
-      if (data.email === null) pick.prepend(new Option("Choose", "", true, true));
+      if (data.email === null) pick.prepend(new Option(Panel.say("Choose"), "", true, true));
       field("column").value = data.email === null ? "" : data.email;
       find("column-field").hidden = false;
       $(pick).select2({ width: "100%", minimumResultsForSearch: 8 }).off("change.compose").on("change.compose", () => { field("column").value = pick.value; });
@@ -90,7 +90,7 @@
       }));
     } catch (error) {
       note.className = "field-error";
-      note.textContent = error.message || "The file could not be read.";
+      note.textContent = error.message || Panel.say("The file could not be read.");
     }
   }
   file.addEventListener("change", readFile);
@@ -134,7 +134,7 @@
         find("done").hidden = false;
       }
     } catch (error) {
-      window.alert("That did not work. Check your connection and try again.");
+      window.alert(Panel.say("That did not work. Check your connection and try again."));
     } finally { button.disabled = false; }
   }));
 
@@ -144,9 +144,9 @@
     event.preventDefault();
     if (sending) return;
     const way = value("way"), n = way === "typed" ? addresses() : rows;
-    const who = way === "group" ? "the chosen groups" : way === "employee" ? "the chosen employees"
-      : n ? "up to " + n.toLocaleString() + (n === 1 ? " person" : " people") : "these people";
-    const text = value("when") === "later" ? "Schedule this email for " + who + "?" : "Send this email to " + who + " now?";
+    const who = way === "group" ? Panel.say("the chosen groups") : way === "employee" ? Panel.say("the chosen employees")
+      : n ? Panel.say(n === 1 ? "up to {n} person" : "up to {n} people", { n: n.toLocaleString() }) : Panel.say("these people");
+    const text = value("when") === "later" ? Panel.say("Schedule this email for {who}?", { who }) : Panel.say("Send this email to {who} now?", { who });
     if (!window.confirm(text)) return;
     busy(true);
     try {
@@ -154,7 +154,7 @@
       if (data.go) { window.location.href = data.go; return; }
       mark(data.errors);
     } catch (error) {
-      window.alert("We could not tell if it was sent. Look under Campaign before you try again.");
+      window.alert(Panel.say("We could not tell if it was sent. Look under Campaign before you try again."));
     }
     busy(false);
   });

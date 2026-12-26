@@ -2,6 +2,7 @@ from django import template
 from django.conf import settings
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from django.utils.translation import gettext
 
 register = template.Library()
 
@@ -76,7 +77,7 @@ def money(amount):
 
 @register.filter
 def limit(value):
-    return "Unlimited" if value is None else f"{value:,}"
+    return gettext("Unlimited") if value is None else f"{value:,}"
 
 
 @register.filter

@@ -4,6 +4,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
 from apps.billing.access import LimitReached
@@ -45,9 +46,9 @@ def page(request):
             else:
                 at = form.cleaned_data["send_at"]
                 done = (
-                    f"It goes out on {when_text(at).rstrip('.')}."
+                    gettext("It goes out on %(when)s.") % {"when": when_text(at).rstrip(".")}
                     if at
-                    else "Your email is on its way."
+                    else gettext("Your email is on its way.")
                 )
                 messages.success(request, f"{done} {note}".strip())
                 if _by_script(request):
@@ -79,7 +80,7 @@ def _by_script(request):
 
 
 def _errors(form):
-    return {name: str(found[0]) for name, found in form.errors.items()}
+    return {name: gettext(str(found[0])) for name, found in form.errors.items()}
 
 
 def _start(request, earlier):
@@ -168,7 +169,7 @@ def _try(request, form):
         try:
             found = compose.look_at(data["file"])["columns"]
         except FileProblem as problem:
-            return JsonResponse({"errors": {"file": str(problem)}}, status=400)
+            return JsonResponse({"errors": {"file": gettext(str(problem))}}, status=400)
         own = {c["key"]: c["sample"] for c in found if c["key"] and c["sample"]}
         columns = [c["key"] for c in found if c["key"]]
     elif form.earlier:
@@ -195,7 +196,9 @@ def _try(request, form):
         return JsonResponse({"errors": {"sender": str(error)}}, status=400)
     if message.status == Message.Status.FAILED:
         return JsonResponse({"errors": {"sender": message.error}}, status=400)
-    return JsonResponse({"text": f"Test sent to {request.user.email}."})
+    return JsonResponse(
+        {"text": gettext("Test sent to %(email)s.") % {"email": request.user.email}}
+    )
 
 
 @require_POST
@@ -203,7 +206,7 @@ def columns(request):
     """The page asks this as soon as a file is chosen."""
     upload = request.FILES.get("file")
     if upload is None:
-        return JsonResponse({"error": "Choose a file."}, status=400)
+        return JsonResponse({"error": gettext("Choose a file.")}, status=400)
     try:
         return JsonResponse(compose.look_at(upload))
     except FileProblem as problem:

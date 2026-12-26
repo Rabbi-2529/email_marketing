@@ -3,6 +3,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
 
+from apps.core.fields import EncryptedTextField
 from apps.core.models import CompanyOwnedModel, TimeStampedModel
 
 # What a package limits, and the switches it turns on. None means unlimited.
@@ -113,6 +114,7 @@ class Payment(CompanyOwnedModel):
         BANK = "bank", "Bank transfer"
         CARD = "card", "Card"
         CASH = "cash", "Cash"
+        ONLINE = "online", "Online (SSLCommerz)"
         OTHER = "other", "Other"
 
     package = models.ForeignKey(Package, on_delete=models.PROTECT, related_name="+")
@@ -161,3 +163,69 @@ class SubscriptionEvent(CompanyOwnedModel):
 
     def __str__(self):
         return self.text
+
+
+class PaymentSetup(TimeStampedModel):
+    """How companies can pay by themselves. One row, filled in by root."""
+
+    store_id = models.CharField("Store ID", max_length=100, blank=True)
+    store_password = EncryptedTextField("Store password", blank=True, default="")
+    is_test = models.BooleanField(
+        "Test store (sandbox)", default=True, help_text="No real money moves with a test store."
+    )
+    manual = models.TextField(
+        "How to pay by hand",
+        max_length=1000,
+        blank=True,
+        help_text="Such as your bKash number or bank account. The customer sends the money, types "
+        "the transaction number, and you confirm it. Empty switches this off.",
+    )
+
+    def __str__(self):
+        return "Payment setup"
+
+    @property
+    def is_online(self):
+        return bool(self.store_id and self.store_password)
+
+    @classmethod
+    def current(cls):
+        return cls.objects.first() or cls()
+
+
+class Checkout(CompanyOwnedModel):
+    """One try to pay. It becomes a Payment only when the bank or root says the money is there."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", "Not paid yet"
+        CHECK = "check", "Waiting for confirmation"
+        PAID = "paid", "Paid"
+        CLOSED = "closed", "Not paid"
+
+    TONES = {Status.PAID: "ok", Status.CHECK: "warn", Status.CLOSED: "bad"}
+
+    number = models.CharField(max_length=30, unique=True)  # what the gateway calls tran_id
+    package = models.ForeignKey(Package, on_delete=models.PROTECT, related_name="+")
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    months = models.PositiveSmallIntegerField()
+    method = models.CharField(max_length=10, choices=Payment.Method)
+    reference = models.CharField("Transaction number", max_length=80, blank=True)
+    status = models.CharField(max_length=10, choices=Status, default=Status.OPEN)
+    note = models.CharField(max_length=300, blank=True)
+    payment = models.OneToOneField(
+        Payment, on_delete=models.SET_NULL, null=True, related_name="checkout"
+    )
+    by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-pk"]
+        indexes = [models.Index(fields=["status", "created_at"])]
+
+    def __str__(self):
+        return self.number
+
+    @property
+    def tone(self):
+        return self.TONES.get(self.status, "plain")

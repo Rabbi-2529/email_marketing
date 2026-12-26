@@ -1,6 +1,6 @@
-<div class="field{% if field.errors %} has-error{% endif %}{% if field.widget_type == 'checkbox' %} field-check{% endif %}">
-  {% if field.widget_type == 'checkbox' %}<label for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
-  {% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}
-  {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
-  {% if field.help_text %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}
+{% load i18n %}<div class="field{% if field.errors %} has-error{% endif %}{% if field.widget_type == 'checkbox' %} field-check{% endif %}">
+  {% if field.widget_type == 'checkbox' %}<label for="{{ field.id_for_label }}">{{ field }} {% translate field.label %}</label>
+  {% else %}<label for="{{ field.id_for_label }}">{% translate field.label %}</label>{{ field }}{% endif %}
+  {% for error in field.errors %}<div class="field-error">{% translate error %}</div>{% endfor %}
+  {% if field.help_text %}<div class="field-help">{% translate field.help_text|safe %}</div>{% endif %}
 </div>

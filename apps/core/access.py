@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import render
 
 
-def _guard(view, access, allowed):
+def _guard(view, access, allowed, when_ended=False):
     from apps.billing.access import access_for
 
     @wraps(view)
@@ -21,6 +21,7 @@ def _guard(view, access, allowed):
             raise PermissionDenied
         if (
             access.startswith("company:")
+            and not when_ended
             and request.method not in ("GET", "HEAD", "OPTIONS")
             and not access_for(request.company).can_write
         ):
@@ -49,10 +50,11 @@ def root_only(view):
     return _guard(view, "root", lambda user: user.is_root)
 
 
-def company_page(permission=None):
+def company_page(permission=None, when_ended=False):
     """Company members, with `permission` if one is given. Never root.
 
-    When the package has expired the page still opens, but nothing on it can be changed.
+    When the package has expired the page still opens, but nothing on it can be changed, except
+    with `when_ended`, for paying.
     """
     from apps.accounts.permissions import ALL_PERMISSIONS
 
@@ -64,6 +66,7 @@ def company_page(permission=None):
             view,
             f"company:{permission or 'any'}",
             lambda user: not user.is_root and (permission is None or user.can(permission)),
+            when_ended,
         )
 
     return decorate
