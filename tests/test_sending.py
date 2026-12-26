@@ -458,7 +458,6 @@ class SystemEmailTests(SendingCase):
         self.assertContains(self.client.get("/console/"), "cannot be sent yet")
 
     def test_it_sends_forgotten_passwords_and_nothing_else(self):
-        mail_to_c = EmailMessage("a", "b", to=["c@x.test"])
         self.assertContains(self.save(), "Working")
         self.assertNotContains(self.client.get("/console/"), "cannot be sent yet")
         self.assertContains(self.invite(), "Invitation emails are off")
@@ -474,6 +473,24 @@ class SystemEmailTests(SendingCase):
         self.assertIn(b"/password/set/", self.inbox.messages[1].content)
         self.assertEqual(self.inbox.messages[1].mail_from, "help@x.test")
         self.assertFalse(SendingServer.objects.exists())  # so no campaign can use it
+
+    def test_an_invited_person_can_ask_for_the_link_too(self):
+        self.save()
+        self.client.logout()
+        self.client.post("/password/reset/", {"email": "Guest@x.test"})
+        self.assertEqual(self.sent_to(), ["root@x.test", "guest@x.test"])
+        link = re.search(rb"/password/set/\S+", self.inbox.messages[1].content)[0].decode()
+        self.assertContains(self.client.get(link, follow=True), "Choose a password")
+        self.guest.is_active = False
+        self.guest.save()
+        self.client.post("/password/reset/", {"email": "guest@x.test"})
+        self.client.post("/password/reset/", {"email": "nobody@x.test"})
+        self.assertEqual(len(self.inbox.messages), 2)
+
+    def test_the_servers_page_points_to_the_mailbox(self):
+        self.assertContains(self.client.get("/console/servers/"), "need their own mailbox")
+        self.save()
+        self.assertNotContains(self.client.get("/console/servers/"), "need their own mailbox")
 
     def test_root_can_switch_the_others_on(self):
         self.save(invitations="on", sign_ups="on")

@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 
 from apps.core.limits import plain_name
 
@@ -86,3 +86,10 @@ class ProfileForm(NamedForm):
         model = User
         fields = ["full_name", "theme"]
         widgets = {"theme": forms.Select(attrs={"data-select": ""})}
+
+
+class ResetForm(PasswordResetForm):
+    def get_users(self, email):
+        """Also people who were invited and have no password yet: the link is the same, and
+        their invitation may never have arrived."""
+        return User.objects.filter(email=User.clean_email(email), is_active=True)

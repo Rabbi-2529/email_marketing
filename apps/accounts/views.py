@@ -20,7 +20,7 @@ from apps.core.net import client_ip
 from apps.core.tables import Column, TableView
 from apps.sending.system import is_ready
 
-from .forms import InviteForm, LoginForm, MemberForm, ProfileForm
+from .forms import InviteForm, LoginForm, MemberForm, ProfileForm, ResetForm
 from .models import LoginActivity, User
 from .permissions import ROLE_HELP, Role
 from .services import TooManyInvitations, send_invitation
@@ -35,6 +35,7 @@ class LoginView(auth_views.LoginView):
 
 
 class PasswordResetView(auth_views.PasswordResetView):
+    form_class = ResetForm
     template_name = "accounts/password_reset.html"
     email_template_name = "accounts/email/password_reset.txt"
     subject_template_name = "accounts/email/password_reset_subject.txt"

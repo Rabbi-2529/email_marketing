@@ -24,7 +24,9 @@ def servers(request):
     rows = list(SendingServer.objects.all())
     for server in rows:
         server.domain_count = counts.get(server.pk, 0)
-    return render(request, "console/servers.html", {"servers": rows})
+    return render(
+        request, "console/servers.html", {"servers": rows, "mail_ready": system.is_ready()}
+    )
 
 
 def server_edit(request, pk=None, kind=None):
