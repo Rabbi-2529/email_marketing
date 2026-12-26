@@ -1,0 +1,7 @@
+{% extends "layouts/gate.html" %}
+{% block title %}Page not found{% endblock %}
+{% block gate %}
+<h1>Page not found</h1>
+<p class="muted">The address is wrong, or the page was removed.</p>
+<a class="btn btn-main btn-wide" href="{% url 'core:home' %}">Go to the start page</a>
+{% endblock %}

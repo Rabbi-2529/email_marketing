@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block vendor_css %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" integrity="sha384-OXVF05DQEe311p6ohU11NwlnX08FzMCsyoXzGOaL+83dKAb3qS17yZJxESl8YrJQ" crossorigin="anonymous">
+{% endblock %}
+{% block vendor_js %}
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net@2.1.8/js/dataTables.min.js" integrity="sha384-MgwUq0TVErv5Lkj/jIAgQpC+iUIqwhwXxJMfrZQVAOhr++1MR02yXH8aXdPc3fk0" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js" integrity="sha384-d3UHjPdzJkZuk5H3qKYMLRyWLAQBJbby2yr2Q58hXXtAGF8RSNO9jpLDlKKPv5v3" crossorigin="anonymous"></script>
+{% endblock %}
+{% block body %}
+<a class="skip" href="#content">Skip to content</a>
+<div class="panel">
+  <nav class="sidebar" id="sidebar" aria-label="Main">
+    {% include "ui/brand.html" %}
+    {% for group in menu %}
+      {% if group.title %}<p class="nav-title">{{ group.title }}</p>{% endif %}
+      {% for item in group.items %}
+      <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{% icon item.icon %}{{ item.label }}</a>
+      {% endfor %}
+    {% endfor %}
+  </nav>
+  <div class="nav-shade" data-nav-shade hidden></div>
+  <div>
+    <header class="topbar">
+      <button class="icon-button menu-button" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Menu">{% icon "menu" %}</button>
+      <span class="topbar-space"></span>
+      {% block topbar_tools %}{% endblock %}
+      <details class="user-menu">
+        <summary><span class="avatar">{{ request.user|initials }}</span><span class="user-name">{{ request.user }}</span>{% icon "chevron" %}</summary>
+        <div class="user-menu-list">
+          <div class="user-menu-who">{{ request.user.email }}<span class="sub">{% if request.user.is_root %}Root{% else %}{{ request.user.get_role_display }} at {{ request.company }}{% endif %}</span></div>
+          <a href="{% url 'accounts:profile' %}">{% icon "user" %}Profile</a>
+          <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>{% icon "logout" %}Sign out</button></form>
+        </div>
+      </details>
+    </header>
+    <main class="content" id="content">
+      {% include "ui/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

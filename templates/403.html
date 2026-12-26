@@ -1,0 +1,7 @@
+{% extends "layouts/gate.html" %}
+{% block title %}You cannot open this page{% endblock %}
+{% block gate %}
+<h1>You cannot open this page</h1>
+<p class="muted">Your role does not include it. Ask your company owner if you need it.</p>
+<a class="btn btn-main btn-wide" href="{% url 'core:home' %}">Go to the start page</a>
+{% endblock %}

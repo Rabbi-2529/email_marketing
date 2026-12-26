@@ -1,0 +1,23 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Hello, {{ request.user }}</h1></div>
+{% can "team.manage" as manages_team %}
+<div class="{% if manages_team %}split{% endif %}">
+  {% if manages_team %}
+  <div class="card">
+    <h2>Latest sign-ins</h2>
+    <div class="table-wrap"><table class="table"><tbody>
+      {% for entry in recent %}<tr><td>{{ entry.email }}</td><td>{{ entry.created_at|timesince }} ago</td><td>{% if entry.success %}<span class="badge badge-ok">Signed in</span>{% else %}<span class="badge badge-bad">Failed</span>{% endif %}</td></tr>
+      {% empty %}<tr><td class="muted">No sign-ins yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  {% endif %}
+  <div class="card">
+    <h2>Your role: {{ request.user.get_role_display }}</h2>
+    <p class="muted">{{ role_help }}</p>
+    {% if manages_team %}<p style="margin-top:14px">{{ team_count }} active {{ team_count|pluralize:"person,people" }} on your team. <a href="{% url 'accounts:team' %}">Manage team</a></p>{% endif %}
+  </div>
+</div>
+{% endblock %}

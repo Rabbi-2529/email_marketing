@@ -1,0 +1,19 @@
+{% extends "layouts/panel.html" %}
+{% block title %}{% if member %}{{ member }}{% else %}Invite someone{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if member %}{{ member }}{% else %}Invite someone{% endif %}</h1>{% if member %}<p class="muted">{{ member.email }}</p>{% endif %}</div></div>
+<div class="split">
+  <div class="card">
+    <form method="post" novalidate>
+      {% include "ui/form.html" %}
+      <div class="actions"><button class="btn btn-main">{% if member %}Save{% else %}Send invitation{% endif %}</button><a class="btn" href="{% url 'accounts:team' %}">Cancel</a></div>
+    </form>
+    {% if member.is_invited and member.is_active %}
+    <form method="post" action="{% url 'accounts:member_invite' member.pk %}" class="actions">{% csrf_token %}<button class="btn">Send the invitation again</button></form>
+    {% endif %}
+  </div>
+  <div class="card"><h2>What each role can do</h2>
+    <dl class="role-list">{% for label, help in roles %}<div><dt>{{ label }}</dt><dd>{{ help }}</dd></div>{% endfor %}</dl>
+  </div>
+</div>
+{% endblock %}

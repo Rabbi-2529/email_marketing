@@ -13,6 +13,7 @@ SECRET_KEY = env("SECRET_KEY")
 DEBUG = False
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 PRODUCT_NAME = env("PRODUCT_NAME", default="Email Marketing")
+BEHIND_PROXY = env.bool("BEHIND_PROXY", default=False)
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -24,6 +25,8 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.companies",
     "apps.accounts",
+    "apps.dashboard",
+    "apps.console",
 ]
 
 # Models in our own apps that do not belong to one company. A system check refuses to
@@ -31,6 +34,7 @@ INSTALLED_APPS = [
 COMPANY_EXEMPT_MODELS = [
     "companies.Company",
     "accounts.User",  # root has no company, and login happens before one is known
+    "accounts.LoginActivity",  # includes attempts on unknown emails
 ]
 
 MIDDLEWARE = [
@@ -60,6 +64,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.product",
+                "apps.core.context_processors.panel",
             ],
         },
     },
@@ -80,6 +85,18 @@ AUTH_PASSWORD_VALIDATORS = [
         "NumericPasswordValidator",
     )
 ]
+
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "core:start"
+LOGOUT_REDIRECT_URL = "accounts:login"
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24 * 3
+
+# Failed sign-ins allowed within the window, before further tries are refused.
+LOGIN_WINDOW_MINUTES = 15
+LOGIN_MAX_FAILS_PER_EMAIL = 5
+LOGIN_MAX_FAILS_PER_IP = 30
+
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="no-reply@localhost")
 
 LANGUAGE_CODE = "en"
 TIME_ZONE = env("TIME_ZONE", default="Asia/Dhaka")

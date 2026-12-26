@@ -1,0 +1,12 @@
+{% extends "layouts/panel.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Profile</h1></div>
+<div class="card narrow">
+  <form method="post" novalidate>
+    {% include "ui/form.html" %}
+    <div class="field"><span class="field-label">Email</span>{{ request.user.email }}</div>
+    <div class="actions"><button class="btn btn-main">Save</button><a class="btn" href="{% url 'accounts:password_change' %}">Change password</a></div>
+  </form>
+</div>
+{% endblock %}

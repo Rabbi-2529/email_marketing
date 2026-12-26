@@ -16,8 +16,8 @@ class UserTests(TestCase):
         cls.a = Company.objects.create(name="A", slug="a")
         cls.b = Company.objects.create(name="B", slug="b")
         cls.root = User.objects.create_superuser("Root@Example.com", "pw")
-        cls.user_a = User.objects.create_user("a@example.com", "pw", company=cls.a)
-        cls.user_b = User.objects.create_user("b@example.com", "pw", company=cls.b)
+        cls.user_a = User.objects.create_user("a@example.com", "pw", company=cls.a, role="owner")
+        cls.user_b = User.objects.create_user("b@example.com", "pw", company=cls.b, role="owner")
 
     def run_as(self, user):
         """What company does a view see for this user?"""
@@ -38,13 +38,17 @@ class UserTests(TestCase):
 
     def test_same_email_in_other_case_is_refused(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
-            User.objects.create_user("A@Example.com", "pw", company=self.b)
+            User.objects.create_user("A@Example.com", "pw", company=self.b, role="owner")
 
     def test_database_refuses_mixed_up_users(self):
         for bad in (
             {"company": None},
+            {"company": None, "role": "owner"},
+            {"company": None, "is_root": True, "role": "owner"},
             {"company": self.a, "is_root": True},
-            {"company": self.a, "is_superuser": True},
+            {"company": self.a, "role": "owner", "is_superuser": True},
+            {"company": self.a, "role": ""},
+            {"company": self.a, "role": "boss"},
         ):
             with self.subTest(bad), self.assertRaises(IntegrityError), transaction.atomic():
                 User(email="x@example.com", **bad).save()

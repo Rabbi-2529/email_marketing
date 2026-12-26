@@ -1,0 +1,12 @@
+{% extends "layouts/gate.html" %}
+{% block title %}Sign in{% endblock %}
+{% block gate %}
+<h1>Sign in</h1>
+<p class="muted">Use the email your account was made with.</p>
+<form method="post" novalidate>
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "ui/form.html" %}
+  <button class="btn btn-main btn-wide">Sign in</button>
+</form>
+<p class="gate-foot"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
+{% endblock %}

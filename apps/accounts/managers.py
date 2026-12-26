@@ -17,8 +17,8 @@ class UserManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
-    def create_user(self, email, password=None, *, company, **extra):
-        return self._create(email, password, company=company, **extra)
+    def create_user(self, email, password=None, *, company, role, **extra):
+        return self._create(email, password, company=company, role=role, **extra)
 
     def create_superuser(self, email, password=None, **extra):
         """Creates root, the platform owner."""
@@ -29,7 +29,7 @@ class UserManager(BaseUserManager):
 
 
 class MemberManager(models.Manager):
-    """Only the active company's users."""
+    """Only the active company's rows."""
 
     def get_queryset(self):
         return scope_to_company(super().get_queryset())

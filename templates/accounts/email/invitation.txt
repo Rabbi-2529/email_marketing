@@ -1,0 +1,9 @@
+{% autoescape off %}Hi {{ user.full_name }},
+
+{{ invited_by }} added you to {{ company }} on {{ product_name }} as {{ user.get_role_display }}.
+
+Choose your password here (the link works for {{ days }} days):
+{{ link }}
+
+If you were not expecting this, you can ignore it.
+{% endautoescape %}

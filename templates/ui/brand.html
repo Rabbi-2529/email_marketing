@@ -1,0 +1,3 @@
+{% with name=request.company.name|default:product_name %}
+<a class="brand" href="{% url 'core:start' %}"><span class="brand-mark">{{ name|slice:":1" }}</span>{{ name }}</a>
+{% endwith %}

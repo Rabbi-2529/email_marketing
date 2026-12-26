@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}Sign-in activity{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Sign-in activity</h1><p class="muted">Every sign-in attempt on your team's accounts.</p></div></div>
+{% include "ui/table.html" with empty="No sign-ins yet." %}
+{% endblock %}

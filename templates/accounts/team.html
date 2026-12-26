@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+{% block title %}Team{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Team</h1><a class="btn btn-main" href="{% url 'accounts:member_add' %}">{% icon "plus" %}Invite someone</a></div>
+{% include "ui/table.html" with empty="Nobody here yet." %}
+{% endblock %}

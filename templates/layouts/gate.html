@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="gate">
+  <div class="gate-box">
+    <div class="airmail"></div>
+    <div class="gate-inner">
+      <a class="brand" href="{% url 'core:home' %}"><span class="brand-mark">{{ product_name|slice:":1" }}</span>{{ product_name }}</a>
+      {% include "ui/messages.html" %}
+      {% block gate %}{% endblock %}
+    </div>
+  </div>
+</main>
+{% endblock %}

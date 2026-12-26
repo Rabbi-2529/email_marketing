@@ -1,0 +1,55 @@
+"""The sidebar. Each phase adds its pages here; people see only what they may open."""
+
+from dataclasses import dataclass
+
+from django.urls import reverse
+
+
+@dataclass(frozen=True)
+class Entry:
+    label: str
+    url_name: str
+    icon: str
+    permission: str | None = None
+
+
+COMPANY_MENU = [
+    ("", [Entry("Dashboard", "dashboard:home", "home")]),
+    (
+        "Company",
+        [
+            Entry("Team", "accounts:team", "users", "team.manage"),
+            Entry("Sign-in activity", "accounts:activity", "shield", "activity.view"),
+        ],
+    ),
+]
+
+ROOT_MENU = [
+    ("", [Entry("Overview", "console:home", "home")]),
+]
+
+
+def build_menu(user, path):
+    menu = []
+    for title, entries in ROOT_MENU if user.is_root else COMPANY_MENU:
+        items = []
+        for entry in entries:
+            if entry.permission and not user.can(entry.permission):
+                continue
+            url = reverse(entry.url_name)
+            items.append(
+                {
+                    "label": entry.label,
+                    "url": url,
+                    "icon": entry.icon,
+                    "active": path.startswith(url) if url not in _home_urls() else path == url,
+                }
+            )
+        if items:
+            menu.append({"title": title, "items": items})
+    return menu
+
+
+def _home_urls():
+    """Prefixes of every other page, so they match only themselves."""
+    return {reverse("dashboard:home"), reverse("console:home")}

@@ -1,10 +1,15 @@
 from django.db import connection
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 
 
 def home(request):
     return render(request, "home.html")
+
+
+def start(request):
+    """Where people land after signing in."""
+    return redirect("console:home" if request.user.is_root else "dashboard:home")
 
 
 def healthz(request):
