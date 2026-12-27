@@ -71,7 +71,9 @@ def sender_form(request, pk=None):
         form.save()
         messages.success(request, f"{form.instance.email} saved.")
         return redirect("sending:home")
-    return render(request, "sending/sender_form.html", {"form": form, "sender": sender})
+    domain = sender.domain if sender else Domain.objects.first()
+    context = {"form": form, "sender": sender, "domain": domain}
+    return render(request, "sending/sender_form.html", context)
 
 
 @require_POST

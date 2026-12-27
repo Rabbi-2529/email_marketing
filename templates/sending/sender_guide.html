@@ -1,0 +1,38 @@
+{% load i18n %}{% comment %}How to fill in this form, as a moving picture. It is only a drawing, so screen readers get the list of steps instead.{% endcomment %}
+<div class="card guide spaced" data-guide>
+  <div class="page-head"><h2>{% translate "How to add a sender email" %}</h2>
+  <div class="page-actions"><button class="btn btn-small" type="button" data-guide-play hidden>{% translate "Pause" %}</button></div></div>
+  <div class="guide-body">
+    <div class="guide-stage" data-guide-stage aria-hidden="true">
+      <div class="guide-bar"><i></i><i></i><i></i><span>{% translate "Sender Email" %}</span></div>
+      <div class="guide-scene" data-from="1" data-to="5">
+        <div class="guide-field" data-at="1"><b>{% translate "From name" %}</b><span data-type="1">{{ request.company }}</span></div>
+        <div class="guide-pair">
+          <div class="guide-field" data-at="2"><b>{% translate "Address before the @" %}</b><span data-type="2">offers</span></div>
+          <div class="guide-field" data-at="3"><b>{% translate "Domain" %}</b><span data-type="3">{{ domain }}</span></div>
+        </div>
+        <div class="guide-field" data-at="4"><b>{% translate "Replies go to" %}</b><span data-type="4">support@{{ domain }}</span></div>
+        <span class="guide-btn guide-main" data-at="5">{% translate "Save" %}</span>
+      </div>
+      <div class="guide-scene" data-from="6" data-to="6">
+        <strong>{% translate "Sender emails" %}</strong>
+        <div class="guide-row"><span class="guide-domain">{{ request.company }}<span class="sub">offers@{{ domain }}</span></span><span class="guide-btn" data-at="6">{% translate "Send test" %}</span></div>
+      </div>
+      <div class="guide-scene" data-from="7" data-to="7">
+        <strong>{% translate "Inbox" %}</strong>
+        <div class="guide-row"><span class="avatar">{{ request.company.name|slice:":1"|upper }}</span><span class="guide-domain">{{ request.company }}<span class="sub">offers@{{ domain }}</span><span class="sub">{% translate "Our new offers this week" %}</span></span></div>
+        <div class="guide-line"></div><div class="guide-line"></div>
+      </div>
+      <svg class="guide-hand" viewBox="0 0 24 24" data-guide-hand><path d="M5 2l14 11-6.500 1L16 21l-3 1.300-3.300-7L5 19z"/></svg>
+    </div>
+    <ol class="guide-steps">
+      <li><button type="button" data-go="1">{% translate "Write the name people see, such as your shop's name." %}</button></li>
+      <li><button type="button" data-go="2">{% translate "Write the part before the @, such as offers or news." %}</button></li>
+      <li><button type="button" data-go="3">{% translate "Choose your domain. Together they make the address." %}</button></li>
+      <li><button type="button" data-go="4">{% translate "Write an address somebody reads. Leave it empty to use the new address itself." %}</button></li>
+      <li><button type="button" data-go="5">{% translate "Press Save." %}</button></li>
+      <li><button type="button" data-go="6">{% translate "Press Send test next to it. If it says Waiting for DNS, finish the records of your domain first." %}</button></li>
+      <li><button type="button" data-go="7">{% translate "This is how your email looks in an inbox. Now choose this address in Send Email." %}</button></li>
+    </ol>
+  </div>
+</div>

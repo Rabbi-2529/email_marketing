@@ -303,6 +303,9 @@ class DeliveryTests(SendingCase):
 
     def test_sender_addresses(self):
         form = {"name": "News", "local": "News.Team", "domain": self.things["domain"].pk}
+        page = self.client.get("/app/sending/senders/add/")
+        self.assertContains(page, "How to add a sender email")
+        self.assertContains(page, 'data-go="', count=7)
         self.client.post("/app/sending/senders/add/", form)
         self.assertTrue(Sender.objects.filter(email="news.team@shop.test").exists())
         page = self.client.post("/app/sending/senders/add/", form)

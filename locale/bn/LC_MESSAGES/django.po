@@ -486,6 +486,7 @@ msgid "Change password"
 msgstr "পাসওয়ার্ড বদলান"
 
 #: templates/accounts/password_change.html templates/billing/pay.html
+#: templates/sending/sender_form.html
 msgid "Cancel"
 msgstr "বাতিল"
 
@@ -550,7 +551,8 @@ msgstr "ইমেইল"
 msgid "Password"
 msgstr "পাসওয়ার্ড"
 
-#: templates/accounts/profile.html
+#: templates/accounts/profile.html templates/sending/sender_form.html
+#: templates/sending/sender_guide.html
 msgid "Save"
 msgstr "সেভ করুন"
 
@@ -1205,6 +1207,7 @@ msgstr "ক্যাম্পেইন"
 msgid "Schedule"
 msgstr "সময়সূচি"
 
+#: templates/sending/sender_guide.html
 msgid "Sender Email"
 msgstr "প্রেরক ইমেইল"
 
@@ -1640,7 +1643,7 @@ msgstr "কীভাবে কাজ করে দেখুন"
 msgid "How to send an email"
 msgstr "কীভাবে ইমেইল পাঠাবেন"
 
-#: templates/campaigns/howto_one.html
+#: templates/campaigns/howto_one.html templates/sending/sender_guide.html
 msgid "Pause"
 msgstr "থামান"
 
@@ -1680,7 +1683,7 @@ msgstr ""
 msgid "See who got it and who opened it under Campaign."
 msgstr "কে পেয়েছে আর কে খুলেছে তা ক্যাম্পেইনে দেখুন।"
 
-#: templates/campaigns/howto_one.html
+#: templates/campaigns/howto_one.html templates/sending/sender_guide.html
 msgid "Our new offers this week"
 msgstr "এই সপ্তাহের নতুন অফার"
 
@@ -1761,3 +1764,89 @@ msgstr ""
 #: templates/campaigns/howto_one.html
 msgid "Everyone gets their own text. See who opened it under Campaign."
 msgstr "প্রত্যেকে নিজের আলাদা লেখা পাবে। কে খুলেছে তা ক্যাম্পেইনে দেখুন।"
+
+#: templates/sending/sender_form.html
+msgid "Add address"
+msgstr "ঠিকানা যোগ করুন"
+
+#: templates/sending/sender_form.html
+msgid "Remove address"
+msgstr "ঠিকানা সরান"
+
+#: templates/sending/sender_guide.html
+msgid "From name"
+msgstr "প্রেরকের নাম"
+
+#: templates/sending/sender_guide.html
+msgid "Address before the @"
+msgstr "@ এর আগের অংশ"
+
+#: templates/sending/sender_guide.html
+msgid "Domain"
+msgstr "ডোমেইন"
+
+#: templates/sending/sender_guide.html
+msgid "Replies go to"
+msgstr "উত্তর যাবে"
+
+msgid "What people see in their inbox."
+msgstr "মানুষ ইনবক্সে যা দেখবে।"
+
+msgid "For example hello or news."
+msgstr "যেমন hello বা news।"
+
+msgid "Empty means the address above. Make sure someone reads it."
+msgstr "খালি রাখলে উপরের ঠিকানায় যাবে। কেউ যেন সেটি পড়ে।"
+
+#: templates/sending/sender_guide.html
+msgid "How to add a sender email"
+msgstr "কীভাবে প্রেরক ইমেইল যোগ করবেন"
+
+#: templates/sending/sender_guide.html
+msgid "Sender emails"
+msgstr "প্রেরক ইমেইলগুলো"
+
+#: templates/sending/sender_guide.html
+msgid "Send test"
+msgstr "টেস্ট পাঠান"
+
+#: templates/sending/sender_guide.html
+msgid "Inbox"
+msgstr "ইনবক্স"
+
+#: templates/sending/sender_guide.html
+msgid "Write the name people see, such as your shop's name."
+msgstr "মানুষ যে নাম দেখবে তা লিখুন, যেমন আপনার দোকানের নাম।"
+
+#: templates/sending/sender_guide.html
+msgid "Write the part before the @, such as offers or news."
+msgstr "@ এর আগের অংশ লিখুন, যেমন offers বা news।"
+
+#: templates/sending/sender_guide.html
+msgid "Choose your domain. Together they make the address."
+msgstr "আপনার ডোমেইন বেছে নিন। দুটি মিলে ঠিকানা তৈরি হয়।"
+
+#: templates/sending/sender_guide.html
+msgid ""
+"Write an address somebody reads. Leave it empty to use the new address "
+"itself."
+msgstr "এমন ঠিকানা লিখুন যা কেউ পড়ে। খালি রাখলে নতুন ঠিকানাতেই উত্তর যাবে।"
+
+#: templates/sending/sender_guide.html
+msgid "Press Save."
+msgstr "সেভ করুন চাপুন।"
+
+#: templates/sending/sender_guide.html
+msgid ""
+"Press Send test next to it. If it says Waiting for DNS, finish the records "
+"of your domain first."
+msgstr ""
+"পাশের টেস্ট পাঠান চাপুন। Waiting for DNS লেখা থাকলে আগে ডোমেইনের রেকর্ডগুলো "
+"শেষ করুন।"
+
+#: templates/sending/sender_guide.html
+msgid ""
+"This is how your email looks in an inbox. Now choose this address in Send "
+"Email."
+msgstr ""
+"ইনবক্সে আপনার ইমেইল এমন দেখাবে। এখন ইমেইল পাঠান পাতায় এই ঠিকানা বেছে নিন।"

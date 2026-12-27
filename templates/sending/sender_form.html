@@ -1,8 +1,12 @@
 {% extends "layouts/panel.html" %}
-{% load ui %}
-{% block title %}{% if sender %}{{ sender.email }}{% else %}Add address{% endif %}{% endblock %}
+{% load i18n static ui %}
+{% block title %}{% if sender %}{{ sender.email }}{% else %}{% translate "Add address" %}{% endif %}{% endblock %}
 {% block content %}
-<div class="page-head"><h1>{% if sender %}{{ sender.email }}{% else %}Add address{% endif %}</h1></div>
-<div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">Save</button><a class="btn" href="{% url 'sending:home' %}">Cancel</a></div></form>
-{% if sender %}<form class="actions" method="post" action="{% url 'sending:sender_delete' sender.pk %}" data-confirm="Remove this address?">{% csrf_token %}<button class="btn btn-bad">Remove address</button></form>{% endif %}</div>
+<div class="page-head"><h1>{% if sender %}{{ sender.email }}{% else %}{% translate "Add address" %}{% endif %}</h1></div>
+<div class="with-guide">
+<div class="stack"><div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">{% translate "Save" %}</button><a class="btn" href="{% url 'sending:home' %}">{% translate "Cancel" %}</a></div></form>
+{% if sender %}<form class="actions" method="post" action="{% url 'sending:sender_delete' sender.pk %}" data-confirm="Remove this address?">{% csrf_token %}<button class="btn btn-bad">{% translate "Remove address" %}</button></form>{% endif %}</div></div>
+{% include "sending/sender_guide.html" %}
+</div>
 {% endblock %}
+{% block page_js %}<script src="{% static 'js/guide.js' %}"></script>{% endblock %}
