@@ -1,6 +1,7 @@
 """The DNS records a domain needs, and checking whether they are there."""
 
 from dataclasses import dataclass
+from ipaddress import ip_address
 
 import dns.exception
 import dns.resolver
@@ -78,21 +79,55 @@ def records_for(domain):
     return records
 
 
-def lookup(host, kind):
-    """The values at a DNS name. An empty list means there surely are none."""
+def _resolver(lifetime):
     resolver = dns.resolver.Resolver(configure=not settings.DNS_SERVERS)
     if settings.DNS_SERVERS:
         resolver.nameservers = settings.DNS_SERVERS
-    resolver.lifetime = 6
+    resolver.lifetime = lifetime
+    return resolver
+
+
+def _own_servers(host):
+    """The addresses of the servers that hold this name's zone."""
+    usual = _resolver(3)
+    zone = dns.resolver.zone_for_name(host, resolver=usual, lifetime=3)
+    addresses = []
+    for server in list(usual.resolve(zone, "NS"))[:3]:
+        try:
+            addresses += [answer.address for answer in usual.resolve(server.target, "A")]
+        except dns.exception.DNSException:
+            continue
+    # A domain's owner decides what is here, so never let it point into our own network.
+    public = [text for text in addresses if ip_address(text).is_global]
+    return [text for text in public if not ip_address(text).is_multicast][:4]
+
+
+def _values(resolver, host, kind):
+    answer = resolver.resolve(host, kind)
+    if kind == "MX":
+        return [f"{r.preference} {r.exchange.to_text(omit_final_dot=True)}" for r in answer]
+    return [b"".join(r.strings).decode("utf-8", "replace") for r in answer]
+
+
+def lookup(host, kind):
+    """The values at a DNS name. An empty list means there surely are none.
+
+    The domain's own servers are asked first. Others remember for up to a day that a record was
+    missing, so somebody who has just added it would be told it is not there."""
     try:
-        answer = resolver.resolve(host, kind)
+        direct = dns.resolver.Resolver(configure=False)
+        direct.nameservers = _own_servers(host)
+        direct.lifetime = 4
+        if direct.nameservers:
+            return _values(direct, host, kind)
+    except dns.exception.DNSException:
+        pass  # not there, or they do not answer us: the usual way decides
+    try:
+        return _values(_resolver(6), host, kind)
     except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
         return []
     except dns.exception.DNSException as error:
         raise DnsDown(host) from error
-    if kind == "MX":
-        return [f"{r.preference} {r.exchange.to_text(omit_final_dot=True)}" for r in answer]
-    return [b"".join(r.strings).decode("utf-8", "replace") for r in answer]
 
 
 def check(domain, lookup=None):

@@ -6,6 +6,8 @@ from datetime import timedelta
 from unittest import mock
 
 import dkim
+import dns.exception
+import dns.resolver
 from aiosmtpd.controller import Controller
 from botocore.stub import ANY, Stubber
 from django.contrib.auth import get_user_model
@@ -560,3 +562,49 @@ class DomainPageTests(SendingCase):
             Domain.objects.filter(pk=domain.pk).update(verified_at=timezone.now())
         page = self.client.get(f"/app/sending/domains/{domain.pk}/")
         self.assertNotContains(page, "How to add a record in cPanel")
+
+
+class LookupTests(TestCase):
+    """The domain's own servers are asked before those that remember old answers."""
+
+    def look(self, own, usual, addresses=("8.8.8.8",)):
+        def values(resolver, host, kind):
+            answer = own if resolver.nameservers == ["8.8.8.8"] else usual
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        with (
+            mock.patch.object(dnscheck, "_own_servers", lambda host: list(addresses)),
+            mock.patch.object(dnscheck, "_values", values),
+            self.settings(DNS_SERVERS=["9.9.9.9"]),
+        ):
+            return dnscheck.lookup("_dmarc.shop.test", "TXT")
+
+    def test_a_new_record_is_found_at_once(self):
+        self.assertEqual(self.look(["new"], dns.resolver.NXDOMAIN()), ["new"])
+        self.assertEqual(self.look(["new"], ["old"]), ["new"])
+
+    def test_the_usual_way_is_the_fallback(self):
+        self.assertEqual(self.look(dns.exception.Timeout(), ["there"]), ["there"])
+        self.assertEqual(self.look(dns.resolver.NXDOMAIN(), dns.resolver.NXDOMAIN()), [])
+        self.assertEqual(self.look(["never asked"], ["there"], addresses=()), ["there"])
+        with self.assertRaises(dnscheck.DnsDown):
+            self.look(dns.exception.Timeout(), dns.exception.Timeout())
+
+    def test_servers_in_our_own_network_are_not_asked(self):
+        found = {
+            "a.": ["127.0.0.1"], "b.": ["10.0.0.5", "8.8.8.8"], "c.": ["169.254.169.254"],
+        }  # fmt: skip
+
+        class Usual:
+            def resolve(self, name, kind):
+                if kind == "NS":
+                    return [mock.Mock(target=target) for target in found]
+                return [mock.Mock(address=address) for address in found[name]]
+
+        with (
+            mock.patch.object(dnscheck, "_resolver", lambda lifetime: Usual()),
+            mock.patch("dns.resolver.zone_for_name", lambda *args, **kwargs: "shop.test."),
+        ):
+            self.assertEqual(dnscheck._own_servers("shop.test"), ["8.8.8.8"])

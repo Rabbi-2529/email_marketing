@@ -7,6 +7,7 @@
 {% if domain.problem %}<div class="message message-warning">{{ domain.problem }}</div>{% endif %}
 {% if domain.failing_since %}<div class="message message-error">A record has been missing since {{ domain.failing_since|date:"j M Y" }}. Put it back within 3 days, or sending stops.</div>{% endif %}
 {% if not domain.verified_at %}<p class="message">Open the DNS settings where you bought {{ domain }}, add these {{ records|length }} records, then come back and choose Check now.</p>{% endif %}
+<div class="with-guide">
 {% if not domain.verified_at or domain.failing_since %}{% include "sending/cpanel.html" %}{% endif %}
 <div class="stack">
 {% for record, check in records %}<div class="card"><div class="page-head"><div><h2>{{ forloop.counter }}. {{ record.title }}</h2><p class="muted">{{ record.why }}</p></div>
@@ -18,6 +19,7 @@
 {% if record.kind == "MX" %}<dt>Value</dt><dd><code>{{ record.value|cut:"10 " }}</code><button class="btn btn-small" type="button" data-copy="{{ record.value|cut:"10 " }}">Copy</button></dd>
 {% else %}<dt>Value</dt><dd><code>{{ record.value }}</code><button class="btn btn-small" type="button" data-copy="{{ record.value }}">Copy</button></dd>{% endif %}
 {% if check.found %}<dt>We found</dt><dd><code>{{ check.found }}</code></dd>{% endif %}</dl></div>{% endfor %}
+</div>
 </div>
 <p class="field-help spaced">Some DNS panels add {{ domain }} to the name by themselves. There, leave that part out of the name. DNS records have no port, so there is none to fill in. If your panel does not accept 300 as the TTL, keep the one it suggests.</p>
 <form class="actions" method="post" action="{% url 'sending:domain_delete' domain.pk %}" data-confirm="Remove {{ domain }} and its From addresses?">{% csrf_token %}<button class="btn btn-bad">Remove domain</button></form>
