@@ -2,7 +2,8 @@
 {% load static ui %}
 {% block title %}Contacts{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Contacts</h1><div class="page-actions"><a class="btn" data-export="{% url 'contacts:contacts_export' %}" href="{% url 'contacts:contacts_export' %}">{% icon "download" %}Export</a><a class="btn" href="{% url 'contacts:import_upload' %}">{% icon "upload" %}Import</a><a class="btn btn-main" href="{% url 'contacts:contact_add' %}">{% icon "plus" %}Add contact</a></div></div>
+<div class="page-head"><div><h1>Contacts</h1><p class="muted">Everyone you can write to, and the groups they are in.</p></div><div class="page-actions"><a class="btn" data-export="{% url 'contacts:contacts_export' %}" href="{% url 'contacts:contacts_export' %}">{% icon "download" %}Export</a><a class="btn" href="{% url 'contacts:import_upload' %}">{% icon "upload" %}Import</a><a class="btn btn-main" href="{% url 'contacts:contact_add' %}">{% icon "plus" %}Add contact</a></div></div>
+{% include "ui/pick_tiles.html" %}
 <div class="card">
   <form class="filters" data-filters>
     <div class="field"><label for="f-list">List</label><select id="f-list" name="list" data-select><option value="">Any list</option>{% for g in lists %}<option value="{{ g.pk }}"{% if request.GET.list == g.pk|stringformat:"d" %} selected{% endif %}>{{ g }}</option>{% endfor %}</select></div>

@@ -4,7 +4,7 @@ from django.utils.translation import get_language, gettext
 from apps.billing.usage import room
 from apps.sending.models import WatchedIP
 
-from .menu import build_menu
+from .menu import build_menu, current
 
 # What the scripts say. They look their words up in the page.
 SCRIPT_WORDS = (
@@ -50,7 +50,8 @@ def panel(request):
         return {}
     if not user.is_root and getattr(request, "company", None) is None:
         return {}
-    context = {"menu": build_menu(user, request.path)}
+    menu = build_menu(user, request.path)
+    context = {"menu": menu, "here": current(menu)}
     if user.is_root:
         context["listed_ips"] = list(WatchedIP.objects.exclude(listed_since=None))
     if not user.is_root and user.can("campaigns.send"):

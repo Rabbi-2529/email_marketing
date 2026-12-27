@@ -161,7 +161,7 @@ msgstr ""
 "নতুনদের জন্য স্বাগত ইমেইল, জন্মদিনে শুভেচ্ছা, আর ফেলে রাখা কার্টের কথা মনে "
 "করিয়ে দেওয়া।"
 
-#: templates/website/home.html
+#: templates/dashboard/home.html templates/website/home.html
 msgid "Reports"
 msgstr "রিপোর্ট"
 
@@ -436,7 +436,7 @@ msgstr "এগিয়ে যান"
 msgid "Do you have an account?"
 msgstr "অ্যাকাউন্ট আছে?"
 
-#: templates/layouts/panel.html
+#: templates/dashboard/home.html templates/layouts/panel.html
 msgid "Emails left"
 msgstr "বাকি ইমেইল"
 
@@ -557,6 +557,7 @@ msgid "Save"
 msgstr "সেভ করুন"
 
 #: templates/billing/home.html templates/billing/pay.html
+#: templates/dashboard/home.html
 msgid "Package"
 msgstr "প্যাকেজ"
 
@@ -750,7 +751,7 @@ msgstr "টিম দেখুন"
 msgid "Free trial: %(days_left)s day%(days_left_word)s left."
 msgstr "ফ্রি ট্রায়াল: %(days_left)s দিন বাকি।"
 
-#: templates/ui/access_notice.html
+#: templates/dashboard/home.html templates/ui/access_notice.html
 msgid "See your package"
 msgstr "আপনার প্যাকেজ দেখুন"
 
@@ -1201,9 +1202,11 @@ msgstr "প্রোফাইল সেভ হয়েছে।"
 msgid "Messaging"
 msgstr "মেসেজিং"
 
+#: templates/dashboard/home.html
 msgid "Campaign"
 msgstr "ক্যাম্পেইন"
 
+#: templates/dashboard/home.html
 msgid "Schedule"
 msgstr "সময়সূচি"
 
@@ -1211,6 +1214,7 @@ msgstr "সময়সূচি"
 msgid "Sender Email"
 msgstr "প্রেরক ইমেইল"
 
+#: templates/dashboard/home.html
 msgid "Contacts"
 msgstr "কন্টাক্ট"
 
@@ -1344,6 +1348,7 @@ msgstr "পাঠানো হয়েছে"
 msgid "Stopped"
 msgstr "বন্ধ করা"
 
+#: templates/dashboard/home.html
 msgid "Emails sent"
 msgstr "পাঠানো ইমেইল"
 
@@ -1607,9 +1612,11 @@ msgstr "সর্বোচ্চ {n} জন"
 msgid "up to {n} people"
 msgstr "সর্বোচ্চ {n} জন"
 
+#: templates/dashboard/home.html
 msgid "Opened"
 msgstr "ওপেন"
 
+#: templates/dashboard/home.html
 msgid "Clicked"
 msgstr "ক্লিক"
 
@@ -1850,3 +1857,97 @@ msgid ""
 "Email."
 msgstr ""
 "ইনবক্সে আপনার ইমেইল এমন দেখাবে। এখন ইমেইল পাঠান পাতায় এই ঠিকানা বেছে নিন।"
+
+msgid "Your emails and this panel use them."
+msgstr "আপনার ইমেইল ও এই প্যানেলে এই রং থাকবে।"
+
+msgid "It goes at the top of your emails."
+msgstr "এটি আপনার ইমেইলের উপরে থাকবে।"
+
+msgid "The address people see. It needs a domain you own."
+msgstr "মানুষ যে ঠিকানা দেখবে। এর জন্য আপনার নিজের ডোমেইন লাগবে।"
+
+msgid "Upload an Excel or CSV file, or add people one by one."
+msgstr "Excel বা CSV ফাইল আপলোড করুন, অথবা একজন একজন করে যোগ করুন।"
+
+msgid "Write it, choose who gets it, and send."
+msgstr "লিখুন, কে পাবে বেছে নিন, তারপর পাঠান।"
+
+msgid "Each person signs in on their own, with their own role."
+msgstr "প্রত্যেকে নিজের ভূমিকা নিয়ে আলাদাভাবে সাইন ইন করবে।"
+
+#: templates/dashboard/home.html
+msgid "Can be emailed"
+msgstr "ইমেইল পাঠানো যাবে"
+
+#: templates/dashboard/home.html
+msgid "30 days before"
+msgstr "আগের ৩০ দিন"
+
+#: templates/dashboard/home.html
+msgid "Last 30 days"
+msgstr "গত ৩০ দিন"
+
+#: templates/dashboard/home.html
+msgid "Shortcuts"
+msgstr "শর্টকাট"
+
+#: templates/dashboard/home.html
+msgid "Write an email"
+msgstr "ইমেইল লিখুন"
+
+#: templates/dashboard/home.html
+msgid "To one person or a whole group"
+msgstr "একজন বা পুরো গ্রুপকে"
+
+#: templates/dashboard/home.html
+msgid "Upload contacts"
+msgstr "কন্টাক্ট আপলোড করুন"
+
+#: templates/dashboard/home.html
+msgid "From an Excel or CSV file"
+msgstr "Excel বা CSV ফাইল থেকে"
+
+#: templates/dashboard/home.html
+msgid "Design a template"
+msgstr "টেমপ্লেট ডিজাইন করুন"
+
+#: templates/dashboard/home.html
+msgid "Start from a ready email"
+msgstr "তৈরি ইমেইল থেকে শুরু করুন"
+
+#: templates/dashboard/home.html
+msgid "See the schedule"
+msgstr "সময়সূচি দেখুন"
+
+#: templates/dashboard/home.html
+msgid "What goes out, and when"
+msgstr "কী যাবে, কখন যাবে"
+
+#: templates/dashboard/home.html
+msgid "Start"
+msgstr "শুরু করুন"
+
+#: templates/dashboard/home.html
+msgid "All campaigns"
+msgstr "সব ক্যাম্পেইন"
+
+#: templates/dashboard/home.html
+msgid "All sign-ins"
+msgstr "সব সাইন ইন"
+
+#: templates/dashboard/home.html
+msgid "Status"
+msgstr "অবস্থা"
+
+#: templates/dashboard/home.html
+msgid "When"
+msgstr "কখন"
+
+#: templates/dashboard/home.html
+msgid "Nothing has been sent yet."
+msgstr "এখনো কিছু পাঠানো হয়নি।"
+
+#: templates/dashboard/home.html
+msgid "This month"
+msgstr "এই মাসে"

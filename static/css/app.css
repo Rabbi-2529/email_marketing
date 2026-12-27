@@ -834,6 +834,7 @@ input[type=radio]:checked { border: 6px solid var(--main); }
 .dot-line i { width: 10px; height: 10px; border-radius: 3px; }
 .fill-ok { background: var(--ok); }
 .fill-info { background: var(--main); }
+.fill-plain { background: var(--field-line); }
 .fill-warn { background: var(--warn); }
 .fill-bad { background: var(--bad); }
 .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
@@ -882,3 +883,28 @@ input[type=radio]:checked { border: 6px solid var(--main); }
   .table-stack td:nth-child(n + 3) { grid-column: 1 / -1; text-align: left; }
   .table-stack td:empty { display: none; }
 }
+
+/* ---------- Company panel ---------- */
+.here { display: flex; align-items: center; gap: 9px; min-width: 0; font-weight: 600; white-space: nowrap; }
+.here .icon { color: var(--main-text); }
+.here-group { color: var(--muted); font-weight: 400; }
+.here-group::after { content: "/"; margin-left: 9px; color: var(--muted); }
+.shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.shortcut { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; }
+.shortcut:hover { border-color: var(--main-text); }
+.shortcut:hover strong { text-decoration: underline; }
+.shortcut-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; background: var(--soft); color: var(--on-soft); border-radius: min(var(--radius), 12px); }
+.setup { display: grid; margin: 10px 0 0; padding: 0; list-style: none; }
+.setup li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.setup li:first-child { border-top: 0; }
+.setup li:last-child { padding-bottom: 0; }
+.setup-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--field-line); border-radius: 50%; font-size: 14px; font-weight: 600; }
+.setup-done { background: var(--soft); color: var(--on-soft); border-color: transparent; }
+.help-steps { display: grid; gap: 12px; margin: 0; padding-left: 20px; }
+@media (max-width: 860px) {
+  .here-group { display: none; }
+  .here { overflow: hidden; }
+  .shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .shortcut { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
+}
+@media (max-width: 480px) { .here { display: none; } }

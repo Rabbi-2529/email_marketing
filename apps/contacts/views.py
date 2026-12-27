@@ -77,7 +77,13 @@ class ContactsView(TableView):
     )
 
     def get_context(self):
+        total, can_email = Contact.objects.count(), Contact.objects.sendable().count()
         return {
+            "tiles": [
+                ("", "All contacts", "", total),
+                ("ok", "Can be emailed", "ok", can_email),
+                ("blocked", "Blocked", "bad", total - can_email),
+            ],
             "lists": ContactList.objects.all(),
             "tags": Tag.objects.all(),
             "segments": Segment.objects.all(),

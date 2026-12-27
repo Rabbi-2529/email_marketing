@@ -2,32 +2,47 @@
 {% load i18n ui %}
 {% block title %}{% translate "Dashboard" %}{% endblock %}
 {% block content %}
-<div class="page-head"><h1>{% blocktranslate with user=request.user %}Hello, {{ user }}{% endblocktranslate %}</h1>{% can "campaigns.send" as sends %}{% if sends %}<a class="btn btn-main" href="{% url 'campaigns:compose' %}">{% icon "send" %}{% translate "Send Email" %}</a>{% endif %}</div>
-{% can "team.manage" as manages_team %}
-{% if latest %}{% include "ui/tiles.html" with tiles=report.tiles|slice:":3" %}
-<div class="split spaced"><div class="card">{% include "ui/chart.html" with chart=report.charts.0 %}<p class="field-help">{% translate "The last 30 days." %} <a href="{% url 'reports:report' %}">{% translate "All reports" %}</a></p></div>
-<div class="card"><h2>{% if coming %}{% translate "Coming up" %}{% else %}{% translate "Latest campaigns" %}{% endif %}</h2><ul class="facts">{% for campaign in coming %}<li><span><a href="{% url 'campaigns:campaign' campaign.pk %}">{{ campaign }}</a></span><span>{{ campaign.send_at|date:"j M, g:i a" }}</span></li>{% empty %}{% for campaign in latest %}<li><span><a href="{% url 'campaigns:campaign' campaign.pk %}">{{ campaign }}</a></span><span class="badge badge-{{ campaign.tone }}">{% translate campaign.get_status_display %}</span></li>{% endfor %}{% endfor %}</ul></div></div>{% endif %}
-<div class="spaced {% if manages_team %}split{% endif %}">
-  {% if manages_team %}
-  <div class="card">
-    <h2>{% translate "Latest sign-ins" %}</h2>
-    <div class="table-wrap"><table class="table"><tbody>
-      {% for entry in recent %}<tr><td>{{ entry.email }}</td><td>{% blocktranslate with created_at=entry.created_at|timesince %}{{ created_at }} ago{% endblocktranslate %}</td><td>{% if entry.success %}<span class="badge badge-ok">{% translate "Signed in" %}</span>{% else %}<span class="badge badge-bad">{% translate "Failed" %}</span>{% endif %}</td></tr>
-      {% empty %}<tr><td class="muted">{% translate "No sign-ins yet." %}</td></tr>{% endfor %}
-    </tbody></table></div>
+{% can "campaigns.send" as sends %}{% can "contacts.edit" as edits_contacts %}{% can "templates.edit" as edits_emails %}{% can "team.manage" as manages_team %}
+<section class="band">
+  <div class="band-top"><div class="band-who"><span class="avatar avatar-large" aria-hidden="true">{{ request.user|initials }}</span><div><h1>{% blocktranslate with user=request.user %}Hello, {{ user }}{% endblocktranslate %}</h1><p>{{ request.company }}, {{ today|date:"j F Y" }}</p></div></div>
+  <div class="page-actions"><a class="btn" href="{% url 'reports:report' %}">{% icon "chart" %}{% translate "Reports" %}</a>{% if sends %}<a class="btn btn-main" href="{% url 'campaigns:compose' %}">{% icon "send" %}{% translate "Send Email" %}</a>{% endif %}</div></div>
+  <dl class="band-figures">
+    {% if shows_balance %}<div><dt>{% translate "Emails left" %}</dt><dd>{{ emails_left|limit }}</dd><dd class="band-small">{% translate "This month" %}</dd></div>{% endif %}
+    <div><dt>{% translate "Contacts" %}</dt><dd>{{ contacts|limit }}</dd><dd class="band-small">{% translate "Can be emailed" %}: {{ can_email|limit }}</dd></div>
+    <div><dt>{% translate "Emails sent" %}</dt><dd>{{ sent }}</dd><dd class="band-small">{% translate "30 days before" %}: {{ sent_before }}</dd></div>
+    <div><dt>{% translate "Opened" %}</dt><dd>{{ shares.opened }}</dd><dd class="band-small">{% translate "Last 30 days" %}</dd></div>
+    <div><dt>{% translate "Clicked" %}</dt><dd>{{ shares.clicked }}</dd><dd class="band-small">{% translate "Last 30 days" %}</dd></div>
+  </dl>
+</section>
+{% if sends or edits_contacts or edits_emails %}<nav class="shortcuts" aria-label="{% translate 'Shortcuts' %}">
+  {% if sends %}<a class="shortcut" href="{% url 'campaigns:compose' %}"><span class="shortcut-icon">{% icon "mail" %}</span><span><strong>{% translate "Write an email" %}</strong><span class="sub">{% translate "To one person or a whole group" %}</span></span></a>{% endif %}
+  {% if edits_contacts %}<a class="shortcut" href="{% url 'contacts:import_upload' %}"><span class="shortcut-icon">{% icon "upload" %}</span><span><strong>{% translate "Upload contacts" %}</strong><span class="sub">{% translate "From an Excel or CSV file" %}</span></span></a>{% endif %}
+  {% if edits_emails %}<a class="shortcut" href="{% url 'emails:choose' %}"><span class="shortcut-icon">{% icon "palette" %}</span><span><strong>{% translate "Design a template" %}</strong><span class="sub">{% translate "Start from a ready email" %}</span></span></a>{% endif %}
+  <a class="shortcut" href="{% url 'campaigns:calendar' %}"><span class="shortcut-icon">{% icon "calendar" %}</span><span><strong>{% translate "See the schedule" %}</strong><span class="sub">{% translate "What goes out, and when" %}</span></span></a>
+</nav>{% endif %}
+<div class="deck">
+  <div class="stack">
+    {% if steps and steps_percent < 100 and not latest %}<div class="card"><div class="card-head"><h2>{% translate "Set up your company" %}</h2><span class="muted">{{ steps_done }} / {{ steps|length }}</span></div>
+      <div class="meter" aria-hidden="true"><span style="width:{{ steps_percent }}%"></span></div>
+      <ol class="setup">{% for step in steps %}<li>{% if step.done %}<span class="setup-mark setup-done">{% icon "check" %}</span>{% else %}<span class="setup-mark" aria-hidden="true">{{ forloop.counter }}</span>{% endif %}<div><strong>{% translate step.label %}</strong>{% if step.done %}<span class="sr-only"> {% translate "(done)" %}</span>{% endif %}<span class="sub">{% translate step.help %}</span></div>{% if not step.done %}<a class="btn btn-small{% if step.next %} btn-main{% endif %}" href="{% url step.url_name %}" aria-label="{% translate 'Start' %}: {% translate step.label %}">{% translate "Start" %}</a>{% endif %}</li>{% endfor %}</ol></div>{% endif %}
+    {% if latest %}<div class="card">{% include "ui/chart.html" with chart=report.charts.0 %}<p class="field-help">{% translate "The last 30 days." %} <a href="{% url 'reports:report' %}">{% translate "All reports" %}</a></p></div>{% endif %}
+    {% if latest or not manages_team %}<div class="card"><div class="card-head"><h2>{% translate "Latest campaigns" %}</h2><a href="{% url 'campaigns:campaigns' %}">{% translate "All campaigns" %}</a></div>
+      <div class="table-wrap"><table class="table"><thead><tr><th>{% translate "Campaign" %}</th><th>{% translate "Status" %}</th><th>{% translate "When" %}</th><th class="number">{% translate "Emails sent" %}</th></tr></thead><tbody>
+      {% for campaign in latest %}<tr><td><a class="cell-link" href="{% url 'campaigns:campaign' campaign.pk %}">{{ campaign }}</a></td><td><span class="badge badge-{{ campaign.tone }}">{% translate campaign.get_status_display %}</span></td><td>{{ campaign.started_at|date:"j M Y, g:i a" }}</td><td class="number"><strong>{{ campaign.sent|limit }}</strong></td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">{% translate "Nothing has been sent yet." %}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+    {% if manages_team %}<div class="card"><div class="card-head"><h2>{% translate "Latest sign-ins" %}</h2>{% can "activity.view" as sees_activity %}{% if sees_activity %}<a href="{% url 'accounts:activity' %}">{% translate "All sign-ins" %}</a>{% endif %}</div>
+      <ul class="rows">{% for entry in recent %}<li><span class="dot-line"><span class="avatar" aria-hidden="true">{{ entry.email|slice:":1"|upper }}</span><span>{{ entry.email }}<span class="sub">{% blocktranslate with created_at=entry.created_at|timesince %}{{ created_at }} ago{% endblocktranslate %}</span></span></span>{% if entry.success %}<span class="badge badge-ok">{% translate "Signed in" %}</span>{% else %}<span class="badge badge-bad">{% translate "Failed" %}</span>{% endif %}</li>
+      {% empty %}<li class="muted">{% translate "No sign-ins yet." %}</li>{% endfor %}</ul></div>{% endif %}
   </div>
-  {% endif %}
-  <div>
-  {% if manages_team %}
-  <div class="card"><h2>{% translate "Set up your company" %}</h2>
-    <ul class="checklist">{% for label, url_name, done in steps %}<li>{% if done %}{% icon "check" %}<span class="muted">{% translate label %}<span class="sr-only"> {% translate "(done)" %}</span></span>{% else %}<span class="todo"></span><a href="{% url url_name %}">{% translate label %}</a>{% endif %}</li>{% endfor %}</ul>
-  </div>
-  {% endif %}
-  <div class="card">
-    <h2>{% translate "Your role" %}: {% translate request.user.get_role_display %}</h2>
-    <p class="muted">{% translate role_help %}</p>
-    {% if manages_team %}<p class="spaced">{% blocktranslate with team_count=team_count team_count_word=team_count|pluralize:"person,people" %}{{ team_count }} active {{ team_count_word }} on your team.{% endblocktranslate %} <a href="{% url 'accounts:team' %}">{% translate "Manage team" %}</a></p>{% endif %}
-  </div>
+  <div class="stack">
+    {% if steps and steps_percent < 100 and latest %}<div class="card"><div class="card-head"><h2>{% translate "Set up your company" %}</h2><span class="muted">{{ steps_done }} / {{ steps|length }}</span></div>
+      <ul class="checklist">{% for step in steps %}<li>{% if step.done %}{% icon "check" %}<span class="muted">{% translate step.label %}<span class="sr-only"> {% translate "(done)" %}</span></span>{% else %}<span class="todo"></span><a href="{% url step.url_name %}">{% translate step.label %}</a>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+    {% if coming %}<div class="card"><div class="card-head"><h2>{% translate "Coming up" %}</h2><a href="{% url 'campaigns:calendar' %}">{% translate "Schedule" %}</a></div>
+      <ul class="rows">{% for campaign in coming %}<li><a class="cell-link" href="{% url 'campaigns:campaign' campaign.pk %}">{{ campaign }}</a><span class="muted">{{ campaign.send_at|date:"j M, g:i a" }}</span></li>{% endfor %}</ul></div>{% endif %}
+    {% if usage %}<div class="card"><div class="card-head"><h2>{{ access.subscription.package|default:_("Package") }}</h2><a href="{% url 'billing:home' %}">{% translate "See your package" %}</a></div>{% include "ui/usage.html" %}</div>{% endif %}
+    <div class="card"><div class="card-head"><h2>{% translate "Your role" %}: {% translate request.user.get_role_display %}</h2>{% if manages_team %}<a href="{% url 'accounts:team' %}">{% translate "Manage team" %}</a>{% endif %}</div>
+      <p class="muted">{% translate role_help %}</p>
+      {% if manages_team %}<p class="spaced">{% blocktranslate with team_count=team_count team_count_word=team_count|pluralize:"person,people" %}{{ team_count }} active {{ team_count_word }} on your team.{% endblocktranslate %}</p>{% endif %}</div>
   </div>
 </div>
 {% endblock %}

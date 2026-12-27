@@ -4,6 +4,7 @@
 {% block content %}
 <div class="page-head"><div><h1>Sender Email</h1><p class="muted">The addresses your emails come from. Each needs a domain you own.</p></div></div>
 {% if not has_server %}<div class="message message-warning">Sending is not switched on for this platform yet. You can add your domain once it is.</div>{% endif %}
+<div class="deck">
 <div class="stack">
 <div class="card"><div class="page-head"><h2>Domains</h2>{% if has_server %}<a class="btn btn-small" href="{% url 'sending:domain_add' %}">{% icon "plus" %}Add domain</a>{% endif %}</div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Domain</th><th>Status</th><th>Last checked</th></tr></thead><tbody>
@@ -15,5 +16,12 @@
 {% empty %}<tr><td colspan="3" class="muted">No addresses yet.</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
 {% if sent %}<div class="card"><h2>Recent tests</h2><div class="table-wrap"><table class="table"><thead><tr><th>To</th><th>Result</th><th>When</th></tr></thead><tbody>
 {% for message in sent %}<tr><td>{{ message.to }}<span class="sub">{{ message.subject }}</span></td><td><span class="badge badge-{{ message.tone }}">{{ message.get_status_display }}</span>{% if message.error %}<span class="sub">{{ message.error }}</span>{% endif %}</td><td>{{ message.created_at|date:"j M Y, g:i a" }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+</div>
+<div class="card"><h2>How it works</h2><ol class="help-steps">
+  <li><strong>Add your domain</strong><span class="sub">The part after the @, such as shop.com.</span></li>
+  <li><strong>Add its DNS records</strong><span class="sub">Open the domain here. It shows what to copy, with an animation. This proves the domain is yours.</span></li>
+  <li><strong>Add a sender email</strong><span class="sub">The name and address people see, such as offers@shop.com.</span></li>
+  <li><strong>Send yourself a test</strong><span class="sub">Then choose the address in Send Email.</span></li>
+</ol></div>
 </div>
 {% endblock %}

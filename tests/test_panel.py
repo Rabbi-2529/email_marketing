@@ -176,6 +176,38 @@ class AccessTests(PanelCase):
         self.client.force_login(self.users[Role.EDITOR])
         self.assertNotContains(self.client.get("/app/"), reverse("accounts:team"))
 
+    def test_dashboard_offers_only_links_that_open(self):
+        for role, user in self.users.items():
+            self.client.force_login(user)
+            html = self.client.get("/app/").content.decode()
+            main = html[html.index('id="content"') :]
+            for link in set(re.findall(r'href="(/[^"]*)"', main)):
+                self.assertEqual(self.client.get(link).status_code, 200, (role, link))
+
+    def test_dashboard_of_a_new_and_of_a_busy_company(self):
+        self.client.force_login(self.owner)
+        page = self.client.get("/app/")
+        self.assertContains(page, 'class="setup"')
+        self.assertContains(page, "<dd>–</dd>", count=2)
+        with company_context(self.b):
+            Contact.objects.create(email="theirs@b.test")
+        with company_context(self.a):
+            Contact.objects.create(email="one@a.test")
+            Contact.objects.create(email="two@a.test")
+            Suppression.objects.create(email="two@a.test", reason="manual")
+            Campaign.objects.create(name="First", status="sent", started_at=timezone.now())
+            Campaign.objects.create(name="Next")
+        page = self.client.get("/app/")
+        self.assertNotContains(page, 'class="setup"')
+        self.assertContains(page, "First")
+        self.assertEqual((page.context["contacts"], page.context["can_email"]), (2, 1))
+        tiles = self.client.get("/app/contacts/").context["tiles"]
+        self.assertEqual([count for *_, count in tiles], [2, 1, 1])
+        tiles = self.client.get("/app/campaigns/").context["tiles"]
+        self.assertEqual(
+            [(str(v), n) for v, _, _, n in tiles], [("", 2), ("draft", 1), ("sent", 1)]
+        )
+
     def test_inactive_company_is_shut_out(self):
         self.client.force_login(self.owner)
         Company.objects.filter(pk=self.a.pk).update(is_active=False)

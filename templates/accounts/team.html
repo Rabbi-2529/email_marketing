@@ -2,6 +2,9 @@
 {% load ui %}
 {% block title %}Team{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Team</h1><a class="btn btn-main" href="{% url 'accounts:member_add' %}">{% icon "plus" %}Invite someone</a></div>
-<div class="card">{% include "ui/table.html" with empty="Nobody here yet." %}</div>
+<div class="page-head"><div><h1>Team</h1><p class="muted">The people who can sign in to your company.</p></div><a class="btn btn-main" href="{% url 'accounts:member_add' %}">{% icon "plus" %}Invite someone</a></div>
+<div class="deck">
+  <div class="card">{% include "ui/table.html" with empty="Nobody here yet." %}</div>
+  <div class="card"><h2>What each role can do</h2><ul class="rows">{% for label, text in roles %}<li><div><strong>{{ label }}</strong><span class="sub">{{ text }}</span></div></li>{% endfor %}</ul></div>
+</div>
 {% endblock %}

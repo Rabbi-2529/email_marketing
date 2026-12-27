@@ -49,7 +49,19 @@ class CampaignsView(TableView):
     )
 
     def get_context(self):
-        return {"states": State.choices}
+        counts = dict(
+            Campaign.objects.filter(is_auto=False)
+            .order_by()
+            .values_list("status")
+            .annotate(Count("pk"))
+        )
+        tiles = [("", "All campaigns", "", sum(counts.values()))]
+        tiles += [
+            (state, state.label, Campaign.TONES[state], counts[state])
+            for state in State
+            if state in counts
+        ]
+        return {"states": State.choices, "tiles": tiles}
 
     def get_queryset(self):
         rows = Campaign.objects.filter(is_auto=False)

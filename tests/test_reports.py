@@ -185,7 +185,7 @@ class PageTests(TestCase):
         self.assertContains(page, "When people click")
         hours = [n for _, day in page.context["report"].hours for _, n, _ in day]
         self.assertEqual((sum(hours), len(hours)), (1, 168))
-        self.assertContains(self.client.get("/app/"), f"<strong>{truth['sent']}</strong>")
+        self.assertContains(self.client.get("/app/"), f"<dd>{truth['sent']}</dd>")
         self.assertContains(
             self.client.get("/app/reports/?from=2020-01-01&to=2020-01-31"), "No emails went out"
         )

@@ -117,6 +117,15 @@ def build_menu(user, path):
     return menu
 
 
+def current(menu):
+    """Where the visitor is, for the bar at the top: (group title, item) or None."""
+    for group in menu:
+        for item in group["items"]:
+            if item["active"]:
+                return group["title"], item
+    return None
+
+
 def _is_open(path, url):
     if url in _home_urls():
         return path == url

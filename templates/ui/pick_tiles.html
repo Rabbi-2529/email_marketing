@@ -1,0 +1,1 @@
+{% load ui %}<div class="strip" role="group" aria-label="Show by status">{% for value, label, tone, count in tiles %}<button class="tile tile-pick" type="button" data-pick-filter="status" data-value="{{ value }}"><span class="dot-line muted">{% if tone %}<i class="fill-{{ tone }}"></i>{% endif %}{{ label }}</span><strong>{{ count|limit }}</strong></button>{% endfor %}</div>

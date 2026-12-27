@@ -98,6 +98,9 @@ class TeamView(TableView):
         Column(""),
     )
 
+    def get_context(self):
+        return {"roles": [(role.label, ROLE_HELP[role]) for role in Role]}
+
     def get_queryset(self):
         return User.members.all()
 

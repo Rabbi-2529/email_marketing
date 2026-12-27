@@ -28,6 +28,7 @@
   <div>
     <header class="topbar">
       <button class="icon-button menu-button" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="{% translate 'Menu' %}">{% icon "menu" %}</button>
+      {% if here %}<div class="here">{% icon here.1.icon %}{% if here.0 %}<span class="here-group">{% translate here.0 %}</span>{% endif %}<span>{% translate here.1.label %}</span></div>{% endif %}
       <span class="topbar-space"></span>
       {% include "ui/language.html" %}
       <button class="icon-button" type="button" data-theme-url="{% url 'accounts:theme' %}" data-csrf="{{ csrf_token }}" aria-label="{% translate 'Switch between light and dark' %}"><span class="when-light">{% icon "moon" %}</span><span class="when-dark">{% icon "sun" %}</span></button>
