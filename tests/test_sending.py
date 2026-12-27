@@ -554,3 +554,9 @@ class DomainPageTests(SendingCase):
         self.assertContains(page, "<dt>Priority</dt>", count=1)
         self.assertContains(page, "<code>mx.x.test</code>")  # the priority is not in it twice
         self.assertContains(page, "DNS records have no port")
+        self.assertContains(page, "How to add a record in cPanel")
+        self.assertContains(page, f'<span data-type="3">{records[0].host}</span>')
+        with company_context(self.a):
+            Domain.objects.filter(pk=domain.pk).update(verified_at=timezone.now())
+        page = self.client.get(f"/app/sending/domains/{domain.pk}/")
+        self.assertNotContains(page, "How to add a record in cPanel")

@@ -741,3 +741,37 @@ input[type=radio]:checked { border: 6px solid var(--main); }
 .gate-inner > .language { position: absolute; top: 30px; right: 24px; }
 .plain-select { width: 100%; }
 .unseen { position: absolute; left: -9999px; }
+
+/* ---------- How to add a DNS record, as a moving picture ---------- */
+.guide { margin-bottom: 18px; }
+.guide [hidden] { display: none; }
+.guide-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 22px; align-items: start; }
+.guide-stage {
+  position: relative; height: 330px; overflow: hidden; background: var(--page);
+  border: 1px solid var(--line); border-radius: var(--radius); font-size: 13px; user-select: none;
+}
+.guide-bar { display: flex; align-items: center; gap: 6px; padding: 9px 14px; background: var(--side); color: var(--on-side); }
+.guide-bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--side-active); }
+.guide-bar span { margin-left: 8px; font-weight: 600; }
+.guide-scene { display: grid; gap: 12px; padding: 16px; }
+.guide-scene strong { font-size: 16px; }
+.guide-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.guide-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.guide-domain { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.guide-btn { justify-self: start; padding: 5px 10px; background: var(--card); border: 1px solid var(--field-line); border-radius: 5px; font-weight: 600; white-space: nowrap; }
+.guide-main { background: var(--main); color: var(--on-main); border-color: transparent; }
+.guide-form { display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px; gap: 10px; padding: 12px; background: var(--soft); border-radius: var(--radius); }
+.guide-form > :nth-child(4) { grid-column: 1 / -1; }
+.guide-field b { display: block; margin-bottom: 3px; color: var(--on-soft); font-size: 12px; }
+.guide-field span { display: block; height: 32px; padding: 6px 8px; overflow: hidden; background: var(--card); border: 1px solid var(--field-line); border-radius: 5px; white-space: nowrap; text-overflow: ellipsis; }
+.guide-line { height: 34px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.guide-btn.is-at, .guide-field.is-at span { outline: 3px solid var(--main); outline-offset: 2px; }
+.guide-hand { position: absolute; top: 0; left: 0; width: 24px; height: 24px; fill: var(--text); stroke: var(--card); stroke-width: 1.5; transition: transform .8s ease; }
+.guide-hand.is-away { opacity: 0; }
+.guide-steps { display: grid; gap: 4px; margin: 0; padding-left: 22px; }
+.guide-steps button { width: 100%; padding: 7px 10px; background: none; color: inherit; border: 0; border-radius: var(--radius); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.guide-steps button:hover { background: var(--page); }
+.guide-steps .is-on { background: var(--soft); color: var(--on-soft); }
+@media (max-width: 1100px) { .guide-body { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .guide-stage { height: 370px; } }
+@media (prefers-reduced-motion: reduce) { .guide-hand { transition: none; } }

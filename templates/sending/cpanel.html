@@ -1,0 +1,38 @@
+{% comment %}How to add these records in cPanel, drawn as a moving picture. Every scene is only a drawing, so screen readers get the list of steps instead.{% endcomment %}
+<div class="card guide" data-guide>
+  <div class="page-head"><div><h2>How to add a record in cPanel</h2><p class="muted">Your DNS panel may look different, but the steps are the same.</p></div>
+  <div class="page-actions"><button class="btn btn-small" type="button" data-guide-play hidden>Pause</button></div></div>
+  <div class="guide-body">
+    <div class="guide-stage" data-guide-stage data-step="1" aria-hidden="true">
+      <div class="guide-bar"><i></i><i></i><i></i><span>cPanel &rsaquo; Zone Editor</span></div>
+      <div class="guide-scene" data-scene="1">
+        <strong>Domains</strong>
+        <div class="guide-row"><span class="guide-domain">{{ domain }}</span><span class="guide-btn">+ A Record</span><span class="guide-btn">+ MX Record</span><span class="guide-btn" data-at="1">Manage</span></div>
+      </div>
+      <div class="guide-scene" data-scene="2" hidden>
+        <div class="guide-top"><strong>Zone Records</strong><span class="guide-btn guide-main" data-at="2">+ Add Record</span></div>
+        {% with record=records.0.0 %}
+        <div class="guide-form" data-from="3" data-to="6">
+          <div class="guide-field" data-at="3"><b>Name</b><span data-type="3">{{ record.host }}</span></div>
+          <div class="guide-field" data-at="4"><b>TTL</b><span data-type="4">300</span></div>
+          <div class="guide-field"><b>Type</b><span data-type="4">{{ record.kind }}</span></div>
+          <div class="guide-field" data-at="5"><b>Record</b><span data-type="5">{{ record.value|truncatechars:44 }}</span></div>
+          <span class="guide-btn guide-main" data-at="6">Save Record</span>
+        </div>
+        <div class="guide-row" data-from="7" data-to="7"><span class="guide-domain">{{ record.host }}</span><span>300</span><span>{{ record.kind }}</span><span class="badge badge-ok">Saved</span></div>
+        {% endwith %}
+        <div class="guide-line"></div><div class="guide-line"></div>
+      </div>
+      <svg class="guide-hand" viewBox="0 0 24 24" data-guide-hand><path d="M5 2l14 11-6.500 1L16 21l-3 1.300-3.300-7L5 19z"/></svg>
+    </div>
+    <ol class="guide-steps">
+      <li><button type="button" data-go="1">In Zone Editor, click <strong>Manage</strong> next to {{ domain }}.</button></li>
+      <li><button type="button" data-go="2">Click <strong>Add Record</strong>.</button></li>
+      <li><button type="button" data-go="3">Copy the <strong>Name</strong> from this page and paste it.</button></li>
+      <li><button type="button" data-go="4">Set TTL to <strong>300</strong> and choose the <strong>Type</strong> shown here.</button></li>
+      <li><button type="button" data-go="5">Copy the <strong>Value</strong> and paste it into Record.</button></li>
+      <li><button type="button" data-go="6">Click <strong>Save Record</strong>.</button></li>
+      <li><button type="button" data-go="7">Do the same for each record below. Wait 10 minutes, or up to an hour, then choose <strong>Check now</strong>.</button></li>
+    </ol>
+  </div>
+</div>
