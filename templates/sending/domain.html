@@ -12,9 +12,12 @@
 {% if check.state == "ok" %}<span class="badge badge-ok">Found</span>{% elif check.state == "missing" %}<span class="badge badge-info">Not found yet</span>{% elif check.state == "wrong" %}<span class="badge badge-bad">Different value</span>{% elif check.state == "unknown" %}<span class="badge badge-warn">No answer, try again</span>{% endif %}</div>
 <dl class="dns"><dt>Type</dt><dd><code>{{ record.kind }}</code></dd>
 <dt>Name</dt><dd><code>{{ record.host }}</code><button class="btn btn-small" type="button" data-copy="{{ record.host }}">Copy</button></dd>
-<dt>Value</dt><dd><code>{{ record.value }}</code><button class="btn btn-small" type="button" data-copy="{{ record.value }}">Copy</button></dd>
+<dt>TTL</dt><dd><code>300</code></dd>
+{% if record.kind == "MX" %}<dt>Priority</dt><dd><code>10</code></dd>{% endif %}
+{% if record.kind == "MX" %}<dt>Value</dt><dd><code>{{ record.value|cut:"10 " }}</code><button class="btn btn-small" type="button" data-copy="{{ record.value|cut:"10 " }}">Copy</button></dd>
+{% else %}<dt>Value</dt><dd><code>{{ record.value }}</code><button class="btn btn-small" type="button" data-copy="{{ record.value }}">Copy</button></dd>{% endif %}
 {% if check.found %}<dt>We found</dt><dd><code>{{ check.found }}</code></dd>{% endif %}</dl></div>{% endfor %}
 </div>
-<p class="field-help spaced">Some DNS panels add {{ domain }} to the name by themselves. There, leave that part out of the name. For the MX record, 10 is the priority.</p>
+<p class="field-help spaced">Some DNS panels add {{ domain }} to the name by themselves. There, leave that part out of the name. DNS records have no port, so there is none to fill in. If your panel does not accept 300 as the TTL, keep the one it suggests.</p>
 <form class="actions" method="post" action="{% url 'sending:domain_delete' domain.pk %}" data-confirm="Remove {{ domain }} and its From addresses?">{% csrf_token %}<button class="btn btn-bad">Remove domain</button></form>
 {% endblock %}

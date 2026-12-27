@@ -538,3 +538,19 @@ class SystemEmailTests(SendingCase):
         self.guest.save()
         self.client.force_login(self.root)
         self.assertNotContains(self.client.get(self.company), "Copy invitation link")
+
+
+class DomainPageTests(SendingCase):
+    def test_every_record_says_what_to_fill_in(self):
+        owner = User.objects.create_user("own@x.test", "pw", company=self.a, role="owner")
+        self.client.force_login(owner)
+        with company_context(self.a):
+            domain = Domain.objects.create(
+                name="fields.test", server=make_server(name="Fields", bounce_host="mx.x.test")
+            )
+            records = dnscheck.records_for(domain)
+        page = self.client.get(f"/app/sending/domains/{domain.pk}/")
+        self.assertContains(page, "<dt>TTL</dt><dd><code>300</code></dd>", count=len(records))
+        self.assertContains(page, "<dt>Priority</dt>", count=1)
+        self.assertContains(page, "<code>mx.x.test</code>")  # the priority is not in it twice
+        self.assertContains(page, "DNS records have no port")
