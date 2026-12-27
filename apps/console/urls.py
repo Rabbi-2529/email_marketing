@@ -42,5 +42,8 @@ urlpatterns = [
     page("payments/<int:pk>/void/", views.void_payment, "void_payment"),
     page("calendar/", views.calendar, "calendar"),
     page("mailbox/", servers.mailbox, "mailbox"),
+    page("ip-health/", servers.ip_health, "ip_health"),
+    page("ip-health/check/", servers.ip_check, "ip_check"),
+    page("ip-health/<int:pk>/remove/", servers.ip_remove, "ip_remove"),
     page("application/", views.application, "application"),
 ]

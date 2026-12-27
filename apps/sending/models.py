@@ -320,3 +320,21 @@ class SystemEmail(TimeStampedModel):
     @classmethod
     def current(cls):
         return cls.objects.first()
+
+
+class WatchedIP(TimeStampedModel):
+    """An address our emails come from. Looked up on the public spam lists every day."""
+
+    ip = models.GenericIPAddressField("IP address", protocol="IPv4", unique=True)
+    used_by = models.CharField(max_length=300, blank=True)  # worked out from the servers
+    note = models.CharField("What it is for", max_length=100, blank=True)
+    is_manual = models.BooleanField(default=False)  # added by root, so it is never dropped
+    results = models.JSONField(default=dict)  # {list key: {"state": ..., "since": ...}}
+    checked_at = models.DateTimeField(null=True)
+    listed_since = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ["ip"]
+
+    def __str__(self):
+        return self.ip

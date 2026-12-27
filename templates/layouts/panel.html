@@ -43,6 +43,7 @@
     <main class="content" id="content">
       {% include "ui/messages.html" %}
       {% include "ui/access_notice.html" %}
+      {% if listed_ips %}<div class="message message-error notice" role="alert"><span>{% if listed_ips|length == 1 %}{{ listed_ips.0 }} is on a spam list, so inboxes may refuse your emails.{% else %}{{ listed_ips|length }} of your IP addresses are on a spam list, so inboxes may refuse your emails.{% endif %}</span><a href="{% url 'console:ip_health' %}">See what to do</a></div>{% endif %}
       {% block content %}{% endblock %}
     </main>
   </div>

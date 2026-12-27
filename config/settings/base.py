@@ -62,6 +62,7 @@ COMPANY_EXEMPT_MODELS = [
     "accounts.User",  # root has no company, and login happens before one is known
     "accounts.LoginActivity",  # includes attempts on unknown emails
     "sending.SystemEmail",  # the mailbox for forgotten passwords
+    "sending.WatchedIP",  # the addresses of those services
     "sending.SendingServer",  # root's mail services, shared by everyone
     "billing.Package",  # the price list, shared by everyone
     "billing.PaymentSetup",  # how everyone can pay
@@ -196,6 +197,10 @@ CELERY_BEAT_SCHEDULE = {
     "recheck-domains": {
         "task": "apps.sending.tasks.recheck_all_domains",
         "schedule": crontab(hour=3, minute=30),
+    },
+    "ip-health": {
+        "task": "apps.sending.tasks.check_ip_health",
+        "schedule": crontab(hour=5, minute=15),
     },
 }
 

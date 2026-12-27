@@ -188,6 +188,7 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .table td { border-bottom: 1px solid var(--line); }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table tbody tr:hover td { background: var(--page); }
+.table .badge, .table .btn { white-space: nowrap; }
 .table .number { text-align: right; font-variant-numeric: tabular-nums; }
 .cell-link { color: var(--text); font-weight: 600; text-decoration-color: var(--main-text); text-underline-offset: 3px; }
 .table .dt-column-order { display: inline-grid; gap: 3px; margin-left: 9px; vertical-align: middle; }
@@ -853,8 +854,8 @@ input[type=radio]:checked { border: 6px solid var(--main); }
 .server-grid .card-foot { margin-top: 12px; }
 .form-page { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
 .form-page > .card { margin: 0; }
-.form-page .doc-list { display: grid; gap: 10px; margin: 0; }
-.form-page .tip { background: var(--soft); color: var(--on-soft); border-color: transparent; }
+.deck .doc-list, .form-page .doc-list { display: grid; gap: 10px; margin: 0; }
+.deck .tip, .form-page .tip { background: var(--soft); color: var(--on-soft); border-color: transparent; }
 .look { display: flex; align-items: center; gap: 10px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); font-weight: 600; }
 .look-side { margin-bottom: 12px; background: var(--side); color: var(--on-side); border-color: transparent; }
 @media (min-width: 701px) and (max-width: 1500px) {
@@ -870,4 +871,14 @@ input[type=radio]:checked { border: 6px solid var(--main); }
   .band-figures > div { padding: 0; border: 0; }
   .band-figures dd { font-size: 21px; }
   .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+@media (max-width: 700px) {
+  .table-wrap .table-stack { display: block; min-width: 0; }
+  .table-stack tbody { display: block; }
+  .table-stack thead { display: none; }
+  .table-stack tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .table-stack tr:first-child { border-top: 0; }
+  .table-stack td { padding: 0; border: 0; }
+  .table-stack td:nth-child(n + 3) { grid-column: 1 / -1; text-align: left; }
+  .table-stack td:empty { display: none; }
 }

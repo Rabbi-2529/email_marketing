@@ -1,5 +1,7 @@
 """Root's mail services."""
 
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib import messages
 from django.core.mail import EmailMessage
@@ -8,14 +10,22 @@ from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from apps.branding.services import product_name
 from apps.campaigns.returns import InboxError, check_inbox
 from apps.core.text import plain_email
-from apps.sending import system
-from apps.sending.forms import MailboxForm, ReturnsForm, ServerForm, ServerTestForm
+from apps.sending import blocklists, system
+from apps.sending.forms import (
+    MailboxForm,
+    ReturnsForm,
+    ServerForm,
+    ServerTestForm,
+    WatchedIPForm,
+)
 from apps.sending.mail import Email, build
-from apps.sending.models import Domain, SendingServer, SystemEmail
+from apps.sending.models import Domain, SendingServer, SystemEmail, WatchedIP
 from apps.sending.providers import SendError, connect
 
 
@@ -109,3 +119,46 @@ def mailbox(request):
             messages.success(request, f"Saved. A test went to {to}. Check the spam folder too.")
             return redirect("console:mailbox")
     return render(request, "console/mailbox.html", {"form": form, "is_saved": bool(saved)})
+
+
+# --- IP health --------------------------------------------------------------
+
+
+def ip_health(request):
+    """The addresses our emails come from, and what the public spam lists say about them."""
+    form = WatchedIPForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.instance.is_manual = True
+        form.save()
+        blocklists.check_all()
+        messages.success(request, f"{form.instance} is added and checked.")
+        return redirect("console:ip_health")
+    rows = blocklists.watched()
+    context = {
+        "form": form,
+        "rows": rows,
+        "lists": blocklists.LISTS,
+        "listed": sum(bool(row.listed_since) for row in rows),
+        "checked_at": max((row.checked_at for row in rows if row.checked_at), default=None),
+    }
+    return render(request, "console/ip_health.html", context)
+
+
+@require_POST
+def ip_check(request):
+    last = WatchedIP.objects.order_by("-checked_at").exclude(checked_at=None).first()
+    if last and timezone.now() - last.checked_at < timedelta(seconds=30):
+        messages.info(request, "Checked a moment ago. Wait half a minute before you ask again.")
+    else:
+        blocklists.check_all()
+        messages.success(request, "Checked.")
+    return redirect("console:ip_health")
+
+
+@require_POST
+def ip_remove(request, pk):
+    """Root stops watching an address. One a server uses comes back at the next check."""
+    ip = get_object_or_404(WatchedIP, pk=pk, is_manual=True)
+    ip.delete()
+    messages.success(request, f"{ip} is no longer watched.")
+    return redirect("console:ip_health")

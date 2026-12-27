@@ -1,0 +1,28 @@
+{% extends "layouts/panel.html" %}
+{% load ui %}
+{% block title %}IP health{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>IP health</h1><p class="muted">Is an address your emails come from on a public spam list? Looked up every day. {% if checked_at %}Last check: {{ checked_at|date:"j M Y, g:i a" }}{% else %}Not checked yet.{% endif %}</p></div>
+<form method="post" action="{% url 'console:ip_check' %}">{% csrf_token %}<button class="btn btn-main">{% icon "shield" %}Check now</button></form></div>
+<div class="deck">
+  <div class="stack">
+  {% for row in rows %}
+    <div class="card">
+      <div class="card-head"><div class="band-who"><span class="avatar avatar-large">{% icon "shield" %}</span><div><h2>{{ row.ip }}</h2><span class="sub">{{ row.used_by|default:row.note|default:"Added by you" }}{% if row.used_by and row.note %}, {{ row.note }}{% endif %}</span></div></div>
+      {% if not row.checked_at %}<span class="badge badge-warn">Not checked yet</span>{% elif row.bad %}<span class="badge badge-bad">On {{ row.bad }} list{{ row.bad|pluralize }} since {{ row.listed_since|date:"j M Y" }}</span>{% elif row.unsure == lists|length %}<span class="badge badge-warn">No list answered</span>{% elif row.unsure %}<span class="badge badge-warn">Not listed, but {{ row.unsure }} did not answer</span>{% else %}<span class="badge badge-ok">On no list</span>{% endif %}</div>
+      {% if row.checked_at %}<div class="table-wrap"><table class="table table-stack"><thead><tr><th>Spam list</th><th>Result</th><th>What to do</th><th><span class="sr-only">Its page</span></th></tr></thead><tbody>
+      {% for item in row.lists %}<tr><td><strong>{{ item.list.name }}</strong></td>
+        <td>{% if item.state == "listed" %}<span class="badge badge-bad">Listed</span>{% elif item.state == "clean" %}<span class="badge badge-ok">Not listed</span>{% elif item.state == "policy" %}<span class="badge badge-plain">Not for direct sending</span>{% else %}<span class="badge badge-warn">No answer</span>{% endif %}</td>
+        <td class="muted">{% if item.state == "listed" %}{{ item.list.removal }}{% elif item.state == "policy" %}No complaint about spam. It only says this address should send through a mail server.{% elif item.state == "unknown" %}Look on its page yourself.{% else %}Nothing.{% endif %}</td>
+        <td class="number">{% if item.state != "clean" %}<a class="btn btn-small" href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{% if item.state == "listed" %}Ask for removal{% else %}Look it up{% endif %}<span class="sr-only"> at {{ item.list.name }}, opens in a new tab</span></a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+      {% if row.is_manual %}<div class="actions"><form method="post" action="{% url 'console:ip_remove' row.pk %}" data-confirm="Stop watching {{ row.ip }}?">{% csrf_token %}<button class="btn btn-small">Stop watching</button></form></div>{% endif %}
+    </div>
+  {% empty %}<div class="card"><h2>Nothing checked yet</h2><p class="muted">Press Check now. The addresses of your sending servers are found by themselves.</p></div>{% endfor %}
+  </div>
+  <div class="stack">
+    <div class="card{% if not listed %} tip{% endif %}"><h2>If an address is listed</h2><ol class="doc-list"><li>Stop the campaign that caused it. Look under Reports for a company with many bounces or spam marks.</li><li>Remove bad addresses, and everyone who did not agree to get emails.</li><li>Then press Ask for removal. Asking before the cause is gone gets you listed again, and for longer.</li></ol></div>
+    <div class="card"><h2>Watch another address</h2><form method="post" novalidate>{% include "ui/form.html" %}<div class="actions"><button class="btn">Add and check</button></div></form><p class="field-help">For example when your mail server sends from a different address than its name points to. Your provider can tell you.</p></div>
+    <div class="card"><h2>Amazon SES</h2><p class="muted">Its addresses belong to Amazon, which looks after them, so they are not shown here.</p></div>
+  </div>
+</div>
+{% endblock %}

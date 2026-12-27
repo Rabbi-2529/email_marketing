@@ -2,6 +2,7 @@ from django.conf import settings
 from django.utils.translation import get_language, gettext
 
 from apps.billing.usage import room
+from apps.sending.models import WatchedIP
 
 from .menu import build_menu
 
@@ -50,6 +51,8 @@ def panel(request):
     if not user.is_root and getattr(request, "company", None) is None:
         return {}
     context = {"menu": build_menu(user, request.path)}
+    if user.is_root:
+        context["listed_ips"] = list(WatchedIP.objects.exclude(listed_since=None))
     if not user.is_root and user.can("campaigns.send"):
         context["emails_left"] = room(request.company, "emails")
         context["shows_balance"] = True

@@ -1,8 +1,10 @@
+from ipaddress import ip_address
+
 from django import forms
 
 from apps.contacts.models import clean_email
 
-from .models import Domain, Sender, SendingServer, SystemEmail
+from .models import Domain, Sender, SendingServer, SystemEmail, WatchedIP
 
 
 class DomainForm(forms.Form):
@@ -199,3 +201,15 @@ class MailboxForm(forms.ModelForm):
             self.add_error("password", "This field is required.")
         check_security(self, data)
         return data
+
+
+class WatchedIPForm(forms.ModelForm):
+    class Meta:
+        model = WatchedIP
+        fields = ["ip", "note"]
+
+    def clean_ip(self):
+        ip = self.cleaned_data["ip"]
+        if not ip_address(ip).is_global:
+            raise forms.ValidationError("This address is not on the internet.")
+        return ip

@@ -81,6 +81,7 @@ ROOT_MENU = [
         [
             Entry("Sending servers", "console:servers", "send"),
             Entry("Password emails", "console:mailbox", "mail"),
+            Entry("IP health", "console:ip_health", "shield"),
         ],
     ),
     (
