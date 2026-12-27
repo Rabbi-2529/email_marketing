@@ -66,7 +66,7 @@ a { color: var(--main-text); }
 }
 .topbar-space { flex: 1; }
 
-.content { max-width: 1180px; padding: 28px; }
+.content { max-width: 1760px; margin: 0 auto; padding: 28px; }
 
 .icon-button {
   display: inline-grid; place-items: center;
@@ -112,7 +112,10 @@ a { color: var(--main-text); }
 }
 .card + .card { margin-top: 18px; }
 .card > h2 { margin-bottom: 14px; }
-.narrow { max-width: 580px; }
+/* A card with one form: the fields fill the width, side by side where there is room. */
+.narrow > form, form.narrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 0 24px; align-items: start; }
+.narrow > form > :not(.field), form.narrow > :not(.field) { grid-column: 1 / -1; }
+.narrow > form > .field-check, form.narrow > .field-check { align-self: center; }
 .split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }
 .spaced { margin-top: 14px; }
 .figures { display: flex; flex-wrap: wrap; gap: 14px 44px; margin-bottom: 18px; }
@@ -614,7 +617,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .code { margin: 8px 0 16px; padding: 14px 16px; background: var(--page); border: 1px solid var(--line); border-radius: min(var(--radius), 12px); overflow-x: auto; font-size: 14px; line-height: 1.55; }
 .code code { padding: 0; border: 0; background: none; font-size: 1em; }
 .code-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
-.docs { max-width: 900px; }
+main.docs { max-width: 1100px; }
 .docs h3 { font-size: 15px; margin: 16px 0 6px; }
 .docs .table code { white-space: nowrap; }
 .doc-section { margin-top: 36px; scroll-margin-top: 80px; }
@@ -664,7 +667,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .tab:has(:focus-visible) { outline: 2px solid var(--main-text); outline-offset: 2px; }
 .compose { display: grid; grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr); gap: 18px; align-items: start; }
 .compose .stack > .card { margin: 0; }
-.compose aside { display: grid; gap: 14px; }
+.compose aside { display: grid; gap: 14px; position: sticky; top: 84px; }
 .compose aside .card { padding: 18px; }
 .compose aside h2 { margin-bottom: 8px; font-size: 16px; }
 .compose .tip { background: var(--soft); color: var(--on-soft); border-color: transparent; }
@@ -692,7 +695,7 @@ input[type=radio]:checked { border: 6px solid var(--main); }
 .mini { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 13px; }
 .mini th, .mini td { padding: 5px 8px; border: 1px solid var(--line); text-align: left; }
 .is-busy { opacity: 0.6; pointer-events: none; }
-@media (max-width: 1000px) { .compose { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1000px) { .compose { grid-template-columns: minmax(0, 1fr); } .compose aside { position: static; } }
 @media (max-width: 700px) {
   .tabs { width: 100%; }
   .tab { flex: 1 1 45%; padding: 9px 10px; font-size: 14px; }
@@ -765,8 +768,9 @@ input[type=radio]:checked { border: 6px solid var(--main); }
 .guide-form > :nth-child(4) { grid-column: 1 / -1; }
 .guide-field b { display: block; margin-bottom: 3px; color: var(--on-soft); font-size: 12px; }
 .guide-field span { display: block; height: 32px; padding: 6px 8px; overflow: hidden; background: var(--card); border: 1px solid var(--field-line); border-radius: 5px; white-space: nowrap; text-overflow: ellipsis; }
-.guide-tall { height: 420px; }
+.guide-tall { height: 440px; }
 .guide-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.guide-ways .guide-btn { padding: 5px 8px; font-size: 12px; }
 .guide-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .guide-scene > .guide-field b, .guide-pair b { color: var(--text-muted); }
 .guide-text span { height: 62px; white-space: normal; }
@@ -775,15 +779,14 @@ input[type=radio]:checked { border: 6px solid var(--main); }
 .guide-hand { position: absolute; top: 0; left: 0; width: 24px; height: 24px; fill: var(--text); stroke: var(--card); stroke-width: 1.5; transition: transform .8s ease; }
 .guide-hand.is-away { opacity: 0; }
 .guide-steps { display: grid; gap: 4px; margin: 0; padding-left: 22px; }
-.guide-steps button { width: 100%; padding: 7px 10px; background: none; color: inherit; border: 0; border-radius: var(--radius); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.guide-steps button { display: block; width: 100%; padding: 7px 10px; background: none; color: inherit; border: 0; border-radius: var(--radius); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .guide-steps button:hover { background: var(--page); }
 .guide-steps .is-on { background: var(--soft); color: var(--on-soft); }
 @media (max-width: 1100px) { .guide-body { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 700px) { .guide-stage { height: 370px; } .guide-tall { height: 440px; } }
+@media (max-width: 700px) { .guide-stage { height: 370px; } .guide-tall { height: 484px; } .guide-ways .guide-btn:not(.guide-main) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .guide-hand { transition: none; } }
 @media (min-width: 1500px) {
   /* Beside the records, in the space that is empty on other pages. */
-  .content:has(.guide) { max-width: 1680px; }
   .with-guide:has(.guide) { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 18px; align-items: start; }
   .with-guide .guide { grid-area: 1 / 2; position: sticky; top: 84px; margin: 0; }
   .with-guide .stack { grid-area: 1 / 1; }

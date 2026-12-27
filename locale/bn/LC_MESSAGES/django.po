@@ -680,7 +680,7 @@ msgstr "ড্যাশবোর্ড"
 msgid "Hello, %(user)s"
 msgstr "স্বাগতম, %(user)s"
 
-#: templates/campaigns/compose.html templates/campaigns/howto.html
+#: templates/campaigns/compose.html templates/campaigns/howto_one.html
 #: templates/dashboard/home.html
 msgid "Send Email"
 msgstr "ইমেইল পাঠান"
@@ -854,7 +854,7 @@ msgstr "প্রেরক ইমেইল ঠিক করুন"
 msgid "Ask your company owner."
 msgstr "কোম্পানির মালিককে বলুন।"
 
-#: templates/campaigns/compose.html
+#: templates/campaigns/compose.html templates/campaigns/howto.html
 msgid "Who gets it"
 msgstr "কারা পাবেন"
 
@@ -862,7 +862,7 @@ msgstr "কারা পাবেন"
 msgid "Not sent yet. Please correct the fields marked below."
 msgstr "এখনো পাঠানো হয়নি। নিচে চিহ্নিত ঘরগুলো ঠিক করুন।"
 
-#: templates/campaigns/compose.html templates/campaigns/howto.html
+#: templates/campaigns/compose.html templates/campaigns/howto_one.html
 msgid "Sender email"
 msgstr "প্রেরক ইমেইল"
 
@@ -875,7 +875,7 @@ msgstr ""
 "“%(earlier)s” যে %(earlier_people)s জন পেয়েছেন তাঁরাই এটি পাবেন। নিচে আরও "
 "যোগ করতে পারেন।"
 
-#: templates/campaigns/compose.html templates/campaigns/howto.html
+#: templates/campaigns/compose.html templates/campaigns/howto_one.html
 msgid "Email addresses"
 msgstr "ইমেইল ঠিকানা"
 
@@ -883,7 +883,7 @@ msgstr "ইমেইল ঠিকানা"
 msgid "One address on each line"
 msgstr "প্রতি লাইনে একটি ঠিকানা"
 
-#: templates/campaigns/compose.html
+#: templates/campaigns/compose.html templates/campaigns/howto_one.html
 msgid "Select your email column"
 msgstr "ইমেইলের কলাম বেছে নিন"
 
@@ -903,11 +903,11 @@ msgstr "একটি গ্রুপে ফাইল ইমপোর্ট ক�
 msgid "Select email type"
 msgstr "ইমেইলের ধরন বেছে নিন"
 
-#: templates/campaigns/compose.html templates/campaigns/howto.html
+#: templates/campaigns/compose.html templates/campaigns/howto_one.html
 msgid "Subject"
 msgstr "বিষয়"
 
-#: templates/campaigns/compose.html templates/campaigns/howto.html
+#: templates/campaigns/compose.html templates/campaigns/howto_one.html
 msgid "Enter email content"
 msgstr "ইমেইলের লেখা"
 
@@ -943,7 +943,7 @@ msgstr "ইমেইলের সময়"
 msgid "Preview"
 msgstr "প্রিভিউ"
 
-#: templates/campaigns/compose.html templates/campaigns/howto.html
+#: templates/campaigns/compose.html templates/campaigns/howto_one.html
 msgid "Send a test to me"
 msgstr "আমাকে টেস্ট পাঠান"
 
@@ -1334,7 +1334,7 @@ msgstr "পাঠানো হচ্ছে"
 msgid "Paused"
 msgstr "থামানো"
 
-#: templates/campaigns/howto.html
+#: templates/campaigns/howto_one.html
 msgid "Sent"
 msgstr "পাঠানো হয়েছে"
 
@@ -1374,12 +1374,15 @@ msgstr "কর্মী"
 msgid "The address people see this email come from."
 msgstr "যে ঠিকানা থেকে ইমেইল এসেছে বলে সবাই দেখবেন।"
 
+#: templates/campaigns/howto_one.html
 msgid "Select file (xlsx, csv, txt)"
 msgstr "ফাইল বেছে নিন (xlsx, csv, txt)"
 
+#: templates/campaigns/howto_one.html
 msgid "Select contact group"
 msgstr "কন্টাক্ট গ্রুপ বেছে নিন"
 
+#: templates/campaigns/howto_one.html
 msgid "Select employees"
 msgstr "কর্মী বেছে নিন"
 
@@ -1637,52 +1640,124 @@ msgstr "কীভাবে কাজ করে দেখুন"
 msgid "How to send an email"
 msgstr "কীভাবে ইমেইল পাঠাবেন"
 
-#: templates/campaigns/howto.html
+#: templates/campaigns/howto_one.html
 msgid "Pause"
 msgstr "থামান"
 
 msgid "Play"
 msgstr "চালান"
 
-#: templates/campaigns/howto.html
 msgid "Choose who gets it: typed addresses, a file or a contact group."
 msgstr "কারা পাবে বেছে নিন: লেখা ঠিকানা, একটি ফাইল বা কন্টাক্ট গ্রুপ।"
 
-#: templates/campaigns/howto.html
+#: templates/campaigns/howto_one.html
 msgid "Choose the sender email people will see."
 msgstr "প্রাপক যে প্রেরক ইমেইল দেখবে সেটি বেছে নিন।"
 
-#: templates/campaigns/howto.html
+#: templates/campaigns/howto_one.html
 msgid "Write the email addresses, one on each line."
 msgstr "ইমেইল ঠিকানাগুলো লিখুন, প্রতি লাইনে একটি।"
 
-#: templates/campaigns/howto.html
+#: templates/campaigns/howto_one.html
 msgid "Write a short subject."
 msgstr "ছোট একটি বিষয় লিখুন।"
 
-#: templates/campaigns/howto.html
+#: templates/campaigns/howto_one.html
 msgid "Write your message, or press Use template."
 msgstr "আপনার বার্তা লিখুন, অথবা টেমপ্লেট ব্যবহারের বোতাম চাপুন।"
 
-#: templates/campaigns/howto.html
+#: templates/campaigns/howto_one.html
 msgid "Press Send a test to me, and look in your inbox."
 msgstr "নিজেকে একটি টেস্ট পাঠান, তারপর ইনবক্স দেখুন।"
 
-#: templates/campaigns/howto.html
+#: templates/campaigns/howto_one.html
 msgid ""
 "If it looks right, press Send Email. To send it later, choose a time first."
 msgstr ""
 "ঠিক দেখালে ইমেইল পাঠানোর বোতাম চাপুন। পরে পাঠাতে চাইলে আগে সময় বেছে নিন।"
 
-#: templates/campaigns/howto.html
+#: templates/campaigns/howto_one.html
 msgid "See who got it and who opened it under Campaign."
 msgstr "কে পেয়েছে আর কে খুলেছে তা ক্যাম্পেইনে দেখুন।"
 
-#: templates/campaigns/howto.html
+#: templates/campaigns/howto_one.html
 msgid "Our new offers this week"
 msgstr "এই সপ্তাহের নতুন অফার"
 
-#: templates/campaigns/howto.html
+#: templates/campaigns/howto_one.html
 msgid "Hello! Our shop has new offers until Friday. We hope to see you soon."
 msgstr ""
 "হ্যালো! শুক্রবার পর্যন্ত আমাদের দোকানে নতুন অফার চলছে। শিগগিরই দেখা হবে।"
+
+#: templates/campaigns/howto_one.html
+msgid "Shop customers"
+msgstr "দোকানের ক্রেতা"
+
+#: templates/campaigns/howto_one.html
+msgid "Your bill this month"
+msgstr "এই মাসে আপনার বিল"
+
+#: templates/campaigns/howto_one.html
+msgid "The office is closed on Sunday"
+msgstr "রবিবার অফিস বন্ধ"
+
+#: templates/campaigns/howto_one.html
+msgid "Hello! The office is closed this Sunday. We are back on Monday."
+msgstr "হ্যালো! এই রবিবার অফিস বন্ধ থাকবে। সোমবার আবার খুলবে।"
+
+#: templates/campaigns/howto_one.html
+msgid "Press Send Email to type the addresses yourself."
+msgstr "নিজে ঠিকানা লিখতে ইমেইল পাঠান চাপুন।"
+
+#: templates/campaigns/howto_one.html
+msgid "Press Upload File to send to everyone in a file."
+msgstr "ফাইলের সবাইকে পাঠাতে ফাইল আপলোড চাপুন।"
+
+#: templates/campaigns/howto_one.html
+msgid "Press Group Contact to send to people saved in your contacts."
+msgstr "সংরক্ষিত কন্টাক্টদের পাঠাতে গ্রুপ কন্টাক্ট চাপুন।"
+
+#: templates/campaigns/howto_one.html
+msgid "Press Dynamic Email to give every person their own text."
+msgstr "প্রত্যেককে আলাদা লেখা পাঠাতে ডাইনামিক ইমেইল চাপুন।"
+
+#: templates/campaigns/howto_one.html
+msgid "Press Employee to send a notice to your own team."
+msgstr "নিজের টিমকে নোটিশ পাঠাতে কর্মী চাপুন।"
+
+#: templates/campaigns/howto_one.html
+msgid "Choose one or more groups. Nobody gets it twice."
+msgstr "এক বা একাধিক গ্রুপ বেছে নিন। কেউ দুবার পাবে না।"
+
+#: templates/campaigns/howto_one.html
+msgid "Choose the people on your team."
+msgstr "আপনার টিমের মানুষ বেছে নিন।"
+
+#: templates/campaigns/howto_one.html
+msgid "Choose your file. Its first row holds the column names."
+msgstr "আপনার ফাইল বেছে নিন। প্রথম সারিতে কলামের নাম থাকবে।"
+
+#: templates/campaigns/howto_one.html
+msgid "Check that the email column is the right one."
+msgstr "ইমেইলের কলামটি ঠিক আছে কি না দেখুন।"
+
+#: templates/campaigns/howto_one.html
+msgid "Write a subject and your message, or press Use template."
+msgstr "বিষয় আর বার্তা লিখুন, অথবা টেমপ্লেট ব্যবহার করুন চাপুন।"
+
+#: templates/campaigns/howto_one.html
+msgid ""
+"Write a subject and your message. Press a column name to put it in the text."
+msgstr "বিষয় আর বার্তা লিখুন। লেখায় কোনো কলাম বসাতে তার নাম চাপুন।"
+
+#: templates/campaigns/howto_one.html
+msgid ""
+"Tick that these people agreed, then press Send Email. To send it later, "
+"choose a time first."
+msgstr ""
+"এই মানুষেরা রাজি আছে তা টিক দিন, তারপর ইমেইল পাঠান চাপুন। পরে পাঠাতে চাইলে "
+"আগে সময় বেছে নিন।"
+
+#: templates/campaigns/howto_one.html
+msgid "Everyone gets their own text. See who opened it under Campaign."
+msgstr "প্রত্যেকে নিজের আলাদা লেখা পাবে। কে খুলেছে তা ক্যাম্পেইনে দেখুন।"

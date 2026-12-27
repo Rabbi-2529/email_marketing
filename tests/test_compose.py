@@ -8,6 +8,7 @@ from openpyxl import Workbook
 
 from apps.accounts.models import User
 from apps.campaigns import compose, services
+from apps.campaigns.compose_form import WAYS
 from apps.campaigns.models import Campaign, Recipient
 from apps.contacts.models import Contact, ContactList, ListMember, Suppression
 from apps.contacts.services import block
@@ -79,7 +80,9 @@ class TypedTests(ComposeCase):
         page = self.client.get(URL)
         self.assertContains(page, "data-guide-open")
         self.assertContains(page, "How to send an email")
-        self.assertContains(page, 'data-go="', count=8)
+        for way in WAYS:
+            self.assertContains(page, f'data-way="{way}"', count=1)
+        self.assertContains(page, 'data-go="', count=8 * len(WAYS))
         self.assertContains(page, "js/guide.js")
 
     def test_left_out_people_are_told(self):

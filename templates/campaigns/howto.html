@@ -1,36 +1,5 @@
-{% load i18n %}{% comment %}How to send an email, as a moving picture in a window. The picture is only a drawing, so screen readers get the list of steps instead.{% endcomment %}
+{% load i18n ui %}{% comment %}How to send an email, one moving picture for each way of choosing people. The window opens on the way that is chosen on the page.{% endcomment %}
 <dialog class="window window-wide" data-guide-window><div class="page-head"><h2>{% translate "How to send an email" %}</h2><button class="btn btn-small" type="button" data-guide-close>{% translate "Close" %}</button></div>
-<div class="guide" data-guide>
-  <div class="guide-body">
-    <div class="guide-stage guide-tall" data-guide-stage aria-hidden="true">
-      <div class="guide-bar"><i></i><i></i><i></i><span>{% translate "Send Email" %}</span></div>
-      <div class="guide-scene" data-from="1" data-to="7">
-        <div class="guide-tabs">{% for value, one in ways.items %}{% if forloop.counter < 4 %}<span class="guide-btn{% if forloop.first %} guide-main{% endif %}"{% if forloop.first %} data-at="1"{% endif %}>{% translate one.0 %}</span>{% endif %}{% endfor %}</div>
-        <div class="guide-pair">
-          <div class="guide-field" data-at="2"><b>{% translate "Sender email" %}</b><span data-type="2">offers@example.com</span></div>
-          <div class="guide-field" data-at="3"><b>{% translate "Email addresses" %}</b><span data-type="3">nadia@example.com, rahim@example.com</span></div>
-        </div>
-        <div class="guide-field" data-at="4"><b>{% translate "Subject" %}</b><span data-type="4">{% translate "Our new offers this week" %}</span></div>
-        <div class="guide-field guide-text" data-at="5"><b>{% translate "Enter email content" %}</b><span data-type="5">{% translate "Hello! Our shop has new offers until Friday. We hope to see you soon." %}</span></div>
-        <div class="guide-tabs"><span class="guide-btn guide-main" data-at="7">{% translate "Send Email" %}</span><span class="guide-btn" data-at="6">{% translate "Send a test to me" %}</span></div>
-      </div>
-      <div class="guide-scene" data-from="8" data-to="8">
-        <strong>{% translate "Our new offers this week" %}</strong>
-        <div class="guide-row"><span class="guide-domain">nadia@example.com</span><span class="badge badge-ok">{% translate "Sent" %}</span></div>
-        <div class="guide-row"><span class="guide-domain">rahim@example.com</span><span class="badge badge-ok">{% translate "Sent" %}</span></div>
-      </div>
-      <svg class="guide-hand" viewBox="0 0 24 24" data-guide-hand><path d="M5 2l14 11-6.500 1L16 21l-3 1.300-3.300-7L5 19z"/></svg>
-    </div>
-    <div><ol class="guide-steps">
-      <li><button type="button" data-go="1">{% translate "Choose who gets it: typed addresses, a file or a contact group." %}</button></li>
-      <li><button type="button" data-go="2">{% translate "Choose the sender email people will see." %}</button></li>
-      <li><button type="button" data-go="3">{% translate "Write the email addresses, one on each line." %}</button></li>
-      <li><button type="button" data-go="4">{% translate "Write a short subject." %}</button></li>
-      <li><button type="button" data-go="5">{% translate "Write your message, or press Use template." %}</button></li>
-      <li><button type="button" data-go="6">{% translate "Press Send a test to me, and look in your inbox." %}</button></li>
-      <li><button type="button" data-go="7">{% translate "If it looks right, press Send Email. To send it later, choose a time first." %}</button></li>
-      <li><button type="button" data-go="8">{% translate "See who got it and who opened it under Campaign." %}</button></li>
-    </ol>
-    <div class="actions"><button class="btn btn-small" type="button" data-guide-play hidden>{% translate "Pause" %}</button></div></div>
-  </div>
-</div></dialog>
+<div class="tabs" role="radiogroup" aria-label="{% translate 'Who gets it' %}">{% for value, one in ways.items %}<label class="tab"><input type="radio" name="guide-way" value="{{ value }}"{% if value == way %} checked{% endif %}>{% icon one.1 %}{% translate one.0 %}</label>{% endfor %}</div>
+{% for value, one in ways.items %}{% include "campaigns/howto_one.html" with this=value %}{% endfor %}
+</dialog>
