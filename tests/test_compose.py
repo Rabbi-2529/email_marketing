@@ -75,6 +75,13 @@ class TypedTests(ComposeCase):
         self.assertEqual((campaign.status, campaign.total), ("sent", 2))
         self.assertNotContains(self.client.get("/app/emails/"), campaign.name)
 
+    def test_the_page_shows_how_it_works(self):
+        page = self.client.get(URL)
+        self.assertContains(page, "data-guide-open")
+        self.assertContains(page, "How to send an email")
+        self.assertContains(page, 'data-go="', count=8)
+        self.assertContains(page, "js/guide.js")
+
     def test_left_out_people_are_told(self):
         block(["blocked@x.test"])
         answer = self.client.post(URL, self.body(emails="a@x.test\nA@x.test\nblocked@x.test"))

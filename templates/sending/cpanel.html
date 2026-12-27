@@ -3,13 +3,13 @@
   <div class="page-head"><div><h2>How to add a record in cPanel</h2><p class="muted">Your DNS panel may look different, but the steps are the same.</p></div>
   <div class="page-actions"><button class="btn btn-small" type="button" data-guide-play hidden>Pause</button></div></div>
   <div class="guide-body">
-    <div class="guide-stage" data-guide-stage data-step="1" aria-hidden="true">
+    <div class="guide-stage" data-guide-stage aria-hidden="true">
       <div class="guide-bar"><i></i><i></i><i></i><span>cPanel &rsaquo; Zone Editor</span></div>
-      <div class="guide-scene" data-scene="1">
+      <div class="guide-scene" data-from="1" data-to="1">
         <strong>Domains</strong>
         <div class="guide-row"><span class="guide-domain">{{ domain }}</span><span class="guide-btn">+ A Record</span><span class="guide-btn">+ MX Record</span><span class="guide-btn" data-at="1">Manage</span></div>
       </div>
-      <div class="guide-scene" data-scene="2" hidden>
+      <div class="guide-scene" data-from="2" data-to="7">
         <div class="guide-top"><strong>Zone Records</strong><span class="guide-btn guide-main" data-at="2">+ Add Record</span></div>
         {% with record=records.0.0 %}
         <div class="guide-form" data-from="3" data-to="6">

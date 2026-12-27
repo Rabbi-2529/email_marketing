@@ -1,5 +1,4 @@
-// The moving picture on a domain's page: how to add a DNS record. It plays by itself while it
-// can be seen, and stays on one step when somebody clicks it or prefers less motion.
+// Moving pictures that show how something is done. One plays by itself while it can be seen, and stays on one step when somebody clicks it or prefers less motion.
 (function () {
   const guide = document.querySelector("[data-guide]");
   if (!guide) return;
@@ -45,9 +44,6 @@
   function show(number, moving) {
     step = number;
     stage.dataset.step = step;
-    stage.querySelectorAll("[data-scene]").forEach((scene) => {
-      scene.hidden = (scene.dataset.scene === "1") !== (step === 1);
-    });
     stage.querySelectorAll("[data-from]").forEach((part) => {
       part.hidden = step < Number(part.dataset.from) || step > Number(part.dataset.to);
     });
@@ -90,8 +86,19 @@
   window.addEventListener("resize", () => show(step, false));
   new IntersectionObserver((entries) => {
     seen = entries[entries.length - 1].isIntersecting;
+    if (seen) show(step, false);  // in a closed window nothing had a place yet
     run();
   }, { threshold: 0.2 }).observe(stage);
+
+  const box = guide.closest("[data-guide-window]");
+  if (box) {
+    document.querySelector("[data-guide-open]").addEventListener("click", () => {
+      show(1, false);
+      box.showModal();
+      setPlaying(!calm);
+    });
+    box.querySelector("[data-guide-close]").addEventListener("click", () => box.close());
+  }
 
   play.hidden = false;
   show(1, false);

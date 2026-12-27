@@ -8,6 +8,7 @@ register = template.Library()
 
 # Line icons drawn on a 24 x 24 grid.
 ICONS = {
+    "play": '<path d="M7 4l13 8-13 8z"/>',
     "home": '<path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
     "users": '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/>'
     '<path d="M16 4.3a4 4 0 010 7.4"/><path d="M18.500 15.500c2.200.8 3.500 2.700 3.500 5.500"/>',

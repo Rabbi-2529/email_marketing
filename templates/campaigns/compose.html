@@ -2,7 +2,7 @@
 {% load i18n static ui %}
 {% block title %}{% translate "Send Email" %}{% endblock %}
 {% block content %}
-<div class="page-head"><h1>{% translate "Send Email" %}</h1></div>
+<div class="page-head"><h1>{% translate "Send Email" %}</h1><button class="btn" type="button" data-guide-open>{% icon "play" %}{% translate "See how it works" %}</button></div>
 {% if not senders %}<div class="message message-warning notice"><span>{% translate "You need a sender email before you can send. It takes one step in your domain's DNS." %}</span>{% can "domains.manage" as manages %}{% if manages %}<a href="{% url 'sending:home' %}">{% translate "Set up sender email" %}</a>{% else %}<span>{% translate "Ask your company owner." %}</span>{% endif %}</div>{% endif %}
 <form method="post" enctype="multipart/form-data" novalidate data-compose data-columns-url="{% url 'campaigns:columns' %}">{% csrf_token %}
 <div class="tabs" role="radiogroup" aria-label="{% translate 'Who gets it' %}">{% for value, one in ways.items %}<label class="tab"><input type="radio" name="way" value="{{ value }}"{% if value == way %} checked{% endif %}>{% icon one.1 %}{% translate one.0 %}</label>{% endfor %}</div>
@@ -50,5 +50,6 @@
 <div class="actions"><a class="btn" href="{% url 'emails:choose' %}">{% icon "plus" %}{% translate "Make a new template" %}</a></div></dialog>
 <dialog class="window" data-dialog="preview"><div class="page-head"><h2 data-preview-subject>{% translate "Preview" %}</h2><button class="btn btn-small" type="button" data-close>{% translate "Close" %}</button></div><div class="email-shot"><iframe data-preview-frame sandbox="allow-same-origin" title="{% translate 'Preview' %}"></iframe></div></dialog>
 </form>
+{% include "campaigns/howto.html" %}
 {% endblock %}
-{% block page_js %}<script src="{% static 'js/rich.js' %}"></script><script src="{% static 'js/compose.js' %}"></script>{% endblock %}
+{% block page_js %}<script src="{% static 'js/rich.js' %}"></script><script src="{% static 'js/compose.js' %}"></script><script src="{% static 'js/guide.js' %}"></script>{% endblock %}

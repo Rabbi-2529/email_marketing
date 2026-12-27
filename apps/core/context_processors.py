@@ -20,6 +20,8 @@ SCRIPT_WORDS = (
     "{menu} per page",
     "Loading",
     "Copied",
+    "Pause",
+    "Play",
     "Select and copy",
     "That did not work. Check your connection and try again.",
     "We could not tell if it was sent. Look under Campaign before you try again.",

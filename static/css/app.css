@@ -538,6 +538,7 @@ code { padding: 2px 7px; background: var(--page); border: 1px solid var(--line);
 
 .window { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 22px; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 18px 50px var(--shadow); }
 .window-small { width: min(440px, calc(100vw - 32px)); }
+.window-wide { width: min(1000px, calc(100vw - 32px)); }
 .window::backdrop { background: var(--shade); }
 .upload { position: relative; }
 .upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -764,6 +765,11 @@ input[type=radio]:checked { border: 6px solid var(--main); }
 .guide-form > :nth-child(4) { grid-column: 1 / -1; }
 .guide-field b { display: block; margin-bottom: 3px; color: var(--on-soft); font-size: 12px; }
 .guide-field span { display: block; height: 32px; padding: 6px 8px; overflow: hidden; background: var(--card); border: 1px solid var(--field-line); border-radius: 5px; white-space: nowrap; text-overflow: ellipsis; }
+.guide-tall { height: 420px; }
+.guide-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.guide-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.guide-scene > .guide-field b, .guide-pair b { color: var(--text-muted); }
+.guide-text span { height: 62px; white-space: normal; }
 .guide-line { height: 34px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 .guide-btn.is-at, .guide-field.is-at span { outline: 3px solid var(--main); outline-offset: 2px; }
 .guide-hand { position: absolute; top: 0; left: 0; width: 24px; height: 24px; fill: var(--text); stroke: var(--card); stroke-width: 1.5; transition: transform .8s ease; }
@@ -773,7 +779,7 @@ input[type=radio]:checked { border: 6px solid var(--main); }
 .guide-steps button:hover { background: var(--page); }
 .guide-steps .is-on { background: var(--soft); color: var(--on-soft); }
 @media (max-width: 1100px) { .guide-body { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 700px) { .guide-stage { height: 370px; } }
+@media (max-width: 700px) { .guide-stage { height: 370px; } .guide-tall { height: 440px; } }
 @media (prefers-reduced-motion: reduce) { .guide-hand { transition: none; } }
 @media (min-width: 1500px) {
   /* Beside the records, in the space that is empty on other pages. */
@@ -781,5 +787,5 @@ input[type=radio]:checked { border: 6px solid var(--main); }
   .with-guide:has(.guide) { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 18px; align-items: start; }
   .with-guide .guide { grid-area: 1 / 2; position: sticky; top: 84px; margin: 0; }
   .with-guide .stack { grid-area: 1 / 1; }
-  .guide-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .with-guide .guide-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
