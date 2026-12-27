@@ -3,13 +3,18 @@
 {% block title %}{{ company }}{% endblock %}
 {% block content %}
 {% with sub=company_access.subscription %}
-<div class="page-head">
-  <div><div class="title-line"><h1>{{ company }}</h1><span class="badge badge-{{ company_access.tone }}">{{ company_access.state.label }}</span></div><p class="muted">Joined {{ company.created_at|date:"j M Y" }}</p></div>
+<section class="band">
+  <div class="band-top"><div class="band-who"><span class="avatar avatar-large" aria-hidden="true">{{ company.name|slice:":1"|upper }}</span><div><div class="title-line"><h1>{{ company }}</h1><span class="badge badge-{{ company_access.tone }}">{{ company_access.state.label }}</span></div><p>Joined {{ company.created_at|date:"j M Y" }}</p></div></div>
   <div class="page-actions">{% if sub %}<a class="btn btn-main" href="{% url 'console:add_payment' company.pk %}">Record payment</a>{% else %}<a class="btn btn-main" href="{% url 'console:give_package' company.pk %}">Give a package</a>{% endif %}<a class="btn" href="{% url 'console:company_edit' company.pk %}">Edit</a>
-  {% if company.is_active %}<a class="btn btn-bad" href="{% url 'console:suspend' company.pk %}">Suspend</a>{% else %}<form method="post" action="{% url 'console:reactivate' company.pk %}">{% csrf_token %}<button class="btn">Switch back on</button></form>{% endif %}</div>
-</div>
+  {% if company.is_active %}<a class="btn btn-bad" href="{% url 'console:suspend' company.pk %}">Suspend</a>{% else %}<form method="post" action="{% url 'console:reactivate' company.pk %}">{% csrf_token %}<button class="btn">Switch back on</button></form>{% endif %}</div></div>
+  <dl class="band-figures">
+    <div><dt>Package</dt><dd>{{ sub.package|default:"None" }}</dd></div>
+    {% if sub %}<div><dt>Runs until</dt><dd>{{ sub.ends_on|date:"j M Y"|default:"No end date" }}</dd></div>
+    {% for row in usage %}{% if forloop.counter < 4 %}<div><dt>{{ row.label }}</dt><dd>{% if row.used is not None %}{{ row.used|limit }} <small>of {{ row.limit|limit }}</small>{% else %}{{ row.limit|limit }}{% endif %}</dd></div>{% endif %}{% endfor %}{% endif %}
+  </dl>
+</section>
 {% if hold %}<div class="message message-error notice"><span>{{ hold.reason }} <span class="sub">Since {{ hold.created_at|date:"j M Y, g:i a" }}</span></span><form method="post" action="{% url 'console:release' company.pk %}" data-confirm="Let {{ company }} send again? Ask first where these addresses came from.">{% csrf_token %}<button class="btn btn-small">Allow sending again</button></form></div>{% endif %}
-<div class="split">
+<div class="deck">
   <div class="stack">
     <div class="card"><h2>Payments</h2><div class="table-wrap"><table class="table"><thead><tr><th>Payment</th><th>Method</th><th>Covers</th><th class="number">Amount</th></tr></thead><tbody>
       {% for payment in payments %}<tr><td><strong>{{ payment.number }}</strong><span class="sub">{{ payment.paid_on|date:"j M Y" }}</span></td><td>{{ payment.get_method_display }}<span class="sub">{{ payment.reference }}</span></td><td>{{ payment.covers_from|date:"j M Y" }} to {{ payment.covers_to|date:"j M Y" }}</td><td class="number">{% if payment.voided_at %}<span class="badge badge-bad">Voided</span>{% else %}{{ payment.amount|money }}{% endif %}</td></tr>

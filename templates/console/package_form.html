@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-head"><h1>{% if package %}{{ package }}{% else %}Add package{% endif %}</h1></div>
 {% if count %}<div class="message">{{ count }} compan{{ count|pluralize:"y has,ies have" }} this package. They keep their present limits until their next payment.</div>{% endif %}
-<form class="card" method="post" novalidate>
+<div class="form-page"><form class="card" method="post" novalidate>
   {% csrf_token %}
   {% for error in form.non_field_errors %}<div class="message message-error" role="alert">{{ error }}</div>{% endfor %}
   <div class="pair">{% for field in form.main_fields %}{% include "ui/field.html" %}{% endfor %}</div>
@@ -15,4 +15,5 @@
   <div class="checks">{% for field in form.feature_fields %}{% include "ui/field.html" %}{% endfor %}</div>
   <div class="actions"><button class="btn btn-main">Save package</button><a class="btn" href="{% url 'console:packages' %}">Cancel</a></div>
 </form>
+<aside class="card tip"><h2>Good to know</h2><ul class="doc-list"><li>An empty limit means unlimited.</li><li>A public package is on your website. A hidden one is only for companies you choose.</li><li>Companies keep the limits they paid for until their next payment.</li><li>A limit for one company only is set on that company's page.</li></ul></aside></div>
 {% endblock %}

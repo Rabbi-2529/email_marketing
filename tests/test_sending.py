@@ -457,7 +457,9 @@ class SystemEmailTests(SendingCase):
         self.assertContains(page, "Not set up yet")
         self.assertContains(page, 'value="mail.iglweb.com"')
         self.assertContains(page, 'value="support@iglweb.com"', count=2)
-        self.assertContains(self.client.get("/console/"), "cannot be sent yet")
+        page = self.client.get("/console/")
+        self.assertContains(page, "cannot be sent yet")
+        self.assertContains(page, ">A mailbox for forgotten passwords</a>")
 
     def test_it_sends_forgotten_passwords_and_nothing_else(self):
         self.assertContains(self.save(), "Working")

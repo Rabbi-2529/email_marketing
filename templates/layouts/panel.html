@@ -12,16 +12,16 @@
 {% endblock %}
 {% block body %}
 <a class="skip" href="#content">{% translate "Skip to content" %}</a>
-<div class="panel">
+<div class="panel{% if request.user.is_root %} panel-root{% endif %}">
   <nav class="sidebar" id="sidebar" aria-label="{% translate 'Main' %}">
     {% include "ui/brand.html" %}
     {% if shows_balance %}<a class="balance" href="{% url 'campaigns:compose' %}">{% icon "mail" %}<span>{% translate "Emails left" %}<strong>{{ emails_left|limit }}</strong></span></a>{% endif %}
     {% for group in menu %}
-      {% if group.title %}<details class="nav-group"{% if group.open %} open{% endif %}><summary>{% icon group.icon %}{% translate group.title %}{% icon "chevron" %}</summary>{% endif %}
+      {% if group.title and not group.icon %}<p class="nav-title">{% translate group.title %}</p>{% elif group.title %}<details class="nav-group"{% if group.open %} open{% endif %}><summary>{% icon group.icon %}{% translate group.title %}{% icon "chevron" %}</summary>{% endif %}
       {% for item in group.items %}
-      <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{% if not group.title %}{% icon item.icon %}{% endif %}{% translate item.label %}</a>
+      <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{% if not group.icon %}{% icon item.icon %}{% endif %}{% translate item.label %}</a>
       {% endfor %}
-      {% if group.title %}</details>{% endif %}
+      {% if group.icon %}</details>{% endif %}
     {% endfor %}
   </nav>
   <div class="nav-shade" data-nav-shade hidden></div>

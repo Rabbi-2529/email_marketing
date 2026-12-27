@@ -3,5 +3,6 @@
 {% block title %}{% if server.pk %}{{ server }}{% else %}Add {{ label }}{% endif %}{% endblock %}
 {% block content %}
 <div class="page-head"><h1>{% if server.pk %}{{ server }}{% else %}Add {{ label }}{% endif %}</h1></div>
-<div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">Save</button><a class="btn" href="{% url 'console:servers' %}">Cancel</a></div></form></div>
+<div class="form-page"><div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">Save</button><a class="btn" href="{% url 'console:servers' %}">Cancel</a></div></form></div>
+<aside class="card tip"><h2>After you save</h2><ol class="doc-list"><li>Press Send test to see that it works.</li><li>Set up Returned emails, so addresses that do not exist are left out next time.</li><li>Companies add their domain, and their campaigns go through this server.</li></ol></aside></div>
 {% endblock %}

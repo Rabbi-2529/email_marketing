@@ -168,6 +168,12 @@
         });
       if (filters) {
         $(filters).on("change", () => $(table).DataTable().draw());
+        // The totals above a list also choose what it shows.
+        const picks = Array.from(document.querySelectorAll("[data-pick-filter]"));
+        const mark = () => picks.forEach((one) => one.setAttribute("aria-pressed", String(filters.elements[one.dataset.pickFilter].value === one.dataset.value)));
+        picks.forEach((one) => one.addEventListener("click", () => $(filters.elements[one.dataset.pickFilter]).val(one.dataset.value).trigger("change")));
+        $(filters).on("change", mark);
+        mark();
         filters.addEventListener("submit", (event) => event.preventDefault());
       }
     });

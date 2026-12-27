@@ -2,19 +2,38 @@
 {% load ui %}
 {% block title %}Overview{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Overview</h1><div class="page-actions"><a class="btn btn-main" href="{% if has_packages %}{% url 'console:company_add' %}{% else %}{% url 'console:package_add' %}{% endif %}">{% icon "plus" %}{% if has_packages %}Add company{% else %}Add your first package{% endif %}</a></div></div>
+<section class="band">
+  <div class="band-top"><div><p>{{ today|date:"l, j F Y" }}</p><h1>Overview</h1></div>
+  <div class="page-actions"><a class="btn" href="{% url 'console:reports' %}">{% icon "chart" %}Reports</a><a class="btn btn-main" href="{% if has_packages %}{% url 'console:company_add' %}{% else %}{% url 'console:package_add' %}{% endif %}">{% icon "plus" %}{% if has_packages %}Add company{% else %}Add your first package{% endif %}</a></div></div>
+  <dl class="band-figures">
+    <div><dt>Received in {{ month|date:"F" }}</dt><dd>{{ income|money }}</dd><dd class="band-small">{{ income_before|money }} the month before</dd></div>
+    <div><dt>Companies</dt><dd>{{ total }}</dd><dd class="band-small">{{ working }} can send now</dd></div>
+    {% for label, value, small in report.tiles %}{% if forloop.counter < 5 %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd><dd class="band-small">{{ small }}</dd></div>{% endif %}{% endfor %}
+  </dl>
+</section>
 {% if not mail_ready %}<div class="message message-warning notice"><span>Forgotten password emails cannot be sent yet.</span><a href="{% url 'console:mailbox' %}">Set up the mailbox</a></div>{% endif %}
 {% if to_confirm %}<div class="message message-warning notice"><span>{{ to_confirm }} payment{{ to_confirm|pluralize:" waits,s wait" }} for you to confirm.</span><a href="{% url 'console:payments' %}">Look</a></div>{% endif %}
-<div class="card">{% include "ui/chart.html" with chart=report.charts.0 %}<p class="field-help">All companies, the last 30 days. <a href="{% url 'console:reports' %}">All reports</a></p></div>
-<div class="split spaced">
-  <div class="card"><h2>Ending in the next 14 days</h2>
-    <div class="table-wrap"><table class="table"><tbody>
-    {% for company in ending %}<tr><td><a class="cell-link" href="{% url 'console:company' company.pk %}">{{ company }}</a><span class="sub">{{ company.package_name }}{% if company.is_trial %} trial{% endif %}</span></td><td>{{ company.ends_on|date:"j M Y" }}</td><td class="number"><a class="btn btn-small" href="{% url 'console:add_payment' company.pk %}">Record payment</a></td></tr>
-    {% empty %}<tr><td class="muted">Nothing ends soon.</td></tr>{% endfor %}</tbody></table></div>
+<div class="deck">
+  <div class="stack">
+    <div class="card">{% include "ui/chart.html" with chart=report.charts.0 %}<p class="field-help">All companies, the last 30 days.</p></div>
+    <div class="card"><div class="card-head"><h2>Busiest companies</h2><a href="{% url 'console:reports' %}">All reports</a></div>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Company</th><th>Emails, last 30 days</th><th class="number">Clicked</th><th class="number">Bounced</th></tr></thead><tbody>
+      {% for company, tally, percent in busiest %}<tr><td><a class="who" href="{% url 'console:company' company.pk %}"><span class="avatar" aria-hidden="true">{{ company.name|slice:":1"|upper }}</span>{{ company }}</a></td><td><div class="meter-line"><div class="meter"><span style="width:{{ percent }}%"></span></div><strong>{{ tally.sent|limit }}</strong></div></td><td class="number">{{ tally.shares.clicked }}</td><td class="number">{{ tally.shares.bounced }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">No emails went out in the last 30 days.</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card"><div class="card-head"><h2>Latest payments</h2><a href="{% url 'console:payments' %}">All payments</a></div>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Company</th><th>Package</th><th>Method</th><th>Date</th><th class="number">Amount</th></tr></thead><tbody>
+      {% for payment in payments %}<tr><td><a class="cell-link" href="{% url 'console:company' payment.company_id %}">{{ payment.company }}</a></td><td>{{ payment.package }}</td><td>{{ payment.get_method_display }}</td><td>{{ payment.paid_on|date:"j M Y" }}</td><td class="number"><strong>{{ payment.amount|money }}</strong></td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">No payments yet.</td></tr>{% endfor %}</tbody></table></div></div>
   </div>
   <div class="stack">
-    <div class="card"><h2>Received in {{ month|date:"F" }}</h2><p class="price">{{ income|money }}</p></div>
-    <div class="card"><h2>{{ total }} compan{{ total|pluralize:"y,ies" }}</h2><ul class="facts">{% for state, tone, count in states %}<li><span class="badge badge-{{ tone }}">{{ state.label }}</span><span>{{ count }}</span></li>{% endfor %}</ul></div>
+    <div class="card">{% include "ui/chart.html" with chart=money_chart %}<p class="field-help">The last six months.</p></div>
+    <div class="card"><div class="card-head"><h2>Ending in the next 14 days</h2><a href="{% url 'console:calendar' %}">Renewals</a></div>
+      <ul class="rows">{% for company in ending %}<li><span><a class="cell-link" href="{% url 'console:company' company.pk %}">{{ company }}</a><span class="sub">{{ company.package_name }}{% if company.is_trial %} trial{% endif %}, {{ company.ends_on|date:"j M Y" }}</span></span><span class="badge{% if company.days_left < 0 %} badge-bad{% elif company.days_left < 4 %} badge-warn{% endif %}">{% if company.days_left < 0 %}Ended{% elif company.days_left == 0 %}Today{% else %}{{ company.days_left }} day{{ company.days_left|pluralize }}{% endif %}</span><a class="btn btn-small" href="{% url 'console:add_payment' company.pk %}">Record payment</a></li>
+      {% empty %}<li class="muted">Nothing ends soon.</li>{% endfor %}</ul></div>
+    <div class="card"><div class="card-head"><h2>Companies by status</h2><a href="{% url 'console:companies' %}">All companies</a></div>
+      {% if total %}<div class="share-bar" aria-hidden="true">{% for state, tone, count in states %}<span class="fill-{{ tone }}" style="flex-grow:{{ count }}"></span>{% endfor %}</div>
+      <ul class="facts">{% for state, tone, count in states %}<li><span class="dot-line"><i class="fill-{{ tone }}"></i>{{ state.label }}</span><span>{{ count }}</span></li>{% endfor %}</ul>{% else %}<p class="muted">No companies yet.</p>{% endif %}</div>
+    <div class="card"><h2>Ready for customers</h2><ul class="checklist">{% for text, done, url in setup %}<li>{% if done %}{% icon "check" %}<span class="muted">{{ text }}<span class="sr-only"> (done)</span></span>{% else %}<span class="todo"></span><a href="{{ url }}">{{ text }}</a>{% endif %}</li>{% endfor %}</ul></div>
   </div>
 </div>
 {% endblock %}

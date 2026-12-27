@@ -55,21 +55,40 @@ COMPANY_MENU = [
     ),
 ]
 
+# A title without an icon is a plain heading.
 ROOT_MENU = [
     (
         "",
         "",
         [
             Entry("Overview", "console:home", "home"),
+            Entry("Reports", "console:reports", "chart"),
+        ],
+    ),
+    (
+        "Customers",
+        "",
+        [
             Entry("Companies", "console:companies", "building"),
             Entry("Packages", "console:packages", "box"),
-            Entry("Sending servers", "console:servers", "send"),
             Entry("Payments", "console:payments", "card"),
-            Entry("Reports", "console:reports", "chart"),
             Entry("Renewals", "console:calendar", "calendar"),
-            Entry("API", "api_pages:root", "key"),
-            Entry("Password emails", "console:mailbox", "key"),
+        ],
+    ),
+    (
+        "Sending",
+        "",
+        [
+            Entry("Sending servers", "console:servers", "send"),
+            Entry("Password emails", "console:mailbox", "mail"),
+        ],
+    ),
+    (
+        "Service",
+        "",
+        [
             Entry("Name and logo", "console:application", "palette"),
+            Entry("API", "api_pages:root", "key"),
         ],
     ),
 ]

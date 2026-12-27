@@ -3,6 +3,7 @@
 {% block content %}
 <div class="page-head"><h1>Add company</h1></div>
 {% if not has_packages %}<div class="message message-warning notice"><span>You need a package before you can add a company.</span><a href="{% url 'console:package_add' %}">Add a package</a></div>{% endif %}
-<div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}
+<div class="form-page"><div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}
   <div class="actions"><button class="btn btn-main">Create company</button><a class="btn" href="{% url 'console:companies' %}">Cancel</a></div></form></div>
+<aside class="card tip"><h2>What happens next</h2><ol class="doc-list"><li>The company gets its own panel. Its contacts and emails are kept apart from every other company.</li><li>With a password here, you give it to the owner yourself. Without one, the owner gets an invitation by email.</li><li>The limits of the package count from today.</li><li>Recording a payment moves the end date.</li></ol></aside></div>
 {% endblock %}

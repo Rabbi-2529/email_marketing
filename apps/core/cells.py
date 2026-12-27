@@ -27,3 +27,13 @@ def link(text, url):
 
 def edit_button(url):
     return format_html('<a class="btn btn-small" href="{}">Edit</a>', url)
+
+
+def company_link(company, url):
+    """A company's name beside its first letter."""
+    return format_html(
+        '<a class="who" href="{}"><span class="avatar" aria-hidden="true">{}</span>{}</a>',
+        url,
+        company.name[:1].upper(),
+        company.name,
+    )

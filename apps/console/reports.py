@@ -23,7 +23,7 @@ def companies(period):
     return [(names[pk], tally) for pk, tally in found]
 
 
-def income(period):
+def income(period, label="%b %Y"):
     """Payments per month, because that is how packages are paid."""
     rows = Payment.all_objects.filter(
         voided_at=None, paid_on__gte=period.first, paid_on__lte=period.last
@@ -36,7 +36,7 @@ def income(period):
     )
     points, month = [], period.first.replace(day=1)
     while month <= period.last:
-        points.append((f"{month:%b %Y}", months.get(month, 0)))
+        points.append((month.strftime(label), months.get(month, 0)))
         month = month.replace(year=month.year + month.month // 12, month=month.month % 12 + 1)
     return charts.columns("Money received", [(m, float(v)) for m, v in points], show=money)
 

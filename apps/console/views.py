@@ -14,7 +14,7 @@ from apps.accounts.models import User
 from apps.accounts.services import password_link
 from apps.accounts.views import invite_email
 from apps.billing import checkouts, services
-from apps.billing.access import TONES, State, access_for
+from apps.billing.access import TONES, WORKING, State, access_for
 from apps.billing.models import (
     FEATURES,
     Checkout,
@@ -30,7 +30,7 @@ from apps.branding.models import Application
 from apps.branding.services import save_logo_form
 from apps.campaigns.models import Recipient
 from apps.companies.models import Company
-from apps.core.cells import badge, day, link
+from apps.core.cells import badge, company_link, day
 from apps.core.dates import parse_day
 from apps.core.tables import Column, TableView
 from apps.core.templatetags.ui import money
@@ -38,10 +38,11 @@ from apps.core.tenancy import company_context
 from apps.reports.build import report_on
 from apps.reports.figures import Period
 from apps.sending import system
-from apps.sending.models import Hold
+from apps.sending.models import Hold, SendingServer
 
 from . import forms
 from .queries import companies_with_state, ending_soon
+from .reports import companies, income
 from .services import create_company, edit_company
 
 
@@ -49,25 +50,83 @@ def state_badge(state):
     return badge(State(state).label, TONES[State(state)])
 
 
-def home(request):
-    states = dict(companies_with_state().order_by().values_list("state").annotate(n=Count("pk")))
+def _income(first, last=None):
+    paid = Payment.all_objects.filter(voided_at=None, paid_on__gte=first)
+    if last:
+        paid = paid.filter(paid_on__lte=last)
+    return paid.aggregate(total=Sum("amount"))["total"] or 0
+
+
+def _money_now():
+    """What came in this month, last month and this year."""
     month = timezone.localdate().replace(day=1)
-    income = Payment.all_objects.filter(voided_at=None, paid_on__gte=month).aggregate(
-        total=Sum("amount")
-    )["total"]
+    end = month - timedelta(days=1)
+    return {
+        "month": month,
+        "income": _income(month),
+        "income_before": _income(end.replace(day=1), end),
+        "income_year": _income(month.replace(month=1)),
+    }
+
+
+def _state_counts():
+    counts = dict(companies_with_state().order_by().values_list("state").annotate(n=Count("pk")))
+    return [(state, TONES[state], counts.get(state, 0)) for state in State]
+
+
+def _setup(mail_ready):
+    """[(what, is it done, where)]: what the service needs before companies can use it."""
+    pay = PaymentSetup.current()
+    return [
+        (
+            "A server that sends campaigns",
+            SendingServer.objects.filter(is_active=True).exists(),
+            reverse("console:servers"),
+        ),
+        ("A mailbox for forgotten passwords", mail_ready, reverse("console:mailbox")),
+        ("A package to sell", Package.objects.exists(), reverse("console:packages")),
+        (
+            "A way for companies to pay",
+            pay.is_online or bool(pay.manual),
+            reverse("console:payment_setup"),
+        ),
+        ("Your own logo", bool(Application.current().logo), reverse("console:application")),
+    ]
+
+
+def home(request):
+    today = timezone.localdate()
+    period = Period.of({})
+    states = _state_counts()
+    busiest = companies(period)[:6]
+    most = max((tally["sent"] for _, tally in busiest), default=0) or 1
+    ending = list(ending_soon()[:6])
+    for company in ending:
+        company.days_left = (company.ends_on - today).days
+    half_year = (today.replace(day=1) - timedelta(days=150)).replace(day=1)
+    mail_ready = system.is_ready()
     return render(
         request,
         "console/home.html",
         {
-            "states": [(s, TONES[s], states.get(s, 0)) for s in State if states.get(s)],
-            "total": sum(states.values()),
-            "income": income or 0,
-            "month": month,
-            "ending": ending_soon()[:8],
+            **_money_now(),
+            "today": today,
+            "states": [one for one in states if one[2]],
+            "total": sum(count for _, _, count in states),
+            "working": sum(count for state, _, count in states if state in WORKING),
+            "ending": ending,
             "to_confirm": Checkout.all_objects.filter(status=Checkout.Status.CHECK).count(),
             "has_packages": Package.objects.exists(),
-            "mail_ready": system.is_ready(),
-            "report": report_on(Recipient.all_objects.all(), Period.of({})),
+            "mail_ready": mail_ready,
+            "setup": _setup(mail_ready),
+            "report": report_on(Recipient.all_objects.all(), period),
+            "money_chart": income(Period(half_year, today), "%b"),
+            "payments": Payment.all_objects.filter(voided_at=None).select_related(
+                "company", "package"
+            )[:6],
+            "busiest": [
+                (company, tally, round(100 * tally["sent"] / most)) for company, tally in busiest
+            ],
         },
     )
 
@@ -114,19 +173,24 @@ class CompaniesView(TableView):
     )
 
     def get_context(self):
-        return {"states": State.choices, "packages": Package.objects.all()}
+        states = _state_counts()
+        return {
+            "states": states,
+            "total": sum(count for _, _, count in states),
+            "packages": Package.objects.all(),
+        }
 
     def get_queryset(self):
-        companies = companies_with_state()
+        found = companies_with_state()
         if self.filter("state") in State:
-            companies = companies.filter(state=self.filter("state"))
+            found = found.filter(state=self.filter("state"))
         if self.filter("package").isdecimal():
-            companies = companies.filter(package_id=self.filter("package"))
-        return companies
+            found = found.filter(package_id=self.filter("package"))
+        return found
 
     def row(self, company):
         return [
-            link(company.name, reverse("console:company", args=[company.pk])),
+            company_link(company, reverse("console:company", args=[company.pk])),
             company.package_name or "None",
             state_badge(company.state),
             day(company.ends_on, "No end date" if company.subscription_id else ""),
@@ -192,7 +256,14 @@ def _company_form(request, pk, title, make_form, apply, done, button="Save", not
     return render(
         request,
         "console/form.html",
-        {"company": company, "form": form, "title": title, "button": button, "note": note},
+        {
+            "company": company,
+            "company_access": access_for(company),
+            "form": form,
+            "title": title,
+            "button": button,
+            "note": note,
+        },
     )
 
 
@@ -216,7 +287,13 @@ def company_edit(request, pk):
         else:
             messages.success(request, "Saved.")
         return redirect("console:company", pk)
-    context = {"form": form, "company": company, "title": "Edit company", "button": "Save"}
+    context = {
+        "form": form,
+        "company": company,
+        "company_access": access_for(company),
+        "title": "Edit company",
+        "button": "Save",
+    }
     return render(request, "console/form.html", context)
 
 
@@ -366,6 +443,7 @@ class PaymentsView(TableView):
     def get_context(self):
         waiting = Checkout.all_objects.filter(status=Checkout.Status.CHECK)
         return {
+            **_money_now(),
             "methods": Payment.Method.choices,
             "waiting": waiting.select_related("company", "package", "by"),
         }
@@ -388,7 +466,7 @@ class PaymentsView(TableView):
                 payment.number,
                 day(payment.paid_on),
             ),
-            link(payment.company.name, reverse("console:company", args=[payment.company_id])),
+            company_link(payment.company, reverse("console:company", args=[payment.company_id])),
             payment.package.name,
             money(payment.amount),
             format_html(

@@ -2,5 +2,6 @@
 {% block title %}Password emails{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Password emails</h1><p class="muted">The mailbox that sends the link when somebody forgot their password. Campaigns never go through it.</p></div>{% if is_saved %}<span class="badge badge-ok">Working</span>{% else %}<span class="badge badge-warn">Not set up yet</span>{% endif %}</div>
-<div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">Save and send test</button></div></form></div>
+<div class="form-page"><div class="card narrow"><form method="post" novalidate>{% include "ui/form.html" %}<div class="actions"><button class="btn btn-main">Save and send test</button></div></form></div>
+<aside class="card tip"><h2>Good to know</h2><ul class="doc-list"><li>The password is the one of this mailbox, set under Email Accounts in cPanel.</li><li>A test email goes out first. Nothing is saved unless it leaves.</li><li>Only password emails use this mailbox, unless you tick more.</li></ul></aside></div>
 {% endblock %}

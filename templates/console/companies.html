@@ -2,10 +2,11 @@
 {% load ui %}
 {% block title %}Companies{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Companies</h1><a class="btn btn-main" href="{% url 'console:company_add' %}">{% icon "plus" %}Add company</a></div>
+<div class="page-head"><div><h1>Companies</h1><p class="muted">Everyone who sends through your service.</p></div><a class="btn btn-main" href="{% url 'console:company_add' %}">{% icon "plus" %}Add company</a></div>
+<div class="strip" role="group" aria-label="Show by status"><button class="tile tile-pick" type="button" data-pick-filter="state" data-value=""><span class="muted">All</span><strong>{{ total }}</strong></button>{% for state, tone, count in states %}<button class="tile tile-pick" type="button" data-pick-filter="state" data-value="{{ state }}"><span class="dot-line muted"><i class="fill-{{ tone }}"></i>{{ state.label }}</span><strong>{{ count }}</strong></button>{% endfor %}</div>
 <div class="card">
   <form class="filters" data-filters>
-    <div class="field"><label for="f-state">Status</label><select id="f-state" name="state" data-select><option value="">Any status</option>{% for value, label in states %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-state">Status</label><select id="f-state" name="state" data-select><option value="">Any status</option>{% for state, tone, count in states %}<option value="{{ state }}">{{ state.label }}</option>{% endfor %}</select></div>
     <div class="field"><label for="f-package">Package</label><select id="f-package" name="package" data-select><option value="">Any package</option>{% for package in packages %}<option value="{{ package.pk }}">{{ package }}</option>{% endfor %}</select></div>
   </form>
   {% include "ui/table.html" with empty="No companies yet." search="Search companies" %}

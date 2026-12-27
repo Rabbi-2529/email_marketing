@@ -2,6 +2,7 @@
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>{{ title }}</h1><p class="muted">{{ company }}</p></div></div>
-<div class="card narrow">{% if note %}<div class="message">{{ note }}</div>{% endif %}<form method="post" novalidate>{% include "ui/form.html" %}
+<div class="form-page"><div class="card narrow">{% if note %}<div class="message">{{ note }}</div>{% endif %}<form method="post" novalidate>{% include "ui/form.html" %}
   <div class="actions"><button class="btn btn-main">{{ button }}</button><a class="btn" href="{% url 'console:company' company.pk %}">Cancel</a></div></form></div>
+{% with sub=company_access.subscription %}<aside class="card"><div class="card-head"><h2>{{ company }}</h2><span class="badge badge-{{ company_access.tone }}">{{ company_access.state.label }}</span></div><ul class="facts facts-lined"><li><span>Package</span><span>{{ sub.package|default:"None" }}</span></li>{% if sub %}<li><span>Started</span><span>{{ sub.starts_on|date:"j M Y" }}</span></li><li><span>Runs until</span><span>{{ sub.ends_on|date:"j M Y"|default:"No end date" }}</span></li>{% endif %}<li><span>Joined</span><span>{{ company.created_at|date:"j M Y" }}</span></li></ul></aside>{% endwith %}</div>
 {% endblock %}
